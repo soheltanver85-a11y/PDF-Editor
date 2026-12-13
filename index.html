@@ -1051,19 +1051,93 @@ function findRun(pg,p){
   return null;
 }
 
-function snipObject(pg,x,y,w,h,offsetX=8,offsetY=8){
+function smartLiftGraphic(pg,x,y,w,h,offsetX=8,offsetY=8){
   if(!pg.rendered||!pg.canvas.width){toast('Page still rendering, try again');return}
   const k=pg.canvas.width/pg.w;
   const sx=Math.max(0,Math.floor(x*k)),sy=Math.max(0,Math.floor(y*k));
   const sw=Math.min(pg.canvas.width-sx,Math.ceil(w*k)),sh=Math.min(pg.canvas.height-sy,Math.ceil(h*k));
   if(sw<4||sh<4)return;
-  const bg=sampleArea(pg,x,y,w,h);
-  const c=document.createElement('canvas');c.width=sw;c.height=sh;
-  c.getContext('2d').drawImage(pg.canvas,sx,sy,sw,sh,0,0,sw,sh);
-  const patch={id:uid++,type:'patch',page:pg.num,x,y,w,h,color:bg};
-  const img={id:uid++,type:'image',page:pg.num,x:x+offsetX,y:y+offsetY,w,h,src:c.toDataURL('image/png'),op:1,rot:0,fx:false,fy:false,blend:true};
+
+  const raw=document.createElement('canvas');raw.width=sw;raw.height=sh;
+  const rctx=raw.getContext('2d');
+  rctx.drawImage(pg.canvas,sx,sy,sw,sh,0,0,sw,sh);
+
+  let imgData;
+  try{imgData=rctx.getImageData(0,0,sw,sh)}catch(err){imgData=null}
+
+  let outCanvas=raw, outW=w, outH=h, outX=x+offsetX, outY=y+offsetY;
+  const patchBg=sampleArea(pg,x,y,w,h);
+
+  if(imgData){
+    const d=imgData.data;
+    // Sample edge pixels to detect background color
+    const bR=[],bG=[],bB=[];
+    const pushPx=(px,py)=>{const idx=(py*sw+px)*4;bR.push(d[idx]);bG.push(d[idx+1]);bB.push(d[idx+2])};
+    for(let px=0;px<sw;px++){pushPx(px,0);pushPx(px,sh-1)}
+    for(let py=1;py<sh-1;py++){pushPx(0,py);pushPx(sw-1,py)}
+    const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]};
+    const bgR=med(bR),bgG=med(bG),bgB=med(bB);
+
+    // Flood-fill exterior background from border pixels so inner seal/logo details remain solid
+    const total=sw*sh;
+    const visited=new Uint8Array(total);
+    const isBg=idx=>{
+      const o=idx*4;
+      const dr=d[o]-bgR,dg=d[o+1]-bgG,db=d[o+2]-bgB;
+      return Math.sqrt(dr*dr+dg*dg+db*db)<38;
+    };
+    const queue=new Int32Array(total);
+    let qh=0,qt=0;
+    const tryEnqueue=idx=>{
+      if(idx<0||idx>=total||visited[idx]||!isBg(idx))return;
+      visited[idx]=1;
+      queue[qt++]=idx;
+    };
+    for(let px=0;px<sw;px++){tryEnqueue(px);tryEnqueue((sh-1)*sw+px)}
+    for(let py=1;py<sh-1;py++){tryEnqueue(py*sw);tryEnqueue(py*sw+(sw-1))}
+    while(qh<qt){
+      const cur=queue[qh++];
+      const cx=cur%sw, cy=(cur-cx)/sw;
+      if(cx>0)tryEnqueue(cur-1);
+      if(cx<sw-1)tryEnqueue(cur+1);
+      if(cy>0)tryEnqueue(cur-sw);
+      if(cy<sh-1)tryEnqueue(cur+sw);
+    }
+    for(let i=0;i<total;i++){
+      if(visited[i])d[i*4+3]=0;
+    }
+    rctx.putImageData(imgData,0,0);
+
+    // Auto-trim transparent margins around extracted logo/seal
+    let minX=sw,minY=sh,maxX=-1,maxY=-1;
+    for(let py=0;py<sh;py++){
+      for(let px=0;px<sw;px++){
+        if(d[(py*sw+px)*4+3]>12){
+          if(px<minX)minX=px;if(px>maxX)maxX=px;
+          if(py<minY)minY=py;if(py>maxY)maxY=py;
+        }
+      }
+    }
+    if(maxX>minX&&maxY>minY){
+      const pad=Math.max(2,Math.round(2*k));
+      minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);
+      maxX=Math.min(sw-1,maxX+pad);maxY=Math.min(sh-1,maxY+pad);
+      const tw=maxX-minX+1, th=maxY-minY+1;
+      const trimmed=document.createElement('canvas');trimmed.width=tw;trimmed.height=th;
+      trimmed.getContext('2d').drawImage(raw,minX,minY,tw,th,0,0,tw,th);
+      outCanvas=trimmed;
+      outW=tw/k;outH=th/k;
+      outX=x+(minX/k)+offsetX;outY=y+(minY/k)+offsetY;
+    }
+  }
+
+  const patch={id:uid++,type:'patch',page:pg.num,x,y,w,h,color:patchBg};
+  const img={id:uid++,type:'image',page:pg.num,x:outX,y:outY,w:outW,h:outH,src:outCanvas.toDataURL('image/png'),op:1,rot:0,fx:false,fy:false,blend:false};
   S.edits.push(patch,img);mount(patch);mount(img);setTool('edit');select(img);commit();
-  toast('Logo/Seal lifted — drag to move or use handles to resize/rotate');
+  toast('Smart lifted — drag to move, resize, rotate, or edit');
+}
+function snipObject(pg,x,y,w,h,offsetX=8,offsetY=8){
+  return smartLiftGraphic(pg,x,y,w,h,offsetX,offsetY);
 }
 
 let lastTap={t:0,x:0,y:0,page:0};
