@@ -1051,7 +1051,7 @@ function findRun(pg,p){
   return null;
 }
 
-function snipObject(pg,x,y,w,h){
+function snipObject(pg,x,y,w,h,offsetX=8,offsetY=8){
   if(!pg.rendered||!pg.canvas.width){toast('Page still rendering, try again');return}
   const k=pg.canvas.width/pg.w;
   const sx=Math.max(0,Math.floor(x*k)),sy=Math.max(0,Math.floor(y*k));
@@ -1061,10 +1061,19 @@ function snipObject(pg,x,y,w,h){
   const c=document.createElement('canvas');c.width=sw;c.height=sh;
   c.getContext('2d').drawImage(pg.canvas,sx,sy,sw,sh,0,0,sw,sh);
   const patch={id:uid++,type:'patch',page:pg.num,x,y,w,h,color:bg};
-  const img={id:uid++,type:'image',page:pg.num,x:x+10,y:y+10,w,h,src:c.toDataURL('image/png'),op:1,rot:0,fx:false,fy:false,blend:true};
+  const img={id:uid++,type:'image',page:pg.num,x:x+offsetX,y:y+offsetY,w,h,src:c.toDataURL('image/png'),op:1,rot:0,fx:false,fy:false,blend:true};
   S.edits.push(patch,img);mount(patch);mount(img);setTool('edit');select(img);commit();
-  toast('Lifted — drag anywhere to move');
+  toast('Logo/Seal lifted — drag to move or use handles to resize/rotate');
 }
+
+let lastTap={t:0,x:0,y:0,page:0};
+viewer.addEventListener('dblclick',e=>{
+  if(!S.pdf||S.tool!=='edit')return;
+  const pgEl=e.target.closest&&e.target.closest('.pg');
+  if(!pgEl||e.target.closest('.it')||e.target.closest('.run')||e.target.closest('.h')||e.target.closest('.rot-knob'))return;
+  const pg=S.pages[+pgEl.dataset.i];const p=pt(pg,e);
+  snipObject(pg,Math.max(0,p.x-55),Math.max(0,p.y-24),110,48,6,6);
+});
 
 viewer.addEventListener('pointerdown',e=>{
   if(pinch)return;
