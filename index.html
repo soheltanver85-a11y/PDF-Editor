@@ -2,9 +2,9 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover">
 <meta name="theme-color" content="#4f46e5">
-<title>PDF Studio Pro – Clean PDF Editor</title>
+<title>PDF Studio Pro – Smart PDF &amp; Document Editor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M20 14h17l9 9v27H20z' fill='%23fff'/%3E%3Cpath d='M37 14v9h9' fill='%23c7d2fe'/%3E%3Cpath d='M26 33h14M26 39h14M26 45h9' stroke='%234f46e5' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,17 +13,17 @@
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <style>
 :root{
-  --bg:#eef1f8;--panel:rgba(255,255,255,.94);--solid:#ffffff;--seg:rgba(15,23,42,.055);
+  --bg:#eef1f8;--panel:rgba(255,255,255,.95);--solid:#ffffff;--seg:rgba(15,23,42,.055);
   --line:rgba(15,23,42,.11);--text:#0f172a;--muted:#64748b;
-  --brand:#4f46e5;--brand2:#7c3aed;--soft:rgba(79,70,229,.12);--danger:#e11d48;
+  --brand:#4f46e5;--brand2:#7c3aed;--soft:rgba(79,70,229,.12);--danger:#e11d48;--ok:#059669;
   --shadow:0 4px 16px rgba(15,23,42,.08);
   --dots:rgba(15,23,42,.08);
   --ease:cubic-bezier(.2,.8,.2,1);
 }
 [data-theme=dark]{
-  --bg:#0a0e1a;--panel:rgba(18,24,43,.95);--solid:#172038;--seg:rgba(255,255,255,.07);
+  --bg:#0a0e1a;--panel:rgba(18,24,43,.96);--solid:#172038;--seg:rgba(255,255,255,.07);
   --line:rgba(255,255,255,.11);--text:#f1f5f9;--muted:#94a3b8;
-  --brand:#818cf8;--brand2:#a78bfa;--soft:rgba(129,140,248,.18);--danger:#fb7185;
+  --brand:#818cf8;--brand2:#a78bfa;--soft:rgba(129,140,248,.18);--danger:#fb7185;--ok:#10b981;
   --shadow:0 6px 24px rgba(0,0,0,.45);
   --dots:rgba(255,255,255,.06);
 }
@@ -39,7 +39,7 @@ input,select{font:inherit;color:inherit}
 svg{display:block;flex:none}
 .hide{display:none!important}
 
-/* ---------- Compact, Always-Visible Top Bar (No Horizontal Drag Needed) ---------- */
+/* ---------- Top Bar ---------- */
 #top{
   position:relative;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:6px;
   padding:8px 10px;background:var(--panel);backdrop-filter:blur(20px);border-bottom:1px solid var(--line);
@@ -51,7 +51,7 @@ svg{display:block;flex:none}
   background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 4px 12px rgba(79,70,229,.3);
 }
 .fname{
-  max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  max-width:115px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   font-size:12px;font-weight:700;color:var(--muted);padding:0 4px;
 }
 
@@ -78,7 +78,7 @@ svg{display:block;flex:none}
 .tool:hover{color:var(--text)}
 .tool.on{background:var(--solid);color:var(--brand);box-shadow:0 2px 6px rgba(15,23,42,.08)}
 
-/* ---------- Clean Contextual Inspector Bar (Only when an item or tool needs it) ---------- */
+/* ---------- Contextual Inspector Bar ---------- */
 #props{
   display:none;align-items:center;gap:7px;padding:6px 12px;background:var(--panel);
   border-bottom:1px solid var(--line);flex-wrap:wrap;z-index:40;
@@ -91,11 +91,11 @@ svg{display:block;flex:none}
 .step{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--solid);height:30px;overflow:hidden}
 .step button{width:24px;height:100%;font-size:15px;font-weight:600;color:var(--muted)}
 .step button:hover{background:var(--soft);color:var(--brand)}
-.step input{width:42px;height:100%;border:0;background:transparent;text-align:center;font-weight:700;font-size:12px;outline:none;-moz-appearance:textfield}
+.step input{width:44px;height:100%;border:0;background:transparent;text-align:center;font-weight:700;font-size:12px;outline:none;-moz-appearance:textfield}
 .step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none}
 .fmt{width:30px;height:30px;border-radius:8px;font-size:13px;font-weight:700;border:1px solid transparent}
 .fmt.on{background:var(--soft);color:var(--brand);border-color:color-mix(in srgb,var(--brand) 30%,transparent)}
-.chip{height:30px;padding:0 9px;border-radius:8px;font-size:11.5px;font-weight:600;border:1px solid var(--line);background:var(--solid)}
+.chip{height:30px;padding:0 9px;border-radius:8px;font-size:11.5px;font-weight:600;border:1px solid var(--line);background:var(--solid);display:inline-flex;align-items:center;gap:4px}
 .chip.on{background:var(--soft);color:var(--brand);border-color:var(--brand)}
 .colorbtn{position:relative;width:30px;height:30px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--solid);display:grid;place-items:center}
 .colorbtn span{width:17px;height:17px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.2)}
@@ -110,8 +110,9 @@ svg{display:block;flex:none}
 #viewer{
   position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;user-select:none;-webkit-user-select:none;
   background-image:radial-gradient(var(--dots) 1.2px,transparent 1.2px);background-size:22px 22px;
+  touch-action:pan-x pan-y;
 }
-#pages{display:flex;flex-direction:column;align-items:center;gap:24px;min-width:100%;width:max-content;padding:24px 20px 96px}
+#pages{display:flex;flex-direction:column;align-items:center;gap:24px;min-width:100%;width:max-content;padding:24px 20px 104px}
 .pg{flex:none;animation:rise .35s var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .sheet{position:relative;background:#fff;border-radius:4px;box-shadow:0 4px 24px rgba(15,23,42,.15);overflow:visible}
@@ -123,13 +124,20 @@ svg{display:block;flex:none}
 .layer.dl{z-index:6;overflow:visible}
 .layer.top{z-index:20}
 
+/* Smart Alignment Snap Guides */
+.snap-layer{position:absolute;inset:0;z-index:18;pointer-events:none}
+.snap-line{position:absolute;display:none;pointer-events:none}
+.snap-line.x{top:0;bottom:0;width:calc(1px*var(--iz));border-left:calc(1.2px*var(--iz)) dashed #ec4899}
+.snap-line.y{left:0;right:0;height:calc(1px*var(--iz));border-top:calc(1.2px*var(--iz)) dashed #ec4899}
+.snap-line.on{display:block}
+
 /* Margin Overlay & Interactive Margin Lines */
 .margin-layer{position:absolute;inset:0;z-index:4;pointer-events:none;display:none}
 body.show-margins .margin-layer{display:block}
 .m-line{position:absolute;pointer-events:auto;touch-action:none}
-.m-line.h{left:0;right:0;height:calc(12px*var(--iz));cursor:ns-resize}
+.m-line.h{left:0;right:0;height:calc(14px*var(--iz));cursor:ns-resize}
 .m-line.h::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:calc(1.4px*var(--iz)) dashed rgba(79,70,229,.55)}
-.m-line.v{top:0;bottom:0;width:calc(12px*var(--iz));cursor:ew-resize}
+.m-line.v{top:0;bottom:0;width:calc(14px*var(--iz));cursor:ew-resize}
 .m-line.v::after{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:calc(1.4px*var(--iz)) dashed rgba(79,70,229,.55)}
 .m-line:hover::after{border-color:var(--brand)}
 
@@ -162,21 +170,25 @@ body[data-tool=draw] .sheet,body[data-tool=hl] .sheet,body[data-tool=erase] .she
 .marquee{position:absolute;border:calc(1.5px*var(--iz)) dashed var(--brand);background:rgba(79,70,229,.12);pointer-events:none}
 .marquee.erase-m{border-color:#e11d48;background:rgba(225,29,72,.12)}
 
-/* Selection Handles */
+/* Selection Handles + Rotation Handle */
 .box{position:absolute;display:none;pointer-events:none;outline:calc(1.6px*var(--iz)) solid var(--brand);outline-offset:calc(2px*var(--iz));border-radius:calc(2px*var(--iz))}
-.box .h{position:absolute;width:calc(12px*var(--iz));height:calc(12px*var(--iz));background:#fff;border:calc(2px*var(--iz)) solid var(--brand);
+.box .h{position:absolute;width:calc(13px*var(--iz));height:calc(13px*var(--iz));background:#fff;border:calc(2px*var(--iz)) solid var(--brand);
   border-radius:50%;pointer-events:auto;touch-action:none;box-shadow:0 1px 4px rgba(0,0,0,.28)}
-.box .h::after{content:"";position:absolute;inset:calc(-10px*var(--iz))}
-.box .h[data-p=nw]{left:calc(-8px*var(--iz));top:calc(-8px*var(--iz));cursor:nwse-resize}
-.box .h[data-p=ne]{right:calc(-8px*var(--iz));top:calc(-8px*var(--iz));cursor:nesw-resize}
-.box .h[data-p=sw]{left:calc(-8px*var(--iz));bottom:calc(-8px*var(--iz));cursor:nesw-resize}
-.box .h[data-p=se]{right:calc(-8px*var(--iz));bottom:calc(-8px*var(--iz));cursor:nwse-resize}
-.box.text .h:not([data-p=se]),.box.editing .h{display:none}
+.box .h::after{content:"";position:absolute;inset:calc(-11px*var(--iz))}
+.box .h[data-p=nw]{left:calc(-8.5px*var(--iz));top:calc(-8.5px*var(--iz));cursor:nwse-resize}
+.box .h[data-p=ne]{right:calc(-8.5px*var(--iz));top:calc(-8.5px*var(--iz));cursor:nesw-resize}
+.box .h[data-p=sw]{left:calc(-8.5px*var(--iz));bottom:calc(-8.5px*var(--iz));cursor:nesw-resize}
+.box .h[data-p=se]{right:calc(-8.5px*var(--iz));bottom:calc(-8.5px*var(--iz));cursor:nwse-resize}
+.box .rot-stem{position:absolute;left:50%;top:calc(-26px*var(--iz));width:calc(1.5px*var(--iz));height:calc(24px*var(--iz));background:var(--brand);transform:translateX(-50%)}
+.box .rot-knob{position:absolute;left:50%;top:calc(-36px*var(--iz));width:calc(16px*var(--iz));height:calc(16px*var(--iz));border-radius:50%;
+  background:var(--brand);border:calc(2px*var(--iz)) solid #fff;transform:translateX(-50%);pointer-events:auto;touch-action:none;cursor:grab;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.box .rot-knob::after{content:"";position:absolute;inset:calc(-10px*var(--iz))}
+.box.text .h:not([data-p=se]),.box.text .rot-stem,.box.text .rot-knob,.box.editing .h,.box.editing .rot-stem,.box.editing .rot-knob{display:none}
 .box.editing{outline-style:dashed}
 
 /* ---------- Welcome Screen ---------- */
 #welcome{position:absolute;inset:0;display:grid;place-items:center;padding:20px;overflow:auto;z-index:5}
-.wc{width:min(520px,100%);padding:36px 26px 30px;text-align:center;border-radius:26px;background:var(--panel);
+.wc{width:min(540px,100%);padding:34px 26px 28px;text-align:center;border-radius:26px;background:var(--panel);
   border:1.5px dashed color-mix(in srgb,var(--brand) 42%,var(--line));box-shadow:var(--shadow);animation:rise .45s var(--ease) both}
 .wi{width:68px;height:68px;margin:0 auto 16px;border-radius:20px;display:grid;place-items:center;color:#fff;
   background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 12px 28px rgba(79,70,229,.35)}
@@ -185,12 +197,24 @@ body[data-tool=draw] .sheet,body[data-tool=hl] .sheet,body[data-tool=erase] .she
 .wb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .wb .btn{height:42px;padding:0 18px;font-size:13.5px;border-radius:12px}
 
-/* ---------- Pill, Toast, Busy, Modals ---------- */
-#pill{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;padding:5px 13px;border-radius:99px;
-  font-size:11.5px;font-weight:700;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--muted)}
-body:not(.loaded) #pill{opacity:0}
-#toast{position:absolute;left:50%;bottom:54px;z-index:60;transform:translate(-50%,14px);opacity:0;pointer-events:none;
-  padding:9px 16px;border-radius:12px;background:#0f172a;color:#fff;font-weight:600;font-size:12.5px;transition:.28s var(--ease)}
+/* ---------- Bottom Smart Quick-Bar, Pill, Toast, Busy, Modals ---------- */
+#bottomBar{
+  position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:32;
+  display:none;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;
+  background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:var(--shadow);
+  font-size:11.5px;font-weight:700;max-width:calc(100% - 20px);
+}
+body.loaded #bottomBar{display:flex}
+.qbtn{height:28px;padding:0 9px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--text);background:var(--seg)}
+.qbtn:hover{background:var(--soft);color:var(--brand)}
+.qbtn.on{background:var(--soft);color:var(--brand)}
+.qbtn.danger:hover{background:color-mix(in srgb,var(--danger) 15%,transparent);color:var(--danger)}
+.pnav{display:inline-flex;align-items:center;gap:2px;padding:0 4px;color:var(--muted)}
+.pnav button{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--text)}
+.pnav button:hover{background:var(--seg)}
+
+#toast{position:absolute;left:50%;bottom:58px;z-index:60;transform:translate(-50%,14px);opacity:0;pointer-events:none;
+  padding:9px 16px;border-radius:12px;background:#0f172a;color:#fff;font-weight:600;font-size:12.5px;transition:.28s var(--ease);white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #busy{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:45;display:none;align-items:center;gap:8px;
   padding:8px 14px;border-radius:99px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);font-weight:600;font-size:12px}
@@ -208,14 +232,15 @@ body:not(.loaded) #pill{opacity:0}
 .stamp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .field label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:4px}
 .field input,.field select{width:100%;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--seg);padding:0 10px;font-weight:600;outline:none}
-.stamp-prev{height:108px;border-radius:12px;background:var(--seg);border:1px dashed var(--line);display:grid;place-items:center;margin-bottom:10px}
-.stamp-prev img{max-height:88px;max-width:90%}
+.stamp-prev{height:112px;border-radius:12px;background:var(--seg);border:1px dashed var(--line);display:grid;place-items:center;margin-bottom:10px}
+.stamp-prev img{max-height:92px;max-width:90%}
 
 @media(max-width:760px){
   .lbl{display:none}
   .fname{display:none}
   .btn.dl .dl-lbl{display:none}
   .stamp-grid{grid-template-columns:1fr}
+  .qbtn .qlbl{display:none}
 }
 </style>
 </head>
@@ -226,24 +251,24 @@ body:not(.loaded) #pill{opacity:0}
     <div class="logo" title="PDF Studio Pro"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6"/></svg></div>
     <span class="fname" id="fname">PDF Studio</span>
     <button class="btn" id="btnOpen" title="Open PDF or Image"><span data-ic="open"></span><span class="lbl">Open</span></button>
-    <button class="ib" id="btnUndo" title="Undo" disabled data-ic="undo"></button>
-    <button class="ib" id="btnRedo" title="Redo" disabled data-ic="redo"></button>
+    <button class="ib" id="btnUndo" title="Undo (Ctrl+Z)" disabled data-ic="undo"></button>
+    <button class="ib" id="btnRedo" title="Redo (Ctrl+Shift+Z)" disabled data-ic="redo"></button>
   </div>
 
   <div class="top-mid">
     <div class="seg" id="tools">
-      <button class="tool on" data-tool="edit" title="Click any text, seal, logo or image to edit & move"><span data-ic="edit"></span><span class="lbl">Edit</span></button>
-      <button class="tool" data-tool="text" title="Add new text"><span data-ic="type"></span><span class="lbl">Text</span></button>
-      <button class="tool" data-tool="erase" title="Erase / Cover area"><span data-ic="eraser"></span><span class="lbl">Erase</span></button>
-      <button class="tool" data-tool="snip" title="Lift & move logo or seal from PDF"><span data-ic="crop"></span><span class="lbl">Lift Seal/Logo</span></button>
+      <button class="tool on" data-tool="edit" title="Smart Edit & Move any text, logo, seal or image"><span data-ic="edit"></span><span class="lbl">Edit</span></button>
+      <button class="tool" data-tool="text" title="Add new text (Bangla & English)"><span data-ic="type"></span><span class="lbl">Text</span></button>
+      <button class="tool" data-tool="erase" title="Smart Erase / Cover area"><span data-ic="eraser"></span><span class="lbl">Erase</span></button>
+      <button class="tool" data-tool="snip" title="Lift & move logo, seal or graphic from PDF"><span data-ic="crop"></span><span class="lbl">Lift Seal/Logo</span></button>
       <button class="tool" data-tool="hl" title="Highlight"><span data-ic="hl"></span><span class="lbl">Highlight</span></button>
-      <button class="tool" data-tool="draw" title="Draw"><span data-ic="pen"></span><span class="lbl">Draw</span></button>
+      <button class="tool" data-tool="draw" title="Freehand Draw"><span data-ic="pen"></span><span class="lbl">Draw</span></button>
     </div>
 
     <div class="seg">
       <button class="tool" id="btnImg" title="Add Logo or Image"><span data-ic="image"></span><span class="lbl">Logo/Img</span></button>
       <button class="tool" id="btnStamp" title="Create Seal / Stamp"><span data-ic="stamp"></span><span class="lbl">Seal</span></button>
-      <button class="tool" id="btnSig" title="Sign"><span data-ic="sign"></span><span class="lbl">Sign</span></button>
+      <button class="tool" id="btnSig" title="Draw Signature"><span data-ic="sign"></span><span class="lbl">Sign</span></button>
     </div>
   </div>
 
@@ -252,17 +277,17 @@ body:not(.loaded) #pill{opacity:0}
     <button class="ib" id="zOut" title="Zoom Out" data-ic="minus"></button>
     <button class="btn" id="zl" title="Fit Width" style="padding:0 8px;min-width:46px">100%</button>
     <button class="ib" id="zIn" title="Zoom In" data-ic="plus"></button>
-    <button class="ib" id="btnTheme" title="Theme" data-ic="moon"></button>
-    <button class="btn dl" id="btnSave" title="Download PDF" disabled><span data-ic="download"></span><span class="dl-lbl">Download</span></button>
+    <button class="ib" id="btnTheme" title="Toggle Theme" data-ic="moon"></button>
+    <button class="btn dl" id="btnSave" title="Export & Download PDF" disabled><span data-ic="download"></span><span class="dl-lbl">Download</span></button>
   </div>
 </header>
 
-<!-- Contextual Controls (Appears when Text, Logo/Seal, Erase, Highlight, Draw or Margin is active) -->
+<!-- Smart Contextual Inspector Bar -->
 <div id="props">
   <div class="g" data-g="text">
-    <select id="pFam" class="sel-ctl" title="Font"></select>
+    <select id="pFam" class="sel-ctl" title="Font Family"></select>
     <div class="step">
-      <button id="pMinus">−</button><input id="pSize" type="number" step="0.5" min="1" max="500" inputmode="decimal"><button id="pPlus">+</button>
+      <button id="pMinus" title="Smaller">−</button><input id="pSize" type="number" step="0.5" min="1" max="500" inputmode="decimal" title="Font Size"><button id="pPlus" title="Larger">+</button>
     </div>
     <button class="fmt" id="pB" title="Bold">B</button>
     <button class="fmt" id="pI" title="Italic" style="font-style:italic;font-family:serif">I</button>
@@ -270,23 +295,26 @@ body:not(.loaded) #pill{opacity:0}
   </div>
 
   <div class="g" data-g="img">
-    <button class="chip" id="imgBlend" title="Transparent white background">Transparent BG</button>
-    <div class="slider"><span>Opacity</span><input type="range" id="imgOp" min="0.15" max="1" step="0.05" value="1"></div>
+    <button class="chip" id="imgBlend" title="Smart white-background removal / multiply blend">Smart BG Remove</button>
+    <div class="slider"><span>Opacity</span><input type="range" id="imgOp" min="0.1" max="1" step="0.05" value="1"></div>
     <div class="slider"><span>Rotate</span><input type="range" id="imgRot" min="-180" max="180" step="1" value="0"></div>
-    <button class="ib" id="imgRotL" title="-90°" data-ic="ccw"></button>
-    <button class="ib" id="imgRotR" title="+90°" data-ic="cw"></button>
-    <button class="ib" id="imgReplace" title="Replace Image" data-ic="image"></button>
-    <button class="ib" id="imgDup" title="Duplicate" data-ic="copy"></button>
+    <button class="ib" id="imgRotL" title="Rotate -90°" data-ic="ccw"></button>
+    <button class="ib" id="imgRotR" title="Rotate +90°" data-ic="cw"></button>
+    <button class="ib" id="imgFlipH" title="Flip Horizontal" data-ic="flipH"></button>
+    <button class="ib" id="imgFlipV" title="Flip Vertical" data-ic="flipV"></button>
+    <button class="ib" id="imgReplace" title="Replace Image / Logo" data-ic="image"></button>
+    <button class="ib" id="imgDup" title="Duplicate Item" data-ic="copy"></button>
   </div>
 
   <div class="g" data-g="patch">
     <span style="font-size:11.5px;font-weight:600;color:var(--muted)">Fill:</span>
     <label class="colorbtn" title="Cover Color"><span id="patchColSw"></span><input type="color" id="patchColor"></label>
     <button class="chip" id="patchWhite">White</button>
+    <button class="chip" id="patchAuto" title="Auto-sample surrounding color">Auto Match</button>
   </div>
 
   <div class="g" data-g="margin">
-    <span style="font-size:11.5px;font-weight:600;color:var(--muted)">Drag dashed margin lines on page to adjust</span>
+    <span style="font-size:11.5px;font-weight:600;color:var(--muted)">Drag dashed margin lines to adjust</span>
     <button class="chip" id="marginReset">Reset Margins</button>
   </div>
 
@@ -297,7 +325,7 @@ body:not(.loaded) #pill{opacity:0}
     <div class="slider"><span>Size</span><input type="range" id="penW" min="1" max="16" step=".5"></div>
   </div>
 
-  <div class="g" data-g="del"><button class="ib danger" id="pDel" title="Delete" data-ic="trash"></button></div>
+  <div class="g" data-g="del"><button class="ib danger" id="pDel" title="Delete Selected" data-ic="trash"></button></div>
 </div>
 
 <div id="stage">
@@ -306,14 +334,26 @@ body:not(.loaded) #pill{opacity:0}
   </div>
 
   <div id="busy"><div class="spin"></div><span id="busyTxt">Working…</span></div>
-  <div id="pill">Page 1 / 1</div>
+
+  <!-- Smart Bottom Floating Bar: Page Switcher + Smart Snap Toggle + Quick Actions -->
+  <div id="bottomBar">
+    <div class="pnav">
+      <button id="prevPg" title="Previous Page">‹</button>
+      <span id="pill">Page 1 / 1</span>
+      <button id="nextPg" title="Next Page">›</button>
+    </div>
+    <button class="qbtn on" id="btnSnap" title="Smart Center & Edge Snap Guides"><span data-ic="magnet" data-s="13"></span><span class="qlbl">Snap</span></button>
+    <button class="qbtn" id="qDup" title="Duplicate Selected"><span data-ic="copy" data-s="13"></span><span class="qlbl">Clone</span></button>
+    <button class="qbtn danger" id="qDel" title="Delete Selected"><span data-ic="trash" data-s="13"></span><span class="qlbl">Delete</span></button>
+  </div>
+
   <div id="toast"></div>
 
   <div id="welcome">
     <div class="wc">
       <div class="wi"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 14.5l3-3 3 3"/></svg></div>
       <h1>PDF Studio Pro</h1>
-      <p>Click any text, seal, logo, or image to edit and move right away.<br>100% private in your browser.</p>
+      <p>Pinch-to-zoom with two fingers, snap-align logos &amp; seals anywhere, lift seals/logos from PDFs, and edit text cleanly — 100% private in your browser.</p>
       <div class="wb">
         <button class="btn primary" id="wOpen"><span data-ic="open"></span>Open PDF or Image</button>
         <button class="btn" id="wBlank"><span data-ic="filePlus"></span>New Blank Page</button>
@@ -330,10 +370,10 @@ body:not(.loaded) #pill{opacity:0}
 <div id="modal" class="modal-bg">
   <div class="mc">
     <h3>Draw Signature</h3>
-    <p>Draw inside the box.</p>
+    <p>Draw your signature cleanly inside the box.</p>
     <canvas id="sigCv" width="800" height="300"></canvas>
     <div class="mf">
-      <label class="colorbtn" title="Ink"><span id="sigSw" style="background:#0f172a"></span><input type="color" id="sigColor" value="#0f172a"></label>
+      <label class="colorbtn" title="Ink Color"><span id="sigSw" style="background:#0f172a"></span><input type="color" id="sigColor" value="#0f172a"></label>
       <div style="flex:1"></div>
       <button class="btn" id="sigClear">Clear</button>
       <button class="btn" id="sigCancel">Cancel</button>
@@ -345,9 +385,9 @@ body:not(.loaded) #pill{opacity:0}
 <!-- Seal / Stamp Modal -->
 <div id="stampModal" class="modal-bg">
   <div class="mc">
-    <h3>Seal & Stamp</h3>
-    <p>Customize and place on the page.</p>
-    <div class="stamp-prev"><img id="stPrevImg" alt="Preview"></div>
+    <h3>Seal &amp; Stamp Studio</h3>
+    <p>Design a clean seal or stamp and place it anywhere on the page.</p>
+    <div class="stamp-prev"><img id="stPrevImg" alt="Seal Preview"></div>
     <div class="stamp-grid">
       <div class="field"><label>Shape</label>
         <select id="stShape">
@@ -402,12 +442,15 @@ const IC={
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
  ccw:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
  cw:'<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+ flipH:'<path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M12 20v2"/><path d="M12 14v2"/><path d="M12 8v2"/><path d="M12 2v2"/>',
+ flipV:'<path d="M3 8V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3"/><path d="M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M20 12h2"/><path d="M14 12h2"/><path d="M8 12h2"/><path d="M2 12h2"/>',
+ magnet:'<path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4"/><path d="m12 15 4 4"/>',
  trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
  copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
  filePlus:'<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M12 18v-6M9 15h6"/>'
 };
 const icon=(n,s=15)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
-document.querySelectorAll('[data-ic]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.ic)));
+document.querySelectorAll('[data-ic]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.ic,+(b.dataset.s||15))));
 
 const FAMS={
  sans:{n:'Sans',css:'Helvetica,Arial,sans-serif',std:'Helvetica'},
@@ -422,7 +465,7 @@ const DEF_MARGINS={top:36,bottom:36,left:36,right:36};
 
 const S={
   bytes:null,pdf:null,pages:[],edits:[],sel:null,editing:null,tool:'edit',zoom:1,name:'document',
-  hist:[],hi:-1,dom:new Map(),cov:new Map(),showMargins:false,margins:{...DEF_MARGINS},
+  hist:[],hi:-1,dom:new Map(),cov:new Map(),showMargins:false,snap:true,margins:{...DEF_MARGINS},
   style:{fam:'sans',fs:12,b:false,i:false,color:'#111827'},hl:HL_COLORS[0],pen:PEN_COLORS[1],penW:2.5,busy:false
 };
 let uid=1,drag=null,ratioCache={};
@@ -432,7 +475,7 @@ const hex=c=>{const m=/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(c)||[0,0,
 const byId=id=>S.edits.find(e=>e.id==id);
 
 let toastT;
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2300)}
 function busy(on,txt){S.busy=on;$('busy').classList.toggle('on',on);if(txt)$('busyTxt').textContent=txt}
 
 function ratio(fam){
@@ -444,7 +487,7 @@ function ratio(fam){
   return ratioCache[fam]=r;
 }
 
-/* ---------- Margins Overlay ---------- */
+/* ---------- Margins & Smart Snap Guides ---------- */
 function syncMargins(pg){
   if(!pg||!pg.M)return;
   const m=S.margins;
@@ -465,7 +508,53 @@ function toggleMargins(force){
 $('btnMargin').onclick=()=>toggleMargins();
 $('marginReset').onclick=()=>{S.margins={...DEF_MARGINS};syncAllMargins();toast('Margins reset')};
 
-/* ---------- Document Loading ---------- */
+$('btnSnap').onclick=()=>{
+  S.snap=!S.snap;
+  $('btnSnap').classList.toggle('on',S.snap);
+  toast(S.snap?'Smart Snap ON':'Smart Snap OFF');
+};
+
+function clearSnap(pg){
+  if(!pg||!pg.snap)return;
+  pg.snap.lx.classList.remove('on');
+  pg.snap.ly.classList.remove('on');
+}
+function applySnap(pg,x,y,w,h,activeId){
+  clearSnap(pg);
+  if(!S.snap||!pg)return {x,y};
+  const tol=6/Math.max(S.zoom,.5);
+  const xs=[pg.w/2,S.margins.left,pg.w-S.margins.right];
+  const ys=[pg.h/2,S.margins.top,pg.h-S.margins.bottom];
+  for(const o of S.edits){
+    if(o.page!==pg.num||o.id===activeId)continue;
+    if(o.type==='image'||o.type==='patch'||o.type==='highlight'){
+      xs.push(o.x,o.x+o.w/2,o.x+o.w);
+      ys.push(o.y,o.y+o.h/2,o.y+o.h);
+    }
+  }
+  let sx=null,sy=null,nx=x,ny=y;
+  const candX=[{v:x,off:0},{v:x+w/2,off:w/2},{v:x+w,off:w}];
+  for(const t of xs){
+    for(const c of candX){
+      if(Math.abs(c.v-t)<=tol){nx=t-c.off;sx=t;break}
+    }
+    if(sx!==null)break;
+  }
+  const candY=[{v:y,off:0},{v:y+h/2,off:h/2},{v:y+h,off:h}];
+  for(const t of ys){
+    for(const c of candY){
+      if(Math.abs(c.v-t)<=tol){ny=t-c.off;sy=t;break}
+    }
+    if(sy!==null)break;
+  }
+  if(pg.snap){
+    if(sx!==null){pg.snap.lx.style.left=sx+'px';pg.snap.lx.classList.add('on')}
+    if(sy!==null){pg.snap.ly.style.top=sy+'px';pg.snap.ly.classList.add('on')}
+  }
+  return {x:nx,y:ny};
+}
+
+/* ---------- Document Loading & Two-Finger Pinch Zoom ---------- */
 async function loadDoc(bytes,fit){
   const pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
   if(S.pdf){try{S.pdf.destroy()}catch(e){}}
@@ -486,10 +575,11 @@ async function buildPages(fit){
   }),{root:viewer,rootMargin:'110% 0px'});
   for(const pg of S.pages){
     const w=document.createElement('div');w.className='pg';w.dataset.i=pg.num-1;
-    w.innerHTML=`<div class="sheet"><canvas></canvas><div class="ov"><div class="layer runs"></div><div class="margin-layer"><div class="m-line h" data-m="top"></div><div class="m-line h" data-m="bottom"></div><div class="m-line v" data-m="left"></div><div class="m-line v" data-m="right"></div></div><div class="layer items"></div><svg class="layer dl" viewBox="0 0 ${pg.w} ${pg.h}"></svg><div class="layer top"></div></div></div>`;
+    w.innerHTML=`<div class="sheet"><canvas></canvas><div class="ov"><div class="layer runs"></div><div class="margin-layer"><div class="m-line h" data-m="top"></div><div class="m-line h" data-m="bottom"></div><div class="m-line v" data-m="left"></div><div class="m-line v" data-m="right"></div></div><div class="layer items"></div><svg class="layer dl" viewBox="0 0 ${pg.w} ${pg.h}"></svg><div class="snap-layer"><div class="snap-line x"></div><div class="snap-line y"></div></div><div class="layer top"></div></div></div>`;
     pg.el=w;pg.sheet=w.firstChild;pg.canvas=pg.sheet.querySelector('canvas');pg.ov=pg.sheet.querySelector('.ov');
     pg.L={runs:pg.ov.querySelector('.runs'),items:pg.ov.querySelector('.items'),svg:pg.ov.querySelector('.dl'),top:pg.ov.querySelector('.top')};
     pg.M={top:pg.ov.querySelector('.m-line[data-m=top]'),bottom:pg.ov.querySelector('.m-line[data-m=bottom]'),left:pg.ov.querySelector('.m-line[data-m=left]'),right:pg.ov.querySelector('.m-line[data-m=right]')};
+    pg.snap={lx:pg.ov.querySelector('.snap-line.x'),ly:pg.ov.querySelector('.snap-line.y')};
     pg.ov.style.width=pg.w+'px';pg.ov.style.height=pg.h+'px';
     syncMargins(pg);
     host.appendChild(w);S.io.observe(w);
@@ -497,11 +587,12 @@ async function buildPages(fit){
   applyZoom();
   S.edits.forEach(mount);
   viewer.scrollTop=st;viewer.scrollLeft=sl;
+  onScroll();
 }
 function fitZoom(){
   const p=S.pages[0];if(!p)return 1;
   const pad=innerWidth<700?20:80;
-  return clamp((viewer.clientWidth-pad)/p.w,.4,1.6);
+  return clamp((viewer.clientWidth-pad)/p.w,.35,1.8);
 }
 function applyZoom(){
   host.style.setProperty('--iz',1/S.zoom);
@@ -510,21 +601,53 @@ function applyZoom(){
     pg.ov.style.transform=`scale(${S.zoom})`;
   }
   $('zl').textContent=Math.round(S.zoom*100)+'%';
-  clearTimeout(S.zt);S.zt=setTimeout(()=>S.pages.forEach(p=>p.visible&&renderPage(p)),120);
+  syncBox();
+  clearTimeout(S.zt);S.zt=setTimeout(()=>S.pages.forEach(p=>p.visible&&renderPage(p)),110);
 }
 function setZoom(z,a){
   z=clamp(z,.25,6);if(Math.abs(z-S.zoom)<1e-4)return;
   const v=viewer,r=v.getBoundingClientRect();
   const ax=a?a.x-r.left:v.clientWidth/2,ay=a?a.y-r.top:v.clientHeight/2;
-  const fx=(v.scrollLeft+ax)/v.scrollWidth,fy=(v.scrollTop+ay)/v.scrollHeight;
+  const prevW=Math.max(1,v.scrollWidth),prevH=Math.max(1,v.scrollHeight);
+  const fx=(v.scrollLeft+ax)/prevW,fy=(v.scrollTop+ay)/prevH;
   S.zoom=z;applyZoom();
-  v.scrollLeft=fx*v.scrollWidth-ax;v.scrollTop=fy*v.scrollHeight-ay;
+  v.scrollLeft=Math.max(0,fx*v.scrollWidth-ax);
+  v.scrollTop=Math.max(0,fy*v.scrollHeight-ay);
 }
+
+/* Two-finger Pinch-to-Zoom & Pinch-Pan on Touch Devices */
+let pinch=null;
+viewer.addEventListener('touchstart',e=>{
+  if(e.touches.length===2&&S.pdf){
+    e.preventDefault();
+    drag=null;
+    const t0=e.touches[0],t1=e.touches[1];
+    const dist=Math.hypot(t1.clientX-t0.clientX,t1.clientY-t0.clientY);
+    const mid={x:(t0.clientX+t1.clientX)/2,y:(t0.clientY+t1.clientY)/2};
+    pinch={dist:Math.max(12,dist),zoom0:S.zoom,mid0:mid};
+  }
+},{passive:false});
+viewer.addEventListener('touchmove',e=>{
+  if(!pinch||e.touches.length!==2)return;
+  e.preventDefault();
+  const t0=e.touches[0],t1=e.touches[1];
+  const dist=Math.hypot(t1.clientX-t0.clientX,t1.clientY-t0.clientY);
+  const mid={x:(t0.clientX+t1.clientX)/2,y:(t0.clientY+t1.clientY)/2};
+  const scale=dist/pinch.dist;
+  setZoom(pinch.zoom0*scale,mid);
+  viewer.scrollLeft+=(pinch.mid0.x-mid.x);
+  viewer.scrollTop+=(pinch.mid0.y-mid.y);
+  pinch.mid0=mid;
+},{passive:false});
+['touchend','touchcancel'].forEach(ev=>viewer.addEventListener(ev,e=>{
+  if(e.touches.length<2)pinch=null;
+}));
+
 async function renderPage(pg){
   if(pg.task){try{pg.task.cancel()}catch(e){}pg.task=null}
   const token=++pg.rt;
   const dpr=Math.min(window.devicePixelRatio||1,3);
-  let sc=Math.max(S.zoom*dpr,2);sc=Math.min(sc,Math.sqrt(24e6/(pg.w*pg.h)));
+  let sc=Math.max(S.zoom*dpr,2);sc=Math.min(sc,Math.sqrt(26e6/(pg.w*pg.h)));
   const vp=pg.page.getViewport({scale:sc});
   const tmp=document.createElement('canvas');tmp.width=Math.floor(vp.width);tmp.height=Math.floor(vp.height);
   const task=pg.page.render({canvasContext:tmp.getContext('2d'),viewport:vp});pg.task=task;
@@ -646,7 +769,8 @@ function applyText(el,it){
 function applyImgStyle(el,it){
   el.style.left=it.x+'px';el.style.top=it.y+'px';el.style.width=it.w+'px';el.style.height=it.h+'px';
   el.style.opacity=it.op!=null?it.op:1;
-  el.style.transform=it.rot?`rotate(${it.rot}deg)`:'';
+  const sx=it.fx?-1:1,sy=it.fy?-1:1,rot=it.rot||0;
+  el.style.transform=`rotate(${rot}deg) scale(${sx},${sy})`;
   el.classList.toggle('blend',!!it.blend);
   const im=el.querySelector('img');
   if(im&&im.src!==it.src)im.src=it.src;
@@ -700,9 +824,13 @@ function getText(el){
   return out;
 }
 
-/* ---------- Selection Box ---------- */
+/* ---------- Selection Box with Corner Resize + Rotation Knob ---------- */
 S.box=document.createElement('div');S.box.className='box';
 ['nw','ne','sw','se'].forEach(p=>{const h=document.createElement('i');h.className='h';h.dataset.p=p;S.box.appendChild(h)});
+const rotStem=document.createElement('i');rotStem.className='rot-stem';
+const rotKnob=document.createElement('i');rotKnob.className='rot-knob';rotKnob.dataset.p='rot';rotKnob.title='Drag to rotate';
+S.box.appendChild(rotStem);S.box.appendChild(rotKnob);
+
 function syncBox(){
   const b=S.box,it=S.sel;
   if(!it||it.type==='draw'){b.style.display='none';return}
@@ -714,7 +842,7 @@ function syncBox(){
     const r=el.getBoundingClientRect();
     x=it.x;y=it.by-ratio(it.fam)*it.fs;w=r.width/S.zoom;h=r.height/S.zoom;
   }else{x=it.x;y=it.y;w=it.w;h=it.h}
-  b.style.cssText=`display:block;left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+  b.style.cssText=`display:block;left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:${it.rot?`rotate(${it.rot}deg)`:''}`;
   b.className='box '+it.type+(S.editing?' editing':'');
 }
 
@@ -726,6 +854,7 @@ function select(it){
 }
 function deselect(){
   finishEdit();
+  S.pages.forEach(clearSnap);
   const it=S.sel;S.sel=null;
   if(it){
     if(it.type==='draw'){const e=S.dom.get(it.id);e&&e.classList.remove('sel')}
@@ -767,6 +896,14 @@ function removeItem(it,silent){
   if(!silent)commit();
 }
 function removeSel(){const it=S.sel;if(!it)return;S.editing=null;removeItem(it);toast('Removed')}
+function duplicateSel(){
+  const it=S.sel;if(!it||it.type==='draw')return toast('Select an item first');
+  const c={...it,id:uid++,x:it.x+16,y:it.y!=null?it.y+16:it.y,by:it.by!=null?it.by+16:it.by};
+  if(c.cover)c.cover=null;
+  S.edits.push(c);mount(c);select(c);commit();toast('Duplicated');
+}
+$('qDup').onclick=duplicateSel;
+$('qDel').onclick=removeSel;
 
 /* ---------- History ---------- */
 const snap=()=>({bytes:S.bytes,edits:S.edits.map(e=>({...e}))});
@@ -795,6 +932,7 @@ async function restore(s){
 }
 async function undo(){if(S.busy)return;deselect();if(S.hi<=0)return;S.hi--;await restore(S.hist[S.hi])}
 async function redo(){if(S.busy)return;deselect();if(S.hi>=S.hist.length-1)return;S.hi++;await restore(S.hist[S.hi])}
+$('btnUndo').onclick=undo;$('btnRedo').onclick=redo;
 
 /* ---------- Contextual Controls ---------- */
 function buildProps(){
@@ -876,23 +1014,29 @@ $('penW').oninput=e=>{const v=+e.target.value;S.penW=v;if(S.sel&&S.sel.type==='d
 
 $('imgBlend').onclick=()=>{const it=S.sel;if(!it||it.type!=='image')return;it.blend=!it.blend;applyImgStyle(S.dom.get(it.id),it);updateProps();commit()};
 $('imgOp').oninput=e=>{const it=S.sel;if(!it||it.type!=='image')return;it.op=+e.target.value;applyImgStyle(S.dom.get(it.id),it);commitSoon()};
-$('imgRot').oninput=e=>{const it=S.sel;if(!it||it.type!=='image')return;it.rot=+e.target.value;applyImgStyle(S.dom.get(it.id),it);commitSoon()};
-function stepImgRot(delta){const it=S.sel;if(!it||it.type!=='image')return;let r=((it.rot||0)+delta)%360;if(r>180)r-=360;if(r<-180)r+=360;it.rot=r;applyImgStyle(S.dom.get(it.id),it);updateProps();commit()}
+$('imgRot').oninput=e=>{const it=S.sel;if(!it||it.type!=='image')return;it.rot=+e.target.value;applyImgStyle(S.dom.get(it.id),it);syncBox();commitSoon()};
+function stepImgRot(delta){const it=S.sel;if(!it||it.type!=='image')return;let r=((it.rot||0)+delta)%360;if(r>180)r-=360;if(r<-180)r+=360;it.rot=r;applyImgStyle(S.dom.get(it.id),it);syncBox();updateProps();commit()}
 $('imgRotL').onclick=()=>stepImgRot(-90);$('imgRotR').onclick=()=>stepImgRot(90);
+$('imgFlipH').onclick=()=>{const it=S.sel;if(!it||it.type!=='image')return;it.fx=!it.fx;applyImgStyle(S.dom.get(it.id),it);commit()};
+$('imgFlipV').onclick=()=>{const it=S.sel;if(!it||it.type!=='image')return;it.fy=!it.fy;applyImgStyle(S.dom.get(it.id),it);commit()};
 $('imgReplace').onclick=()=>{if(S.sel&&S.sel.type==='image')$('replaceImgFile').click()};
 $('replaceImgFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   const it=S.sel;if(!it||it.type!=='image')return;
-  try{const r=await rasterize(f);it.src=r.url;it.h=it.w*r.h/r.w;applyImgStyle(S.dom.get(it.id),it);syncBox();commit();toast('Updated')}catch(err){toast('Error')}
+  try{const r=await rasterize(f);it.src=r.url;it.h=it.w*r.h/r.w;applyImgStyle(S.dom.get(it.id),it);syncBox();commit();toast('Replaced')}catch(err){toast('Error')}
 };
-$('imgDup').onclick=()=>{
-  const it=S.sel;if(!it||it.type!=='image')return;
-  const c={...it,id:uid++,x:it.x+16,y:it.y+16};S.edits.push(c);mount(c);select(c);commit();
-};
+$('imgDup').onclick=duplicateSel;
+
 $('patchColor').oninput=e=>{const it=S.sel;if(!it||it.type!=='patch')return;it.color=e.target.value;$('patchColSw').style.background=it.color;S.dom.get(it.id).style.background=it.color;commitSoon()};
 $('patchWhite').onclick=()=>{const it=S.sel;if(!it||it.type!=='patch')return;it.color='#ffffff';updateProps();S.dom.get(it.id).style.background='#ffffff';commit()};
+$('patchAuto').onclick=()=>{
+  const it=S.sel;if(!it||it.type!=='patch')return;
+  const pg=S.pages[it.page-1];if(!pg)return;
+  it.color=sampleArea(pg,it.x,it.y,it.w,it.h);
+  S.dom.get(it.id).style.background=it.color;updateProps();commit();toast('Matched background');
+};
 
-/* ---------- Tools & Instant Click-to-Edit ---------- */
+/* ---------- Tools & Smart Gestures ---------- */
 function setTool(t){
   deselect();S.tool=t;document.body.dataset.tool=t;
   document.querySelectorAll('.tool[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
@@ -908,7 +1052,7 @@ function findRun(pg,p){
 }
 
 function snipObject(pg,x,y,w,h){
-  if(!pg.rendered||!pg.canvas.width)return;
+  if(!pg.rendered||!pg.canvas.width){toast('Page still rendering, try again');return}
   const k=pg.canvas.width/pg.w;
   const sx=Math.max(0,Math.floor(x*k)),sy=Math.max(0,Math.floor(y*k));
   const sw=Math.min(pg.canvas.width-sx,Math.ceil(w*k)),sh=Math.min(pg.canvas.height-sy,Math.ceil(h*k));
@@ -917,17 +1061,29 @@ function snipObject(pg,x,y,w,h){
   const c=document.createElement('canvas');c.width=sw;c.height=sh;
   c.getContext('2d').drawImage(pg.canvas,sx,sy,sw,sh,0,0,sw,sh);
   const patch={id:uid++,type:'patch',page:pg.num,x,y,w,h,color:bg};
-  const img={id:uid++,type:'image',page:pg.num,x:x+10,y:y+10,w,h,src:c.toDataURL('image/png'),op:1,rot:0,blend:true};
+  const img={id:uid++,type:'image',page:pg.num,x:x+10,y:y+10,w,h,src:c.toDataURL('image/png'),op:1,rot:0,fx:false,fy:false,blend:true};
   S.edits.push(patch,img);mount(patch);mount(img);setTool('edit');select(img);commit();
+  toast('Lifted — drag anywhere to move');
 }
 
 viewer.addEventListener('pointerdown',e=>{
+  if(pinch)return;
   if(!S.pdf||drag||(e.pointerType==='mouse'&&e.button!==0))return;
   const t=e.target;
   const pgEl=t.closest&&t.closest('.pg');
-  if(!pgEl||!t.closest('.sheet')){if(!t.closest('#welcome'))deselect();return}
+  if(!pgEl||!t.closest('.sheet')){if(!t.closest('#welcome')&&!t.closest('#bottomBar'))deselect();return}
   const pg=S.pages[+pgEl.dataset.i];const p=pt(pg,e);
   const base={pg,sx:e.clientX,sy:e.clientY,moved:false,p0:p};
+
+  // Rotation knob drag
+  const rk=t.closest('.rot-knob');
+  if(rk&&S.sel&&S.sel.type!=='text'){
+    e.preventDefault();
+    const it=S.sel,cx=it.x+it.w/2,cy=it.y+it.h/2;
+    const startAng=Math.atan2(p.y-cy,p.x-cx)*180/Math.PI;
+    drag={...base,mode:'rotate',item:it,cx,cy,startAng,rot0:it.rot||0};
+    return;
+  }
 
   // Margin line drag
   const mLine=t.closest('.m-line');
@@ -946,7 +1102,7 @@ viewer.addEventListener('pointerdown',e=>{
     return;
   }
 
-  // Clicking any existing editable item (text, seal, logo, image, patch, highlight, draw)
+  // Clicking any existing editable item
   const itEl=t.closest('.it');const item=itEl?byId(itEl.dataset.id):null;
   if(item&&S.editing===item)return;
 
@@ -973,7 +1129,6 @@ viewer.addEventListener('pointerdown',e=>{
     drag={...base,mode:'snip',live};return;
   }
 
-  // In default/edit mode: clicking any item selects it & opens its edit mode immediately
   if(item){
     select(item);
     drag={...base,mode:'move',item,ox:item.x,oy:item.type==='text'?item.by:item.y};
@@ -981,7 +1136,6 @@ viewer.addEventListener('pointerdown',e=>{
     return;
   }
 
-  // Clicking any text run on the PDF immediately opens it in edit mode
   const runEl=t.closest('.run');
   if(runEl){
     if(S.tool!=='edit')setTool('edit');
@@ -994,6 +1148,7 @@ viewer.addEventListener('pointerdown',e=>{
 });
 
 addEventListener('pointermove',e=>{
+  if(pinch){drag=null;return}
   if(!drag)return;const d=drag;
   if(!d.moved&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>4)d.moved=true;
   const p=pt(d.pg,e);
@@ -1004,10 +1159,26 @@ addEventListener('pointermove',e=>{
     else if(d.edge==='left')S.margins.left=Math.round(clamp(p.x,8,pg.w*.4));
     else if(d.edge==='right')S.margins.right=Math.round(clamp(pg.w-p.x,8,pg.w*.4));
     syncAllMargins();
+  }else if(d.mode==='rotate'&&d.moved){
+    const it=d.item;
+    const curAng=Math.atan2(p.y-d.cy,p.x-d.cx)*180/Math.PI;
+    let deg=Math.round(d.rot0+(curAng-d.startAng));
+    if(Math.abs(deg%45)<=2)deg=Math.round(deg/45)*45;
+    if(deg>180)deg-=360;if(deg<-180)deg+=360;
+    it.rot=deg;
+    applyImgStyle(S.dom.get(it.id),it);
+    syncBox();updateProps();
   }else if(d.mode==='move'&&d.moved){
     const it=d.item,dx=p.x-d.p0.x,dy=p.y-d.p0.y;
-    if(it.type==='text'){it.x=d.ox+dx;it.by=d.oy+dy;applyText(S.dom.get(it.id),it)}
-    else{it.x=d.ox+dx;it.y=d.oy+dy;const el=S.dom.get(it.id);el.style.left=it.x+'px';el.style.top=it.y+'px'}
+    if(it.type==='text'){
+      it.x=d.ox+dx;it.by=d.oy+dy;
+      applyText(S.dom.get(it.id),it);
+    }else{
+      let nx=d.ox+dx,ny=d.oy+dy;
+      const sn=applySnap(d.pg,nx,ny,it.w,it.h,it.id);
+      it.x=sn.x;it.y=sn.y;
+      const el=S.dom.get(it.id);el.style.left=it.x+'px';el.style.top=it.y+'px';
+    }
     syncBox();
   }else if(d.mode==='resize'){
     const it=d.item;
@@ -1017,7 +1188,7 @@ addEventListener('pointermove',e=>{
     }else{
       const {x,y,w,h}=d.r0,pos=d.pos;
       const ax=pos.includes('w')?x+w:x,ay=pos.includes('n')?y+h:y;
-      let nw=Math.max(6,Math.abs(p.x-ax)),nh=Math.max(6,Math.abs(p.y-ay));
+      let nw=Math.max(8,Math.abs(p.x-ax)),nh=Math.max(8,Math.abs(p.y-ay));
       if(it.type==='image'&&!e.shiftKey){const ar=w/h;if(nw/nh>ar)nh=nw/ar;else nw=nh*ar}
       it.w=nw;it.h=nh;it.x=pos.includes('w')?ax-nw:ax;it.y=pos.includes('n')?ay-nh:ay;
       const el=S.dom.get(it.id);Object.assign(el.style,{left:it.x+'px',top:it.y+'px',width:nw+'px',height:nh+'px'});
@@ -1034,8 +1205,11 @@ addEventListener('pointermove',e=>{
 
 addEventListener('pointerup',e=>{
   if(!drag)return;const d=drag;drag=null;const p=pt(d.pg,e);
+  clearSnap(d.pg);
   if(d.mode==='margin'){
     toast(`Margins: T ${S.margins.top} / B ${S.margins.bottom} / L ${S.margins.left} / R ${S.margins.right}`);
+  }else if(d.mode==='rotate'){
+    if(d.moved)commit();
   }else if(d.mode==='move'){
     if(d.moved)commit();
     else if(d.item.type==='text'&&S.sel===d.item)setTimeout(()=>startEdit(d.item,e),0);
@@ -1074,6 +1248,7 @@ addEventListener('pointerup',e=>{
 });
 addEventListener('pointercancel',()=>{
   if(!drag)return;
+  clearSnap(drag.pg);
   if(drag.path)drag.path.remove();if(drag.live)drag.live.remove();drag=null;
 });
 
@@ -1097,14 +1272,24 @@ function createText(pg,p){
 function curPage(){
   const r=viewer.getBoundingClientRect();let best=S.pages[0],bo=-1;
   for(const pg of S.pages){const s=pg.sheet.getBoundingClientRect();const o=Math.min(s.bottom,r.bottom)-Math.max(s.top,r.top);if(o>bo){bo=o;best=pg}}
-  return best;
+  return best||S.pages[0];
 }
+function goPage(num){
+  if(!S.pages.length)return;
+  const target=S.pages[clamp(num-1,0,S.pages.length-1)];
+  if(!target)return;
+  const vRect=viewer.getBoundingClientRect(),sRect=target.sheet.getBoundingClientRect();
+  viewer.scrollTop+=sRect.top-vRect.top-16;
+}
+$('prevPg').onclick=()=>{const c=curPage();if(c)goPage(c.num-1)};
+$('nextPg').onclick=()=>{const c=curPage();if(c)goPage(c.num+1)};
+
 function placeImage(url,nw,nh,tw,blend=false){
   if(!S.pdf){toast('Open a PDF first');return}
   const pg=curPage(),r=viewer.getBoundingClientRect(),s=pg.sheet.getBoundingClientRect();
   const w=Math.min(tw||pg.w*.28,pg.w*.9),h=w*nh/nw;
   const cy=(r.top+r.height/2-s.top)/S.zoom;
-  const it={id:uid++,type:'image',page:pg.num,x:(pg.w-w)/2,y:clamp(cy-h/2,0,Math.max(0,pg.h-h)),w,h,src:url,op:1,rot:0,blend};
+  const it={id:uid++,type:'image',page:pg.num,x:(pg.w-w)/2,y:clamp(cy-h/2,0,Math.max(0,pg.h-h)),w,h,src:url,op:1,rot:0,fx:false,fy:false,blend};
   setTool('edit');S.edits.push(it);mount(it);select(it);commit();
 }
 async function rasterize(file,max=2400){
@@ -1227,17 +1412,23 @@ async function textPng(it){
   return {url:c.toDataURL('image/png'),w:c.width/K,h:c.height/K,pad};
 }
 async function prepareImageForPdf(it){
-  if(!it.blend)return it.src;
   const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=it.src});
   const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
-  const g=c.getContext('2d');g.drawImage(im,0,0);
-  const id=g.getImageData(0,0,c.width,c.height),d=id.data;
-  for(let i=0;i<d.length;i+=4){
-    const lum=(d[i]+d[i+1]+d[i+2])/3;
-    if(lum>235)d[i+3]=0;
-    else if(lum>200)d[i+3]=Math.round(d[i+3]*(235-lum)/35);
+  const g=c.getContext('2d');
+  g.save();
+  g.translate(c.width/2,c.height/2);
+  g.scale(it.fx?-1:1,it.fy?-1:1);
+  g.drawImage(im,-c.width/2,-c.height/2);
+  g.restore();
+  if(it.blend){
+    const id=g.getImageData(0,0,c.width,c.height),d=id.data;
+    for(let i=0;i<d.length;i+=4){
+      const lum=(d[i]+d[i+1]+d[i+2])/3;
+      if(lum>235)d[i+3]=0;
+      else if(lum>200)d[i+3]=Math.round(d[i+3]*(235-lum)/35);
+    }
+    g.putImageData(id,0,0);
   }
-  g.putImageData(id,0,0);
   return c.toDataURL('image/png');
 }
 async function buildPdf(){
@@ -1256,7 +1447,11 @@ async function buildPdf(){
     const g=G(e.page);if(!g)continue;
     const src=await prepareImageForPdf(e);
     const img=src.startsWith('data:image/jpeg')?await doc.embedJpg(src):await doc.embedPng(src);
-    const a=g.map(e.x,e.y+e.h);
+    const cx=e.x+e.w/2,cy=e.y+e.h/2;
+    const rad=-(e.rot||0)*Math.PI/180;
+    const lx=-e.w/2*Math.cos(rad)-(-e.h/2)*Math.sin(rad)+cx;
+    const ly=-e.w/2*Math.sin(rad)+(-e.h/2)*Math.cos(rad)+cy;
+    const a=g.map(lx,ly);
     g.p.drawImage(img,{x:a.x,y:a.y,width:e.w,height:e.h,opacity:e.op!=null?e.op:1,rotate:degrees(g.r-(e.rot||0))});
   }
   for(const e of E('draw')){
@@ -1301,7 +1496,7 @@ $('zl').onclick=()=>{if(S.pdf)setZoom(fitZoom())};
 let raf=0;
 function onScroll(){
   if(raf)return;
-  raf=requestAnimationFrame(()=>{raf=0;if(S.pages.length)$('pill').textContent=`Page ${curPage().num} / ${S.pages.length}`});
+  raf=requestAnimationFrame(()=>{raf=0;if(S.pages.length){const c=curPage();$('pill').textContent=`Page ${c?c.num:1} / ${S.pages.length}`}});
 }
 viewer.addEventListener('scroll',onScroll,{passive:true});
 
@@ -1311,6 +1506,7 @@ addEventListener('keydown',e=>{
   if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;
   const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
   if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo()}
+  else if(mod&&k==='d'){e.preventDefault();duplicateSel()}
   else if(mod&&k==='s'){e.preventDefault();download()}
   else if((k==='delete'||k==='backspace')&&S.sel){e.preventDefault();removeSel()}
   else if(k==='escape')deselect();
