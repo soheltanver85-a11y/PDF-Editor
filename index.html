@@ -4,140 +4,168 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#4f46e5">
-<meta name="description" content="PDF Studio Pro – edit PDF text directly in your browser. 100% private, no uploads.">
-<title>PDF Studio Pro – Browser PDF Editor</title>
+<meta name="description" content="PDF Studio Pro – Premium browser PDF editor. Edit text, logos, seals & stamps privately.">
+<title>PDF Studio Pro – Premium PDF Editor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M20 14h17l9 9v27H20z' fill='%23fff'/%3E%3Cpath d='M37 14v9h9' fill='%23c7d2fe'/%3E%3Cpath d='M26 33h14M26 39h14M26 45h9' stroke='%234f46e5' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;700&family=Noto+Serif+Bengali:wght@400;700&family=Dancing+Script:wght@500;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;700&family=Noto+Serif+Bengali:wght@400;700&family=Dancing+Script:wght@500;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <style>
 :root{
-  --bg:#eceef6;--panel:rgba(255,255,255,.76);--solid:#fff;--seg:rgba(15,23,42,.055);
-  --line:rgba(15,23,42,.09);--text:#0f172a;--muted:#64748b;
-  --brand:#4f46e5;--brand2:#7c3aed;--soft:rgba(79,70,229,.1);--danger:#e11d48;
-  --shadow:0 1px 2px rgba(15,23,42,.06),0 10px 34px rgba(15,23,42,.10);
-  --dots:rgba(15,23,42,.07);
+  --bg:#eaedf7;--panel:rgba(255,255,255,.84);--solid:#ffffff;--seg:rgba(15,23,42,.055);
+  --line:rgba(15,23,42,.10);--text:#0f172a;--muted:#64748b;
+  --brand:#4f46e5;--brand2:#7c3aed;--accent:#059669;--soft:rgba(79,70,229,.11);--danger:#e11d48;
+  --shadow:0 2px 6px rgba(15,23,42,.06),0 14px 38px rgba(15,23,42,.11);
+  --dots:rgba(15,23,42,.08);
   --ease:cubic-bezier(.2,.8,.2,1);
 }
 [data-theme=dark]{
-  --bg:#0a0d1a;--panel:rgba(19,24,43,.78);--solid:#1a2038;--seg:rgba(255,255,255,.06);
-  --line:rgba(255,255,255,.09);--text:#eef2ff;--muted:#94a3b8;
-  --brand:#818cf8;--brand2:#a78bfa;--soft:rgba(129,140,248,.16);--danger:#fb7185;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 36px rgba(0,0,0,.5);
-  --dots:rgba(255,255,255,.055);
+  --bg:#090c18;--panel:rgba(17,22,40,.85);--solid:#161c33;--seg:rgba(255,255,255,.065);
+  --line:rgba(255,255,255,.10);--text:#f1f5f9;--muted:#94a3b8;
+  --brand:#818cf8;--brand2:#a78bfa;--accent:#10b981;--soft:rgba(129,140,248,.16);--danger:#fb7185;
+  --shadow:0 2px 8px rgba(0,0,0,.45),0 16px 42px rgba(0,0,0,.55);
+  --dots:rgba(255,255,255,.06);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overscroll-behavior:none}
 body{
   font-family:'Inter','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100dvh;overflow:hidden;
-  font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-  transition:background .4s,color .3s;
+  font-size:13.5px;line-height:1.45;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  transition:background .35s,color .25s;
 }
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 input,select{font:inherit;color:inherit}
 svg{display:block;flex:none}
 .hide{display:none!important}
 
-/* ---------- Header ---------- */
+/* ---------- Premium Header ---------- */
 #top{
-  position:relative;z-index:50;display:flex;align-items:center;gap:8px;height:62px;padding:0 14px;flex:none;
-  background:var(--panel);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
-  border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;
+  position:relative;z-index:50;display:flex;align-items:center;gap:8px;height:66px;padding:0 14px;flex:none;
+  background:var(--panel);backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);
+  border-bottom:1px solid var(--line);box-shadow:0 1px 12px rgba(15,23,42,.04);
 }
-#top::-webkit-scrollbar{display:none}
-.grow{flex:1;min-width:6px}
-.brand{display:flex;align-items:center;gap:10px;margin-right:6px;flex:none}
-.logo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;
-  background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 6px 18px rgba(79,70,229,.38),inset 0 1px 0 rgba(255,255,255,.3)}
-.brand b{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.015em;line-height:1.15}
-.brand small{display:block;max-width:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted);font-size:11.5px;font-weight:500}
-.sep{width:1px;height:24px;background:var(--line);margin:0 4px;flex:none}
-.btn,.tool,.ib{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;white-space:nowrap;
+.nav-scroll{
+  display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:4px 0;
+}
+.nav-scroll::-webkit-scrollbar{display:none}
+.brand{display:flex;align-items:center;gap:10px;margin-right:4px;flex:none}
+.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 6px 18px rgba(79,70,229,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.brand-txt b{display:flex;align-items:center;gap:5px;font-size:14.5px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.badge{font-size:9.5px;font-weight:700;padding:1.5px 6px;border-radius:6px;background:var(--soft);color:var(--brand);text-transform:uppercase;letter-spacing:.04em}
+.brand-txt small{display:block;max-width:130px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted);font-size:11px;font-weight:500}
+.sep{width:1px;height:26px;background:var(--line);margin:0 3px;flex:none}
+
+.btn,.tool,.ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;white-space:nowrap;
   transition:background .2s,color .2s,transform .15s var(--ease),box-shadow .25s,border-color .2s,opacity .2s}
-.btn{height:38px;padding:0 14px;border-radius:12px;font-weight:600;font-size:13.5px;border:1px solid var(--line);background:var(--solid)}
-.btn:hover{border-color:color-mix(in srgb,var(--brand) 40%,var(--line));transform:translateY(-1px)}
+.btn{height:38px;padding:0 13px;border-radius:12px;font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--solid)}
+.btn:hover{border-color:color-mix(in srgb,var(--brand) 45%,var(--line));transform:translateY(-1px)}
 .btn:active,.tool:active,.ib:active{transform:scale(.96)}
-.btn.primary{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--brand),var(--brand2));
-  box-shadow:0 8px 22px rgba(79,70,229,.36),inset 0 1px 0 rgba(255,255,255,.25)}
-.btn.primary:hover{filter:brightness(1.08);box-shadow:0 10px 28px rgba(79,70,229,.48),inset 0 1px 0 rgba(255,255,255,.25)}
-.ib{width:38px;height:38px;border-radius:12px;color:var(--text)}
+
+/* Prominent Primary Download Button */
+.btn.download-cta{
+  color:#fff;border-color:transparent;height:40px;padding:0 16px;border-radius:13px;font-weight:700;font-size:13.5px;
+  background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);
+  box-shadow:0 8px 22px rgba(79,70,229,.38),inset 0 1px 0 rgba(255,255,255,.3);flex:none;
+}
+.btn.download-cta:hover{filter:brightness(1.08);box-shadow:0 10px 28px rgba(79,70,229,.5),inset 0 1px 0 rgba(255,255,255,.35);transform:translateY(-1px)}
+.btn.primary{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 8px 22px rgba(79,70,229,.35)}
+
+.ib{width:36px;height:36px;border-radius:11px;color:var(--text)}
 .ib:hover{background:var(--seg)}
-.ib.on{background:var(--soft);color:var(--brand)}
-.ib:disabled,.btn:disabled{opacity:.32;pointer-events:none}
+.ib.on{background:var(--soft);color:var(--brand);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 30%,transparent)}
+.ib:disabled,.btn:disabled{opacity:.35;pointer-events:none}
 .ib.danger{color:var(--danger)}
 .ib.danger:hover{background:color-mix(in srgb,var(--danger) 14%,transparent)}
-.seg{display:flex;gap:2px;padding:4px;border-radius:15px;background:var(--seg);flex:none}
-.tool{height:36px;padding:0 13px;border-radius:11px;font-weight:600;font-size:13px;color:var(--muted)}
-.tool:hover{color:var(--text)}
-.tool.on{background:var(--solid);color:var(--brand);box-shadow:0 1px 2px rgba(15,23,42,.1),0 5px 14px rgba(79,70,229,.16)}
-.zoom{display:flex;align-items:center;gap:2px;padding:3px;border-radius:13px;background:var(--seg);flex:none}
-.zoom .ib{width:32px;height:32px;border-radius:10px}
-#zl{min-width:52px;height:32px;border-radius:10px;font-weight:600;font-size:12.5px;font-variant-numeric:tabular-nums}
+
+.seg{display:flex;align-items:center;gap:3px;padding:4px;border-radius:14px;background:var(--seg);border:1px solid var(--line);flex:none}
+.tool{height:32px;padding:0 11px;border-radius:10px;font-weight:600;font-size:12.5px;color:var(--muted)}
+.tool:hover{color:var(--text);background:color-mix(in srgb,var(--solid) 55%,transparent)}
+.tool.on{background:var(--solid);color:var(--brand);box-shadow:0 2px 6px rgba(15,23,42,.09),0 4px 12px rgba(79,70,229,.14)}
+
+.zoom{display:flex;align-items:center;gap:2px;padding:3px;border-radius:13px;background:var(--seg);border:1px solid var(--line);flex:none}
+.zoom .ib{width:30px;height:30px;border-radius:9px}
+#zl{min-width:48px;height:30px;border-radius:9px;font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
 #zl:hover{background:var(--solid)}
 
 /* ---------- Stage ---------- */
 #stage{flex:1;display:flex;min-height:0;position:relative}
 #side{width:0;flex:none;overflow:hidden;background:var(--panel);backdrop-filter:blur(18px);border-right:0 solid var(--line);
-  transition:width .38s var(--ease);position:relative;z-index:20}
+  transition:width .35s var(--ease);position:relative;z-index:20}
 body.side #side{width:176px;border-right-width:1px}
 #thumbs{width:176px;height:100%;overflow-y:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:16px}
 .th{position:relative;cursor:pointer;animation:rise .4s var(--ease) both}
-.tc{border-radius:6px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.12),0 6px 16px rgba(15,23,42,.14);overflow:hidden;
+.tc{border-radius:8px;background:#fff;box-shadow:0 2px 6px rgba(15,23,42,.12),0 6px 16px rgba(15,23,42,.14);overflow:hidden;
   outline:2px solid transparent;outline-offset:2px;transition:outline-color .2s,transform .25s var(--ease);min-height:60px}
 .th:hover .tc{transform:translateY(-2px)}
 .th.cur .tc{outline-color:var(--brand)}
 .tc canvas{display:block;width:100%;height:auto}
 .tb{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:7px}
-.tb .ib{width:26px;height:26px;border-radius:8px;opacity:.55}
+.tb .ib{width:26px;height:26px;border-radius:8px;opacity:.6}
 .tb .ib:hover{opacity:1}
 .tn{font-size:11.5px;font-weight:600;color:var(--muted);min-width:20px;text-align:center}
+
 #vwrap{flex:1;position:relative;min-width:0}
 #viewer{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;user-select:none;-webkit-user-select:none;
-  background-image:radial-gradient(var(--dots) 1px,transparent 1px);background-size:22px 22px;scroll-behavior:auto}
-#viewer::-webkit-scrollbar{width:11px;height:11px}
-#viewer::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 40%,transparent);border-radius:9px;border:3px solid transparent;background-clip:padding-box}
-#pages{display:flex;flex-direction:column;align-items:center;gap:24px;min-width:100%;width:max-content;padding:84px 28px 110px}
-.pg{flex:none;animation:rise .5s var(--ease) both}
+  background-image:radial-gradient(var(--dots) 1.2px,transparent 1.2px);background-size:22px 22px;scroll-behavior:auto}
+#viewer::-webkit-scrollbar{width:10px;height:10px}
+#viewer::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 40%,transparent);border-radius:9px;border:2px solid transparent;background-clip:padding-box}
+#pages{display:flex;flex-direction:column;align-items:center;gap:26px;min-width:100%;width:max-content;padding:86px 28px 110px}
+.pg{flex:none;animation:rise .45s var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.sheet{position:relative;background:#fff;border-radius:3px;box-shadow:0 1px 2px rgba(15,23,42,.1),0 10px 40px rgba(15,23,42,.16);overflow:visible}
-.sheet canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:3px}
+.sheet{position:relative;background:#fff;border-radius:4px;box-shadow:0 2px 6px rgba(15,23,42,.1),0 14px 44px rgba(15,23,42,.18);overflow:visible}
+.sheet canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 .ov{position:absolute;left:0;top:0;transform-origin:0 0}
 .layer{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .layer.runs{z-index:3}
-.layer.dl{z-index:5;overflow:visible}
+.layer.dl{z-index:6;overflow:visible}
 .layer.top{z-index:20}
 
-/* run (existing text) hit areas */
+/* Existing text runs */
 .run{position:absolute;border-radius:calc(2px*var(--iz));transition:background .15s,box-shadow .15s}
 body[data-tool=edit] .run{pointer-events:auto;cursor:text}
-.run:hover{background:rgba(79,70,229,.1);box-shadow:0 0 0 calc(1.2px*var(--iz)) rgba(79,70,229,.6)}
+.run:hover{background:rgba(79,70,229,.11);box-shadow:0 0 0 calc(1.3px*var(--iz)) rgba(79,70,229,.65)}
 .run.gone{display:none}
+
+/* Editable items */
 .cover{position:absolute;z-index:1}
 .it{pointer-events:auto}
-.txt{position:absolute;z-index:6;white-space:pre;line-height:1.2;margin:0;padding:0;min-width:.5em;min-height:1.2em;cursor:move;
+.patch{position:absolute;z-index:2;cursor:move;touch-action:none}
+.patch:hover{outline:calc(1px*var(--iz)) dashed rgba(79,70,229,.55)}
+.txt{position:absolute;z-index:7;white-space:pre;line-height:1.2;margin:0;padding:0;min-width:.5em;min-height:1.2em;cursor:move;
   outline:none;user-select:none;-webkit-user-select:none}
 body[data-tool=edit] .txt,body[data-tool=text] .txt{cursor:text}
 .txt:hover{box-shadow:0 0 0 calc(1px*var(--iz)) rgba(79,70,229,.55)}
-.txt:not(.editing),.hl,.img{touch-action:none}
+.txt:not(.editing),.hl,.img,.patch{touch-action:none}
 .txt.editing{cursor:text;user-select:text;-webkit-user-select:text;box-shadow:none;caret-color:var(--brand)}
 .txt::selection,.txt *::selection{background:rgba(79,70,229,.28)}
-.hl{position:absolute;z-index:2;mix-blend-mode:multiply;opacity:.78;border-radius:calc(2px*var(--iz));cursor:move}
-.img{position:absolute;z-index:4;cursor:move}
+.hl{position:absolute;z-index:3;mix-blend-mode:multiply;opacity:.78;border-radius:calc(2px*var(--iz));cursor:move}
+.img{position:absolute;z-index:5;cursor:move;transform-origin:center center}
 .img img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.img.stamp-blend img{mix-blend-mode:multiply}
 .dr{pointer-events:stroke;cursor:pointer;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .dr.sel{filter:drop-shadow(0 0 calc(2px*var(--iz)) var(--brand))}
+
+/* Tool cursors & pointer rules */
 body[data-tool=draw] .it,body[data-tool=draw] .run{pointer-events:none!important}
 body[data-tool=hl] .it:not(.hl),body[data-tool=hl] .run{pointer-events:none!important}
-body[data-tool=draw] .sheet,body[data-tool=hl] .sheet{cursor:crosshair}
-body[data-tool=draw] .ov{touch-action:none}
-body[data-tool=hl] .ov{touch-action:none}
+body[data-tool=erase] .it:not(.patch),body[data-tool=erase] .run{pointer-events:none!important}
+body[data-tool=snip] .it,body[data-tool=snip] .run{pointer-events:none!important}
+body[data-tool=draw] .sheet,body[data-tool=hl] .sheet,body[data-tool=erase] .sheet,body[data-tool=snip] .sheet{cursor:crosshair}
+body[data-tool=draw] .ov,body[data-tool=hl] .ov,body[data-tool=erase] .ov,body[data-tool=snip] .ov{touch-action:none}
 body[data-tool=text] .sheet{cursor:text}
-.box{position:absolute;display:none;pointer-events:none;outline:calc(1.5px*var(--iz)) solid var(--brand);outline-offset:calc(2.5px*var(--iz));border-radius:calc(2px*var(--iz))}
-.box .h{position:absolute;width:calc(11px*var(--iz));height:calc(11px*var(--iz));background:#fff;border:calc(1.8px*var(--iz)) solid var(--brand);
-  border-radius:50%;pointer-events:auto;touch-action:none;box-shadow:0 calc(1px*var(--iz)) calc(4px*var(--iz)) rgba(0,0,0,.25)}
+
+/* Live marquee selection for Erase / Snip */
+.marquee{position:absolute;border:calc(1.5px*var(--iz)) dashed var(--brand);background:rgba(79,70,229,.12);border-radius:calc(2px*var(--iz));pointer-events:none}
+.marquee.erase-m{border-color:#e11d48;background:rgba(225,29,72,.12)}
+
+/* Selection box */
+.box{position:absolute;display:none;pointer-events:none;outline:calc(1.6px*var(--iz)) solid var(--brand);outline-offset:calc(2px*var(--iz));border-radius:calc(2px*var(--iz))}
+.box .h{position:absolute;width:calc(11px*var(--iz));height:calc(11px*var(--iz));background:#fff;border:calc(2px*var(--iz)) solid var(--brand);
+  border-radius:50%;pointer-events:auto;touch-action:none;box-shadow:0 calc(1px*var(--iz)) calc(4px*var(--iz)) rgba(0,0,0,.28)}
 .box .h::after{content:"";position:absolute;inset:calc(-9px*var(--iz))}
 .box .h[data-p=nw]{left:calc(-8px*var(--iz));top:calc(-8px*var(--iz));cursor:nwse-resize}
 .box .h[data-p=ne]{right:calc(-8px*var(--iz));top:calc(-8px*var(--iz));cursor:nesw-resize}
@@ -146,77 +174,117 @@ body[data-tool=text] .sheet{cursor:text}
 .box.text .h:not([data-p=se]),.box.editing .h{display:none}
 .box.editing{outline-style:dashed}
 
-/* ---------- Floating props ---------- */
-#props{position:absolute;left:50%;top:14px;z-index:40;display:flex;align-items:center;gap:6px;padding:6px;border-radius:18px;max-width:calc(100% - 20px);
-  background:var(--panel);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+/* ---------- Floating Contextual Properties Bar ---------- */
+#props{position:absolute;left:50%;top:12px;z-index:40;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:18px;max-width:calc(100% - 20px);
+  background:var(--panel);backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);
   border:1px solid var(--line);box-shadow:var(--shadow);overflow-x:auto;scrollbar-width:none;
-  transform:translate(-50%,-10px) scale(.97);opacity:0;pointer-events:none;transition:opacity .3s,transform .35s var(--ease)}
+  transform:translate(-50%,-10px) scale(.97);opacity:0;pointer-events:none;transition:opacity .28s,transform .32s var(--ease)}
 #props::-webkit-scrollbar{display:none}
 #props.show{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
 .g{display:none;align-items:center;gap:6px;flex:none}
 .g.on{display:flex}
-.g.on~.g.on{border-left:1px solid var(--line);padding-left:6px}
-.hint{padding:6px 12px;color:var(--muted);font-weight:500;font-size:13px;display:flex;align-items:center;gap:8px}
+.g.on~.g.on{border-left:1px solid var(--line);padding-left:7px}
+.hint{padding:5px 10px;color:var(--muted);font-weight:500;font-size:12.5px;display:flex;align-items:center;gap:8px}
 .hint i{width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px var(--soft);animation:pulse 2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 7px transparent}}
-.sel-ctl{height:34px;border-radius:10px;border:1px solid var(--line);background:var(--solid);padding:0 10px;font-weight:500;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s}
+.sel-ctl{height:33px;border-radius:10px;border:1px solid var(--line);background:var(--solid);padding:0 9px;font-weight:600;font-size:12.5px;outline:none}
 .sel-ctl:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--soft)}
-#pFam{max-width:150px;cursor:pointer}
-.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--solid);height:34px;overflow:hidden}
-.step button{width:30px;height:100%;font-size:17px;font-weight:600;color:var(--muted);transition:background .15s,color .15s}
+#pFam{max-width:140px;cursor:pointer}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--solid);height:33px;overflow:hidden}
+.step button{width:28px;height:100%;font-size:16px;font-weight:600;color:var(--muted)}
 .step button:hover{background:var(--soft);color:var(--brand)}
-.step input{width:52px;height:100%;border:0;background:transparent;text-align:center;font-weight:600;font-size:13px;outline:none;-moz-appearance:textfield}
+.step input{width:48px;height:100%;border:0;background:transparent;text-align:center;font-weight:700;font-size:12.5px;outline:none;-moz-appearance:textfield}
 .step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none}
-.fmt{width:34px;height:34px;border-radius:10px;font-size:15px;font-weight:700}
+.fmt{width:33px;height:33px;border-radius:10px;font-size:14px;font-weight:700;border:1px solid transparent}
 .fmt:hover{background:var(--seg)}
-.fmt.on{background:var(--soft);color:var(--brand)}
-.colorbtn{position:relative;width:34px;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--solid);display:grid;place-items:center;cursor:pointer}
-.colorbtn span{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.18)}
+.fmt.on{background:var(--soft);color:var(--brand);border-color:color-mix(in srgb,var(--brand) 30%,transparent)}
+.chip-btn{height:33px;padding:0 10px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--solid);display:inline-flex;align-items:center;gap:5px}
+.chip-btn:hover{border-color:var(--brand);color:var(--brand)}
+.chip-btn.on{background:var(--soft);color:var(--brand);border-color:var(--brand)}
+.colorbtn{position:relative;width:33px;height:33px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--solid);display:grid;place-items:center;cursor:pointer}
+.colorbtn span{width:19px;height:19px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.2)}
 .colorbtn input{position:absolute;inset:-6px;width:60px;height:60px;opacity:0;cursor:pointer}
-.sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.18);transition:transform .2s var(--ease),border-color .2s}
+.sw{width:25px;height:25px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.18);transition:transform .2s var(--ease)}
 .sw:hover{transform:scale(1.15)}
 .sw.on{border-color:var(--solid);box-shadow:0 0 0 2px var(--brand),inset 0 0 0 1.5px rgba(0,0,0,.18)}
-#penW{width:90px;accent-color:var(--brand)}
+.slider-wrap{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.slider-wrap input[type=range]{width:74px;accent-color:var(--brand)}
 
-/* ---------- Welcome ---------- */
+/* ---------- High-Precision Magnifying Loupe ---------- */
+#loupe{
+  position:fixed;z-index:90;width:196px;height:196px;border-radius:50%;pointer-events:none;display:none;
+  border:3.5px solid var(--brand);background:#fff;overflow:hidden;
+  box-shadow:0 18px 46px rgba(15,23,42,.38),0 0 0 2px rgba(255,255,255,.85),inset 0 0 18px rgba(15,23,42,.12);
+}
+#loupe.on{display:block}
+#loupeCv{width:100%;height:100%;display:block}
+#loupe::before,#loupe::after{content:"";position:absolute;background:rgba(79,70,229,.35);pointer-events:none}
+#loupe::before{left:50%;top:0;bottom:0;width:1px}
+#loupe::after{top:50%;left:0;right:0;height:1px}
+#loupeTag{
+  position:absolute;bottom:10px;left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:99px;
+  background:rgba(15,23,42,.82);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.03em;backdrop-filter:blur(4px);
+}
+
+/* ---------- Welcome Screen ---------- */
 #welcome{position:absolute;inset:0;display:grid;place-items:center;padding:20px;overflow:auto;z-index:5}
-.wc{position:relative;width:min(560px,100%);padding:44px 34px 34px;text-align:center;border-radius:30px;background:var(--panel);
-  backdrop-filter:blur(22px);border:1.5px dashed color-mix(in srgb,var(--brand) 40%,var(--line));box-shadow:var(--shadow);
-  animation:rise .7s var(--ease) both;transition:border-color .25s,transform .35s var(--ease),background .25s}
+.wc{position:relative;width:min(580px,100%);padding:44px 34px 36px;text-align:center;border-radius:30px;background:var(--panel);
+  backdrop-filter:blur(24px);border:1.5px dashed color-mix(in srgb,var(--brand) 42%,var(--line));box-shadow:var(--shadow);
+  animation:rise .65s var(--ease) both;transition:border-color .25s,transform .35s var(--ease),background .25s}
 body.drag .wc{border-color:var(--brand);transform:scale(1.02);background:var(--soft)}
 .wc::before{content:"";position:absolute;inset:-60px;z-index:-1;background:radial-gradient(closest-side,rgba(124,58,237,.22),transparent);filter:blur(30px)}
-.wi{width:78px;height:78px;margin:0 auto 20px;border-radius:24px;display:grid;place-items:center;color:#fff;
+.wi{width:76px;height:76px;margin:0 auto 20px;border-radius:24px;display:grid;place-items:center;color:#fff;
   background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 18px 40px rgba(79,70,229,.42),inset 0 1px 0 rgba(255,255,255,.35);animation:float 4s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-7px)}}
-.wc h1{margin:0 0 8px;font-size:26px;letter-spacing:-.025em}
+.wc h1{margin:0 0 8px;font-size:26px;font-weight:800;letter-spacing:-.025em}
 .wc p{margin:0 0 24px;color:var(--muted);line-height:1.6}
 .wb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .wb .btn{height:46px;padding:0 22px;font-size:14.5px;border-radius:14px}
 .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:26px}
-.chips span{padding:6px 12px;border-radius:99px;background:var(--seg);font-size:12px;font-weight:600;color:var(--muted)}
+.chips span{padding:6px 12px;border-radius:99px;background:var(--seg);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--muted)}
 
-/* ---------- Misc ---------- */
-#pill{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;padding:7px 16px;border-radius:99px;font-size:12.5px;font-weight:600;
+/* ---------- Bottom Pill & Modals ---------- */
+#pill{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;padding:7px 16px;border-radius:99px;font-size:12px;font-weight:700;
   background:var(--panel);backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--muted);transition:opacity .3s;font-variant-numeric:tabular-nums}
 body:not(.loaded) #pill{opacity:0}
 #toast{position:absolute;left:50%;bottom:64px;z-index:60;transform:translate(-50%,16px);opacity:0;pointer-events:none;padding:11px 20px;border-radius:14px;
-  background:#0f172a;color:#fff;font-weight:500;font-size:13.5px;box-shadow:0 14px 40px rgba(0,0,0,.35);transition:.35s var(--ease);max-width:90%}
+  background:#0f172a;color:#fff;font-weight:600;font-size:13px;box-shadow:0 14px 40px rgba(0,0,0,.35);transition:.32s var(--ease);max-width:90%}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #busy{position:absolute;top:80px;left:50%;transform:translateX(-50%);z-index:45;display:none;align-items:center;gap:10px;padding:9px 18px;border-radius:99px;
   background:var(--panel);backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:var(--shadow);font-weight:600;font-size:13px}
 #busy.on{display:flex}
 .spin{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--soft);border-top-color:var(--brand);animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-#modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:18px;background:rgba(8,10,24,.55);backdrop-filter:blur(8px)}
-#modal.on{display:grid;animation:fade .25s both}
+
+.modal-bg{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:18px;background:rgba(8,10,24,.58);backdrop-filter:blur(8px)}
+.modal-bg.on{display:grid;animation:fade .22s both}
 @keyframes fade{from{opacity:0}}
-.mc{width:min(620px,100%);padding:22px;border-radius:26px;background:var(--solid);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.4);animation:rise .4s var(--ease) both}
-.mc h3{margin:0 0 4px;font-size:18px;letter-spacing:-.02em}
+.mc{width:min(560px,100%);padding:22px;border-radius:26px;background:var(--solid);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.45);animation:rise .35s var(--ease) both}
+.mc h3{margin:0 0 4px;font-size:18px;font-weight:700;letter-spacing:-.02em}
 .mc p{margin:0 0 14px;color:var(--muted);font-size:13px}
-#sigCv{width:100%;height:auto;aspect-ratio:8/3;border-radius:16px;background:repeating-linear-gradient(transparent 0 calc(100% - 1px),var(--line) calc(100% - 1px)) ,var(--seg);touch-action:none;cursor:crosshair;display:block}
-.mf{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;align-items:center}
-@media(max-width:900px){.lbl{display:none}.tool{padding:0 11px}.brand div{display:none}}
-@media(max-width:640px){#pages{padding:84px 10px 100px}.wc{padding:34px 20px 26px}}
+#sigCv{width:100%;height:auto;aspect-ratio:8/3;border-radius:16px;background:repeating-linear-gradient(transparent 0 calc(100% - 1px),var(--line) calc(100% - 1px)),var(--seg);touch-action:none;cursor:crosshair;display:block}
+.mf{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;align-items:center;flex-wrap:wrap}
+
+/* Stamp Builder Grid */
+.stamp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.field label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.field input,.field select{width:100%;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--seg);padding:0 10px;font-weight:600;outline:none}
+.stamp-prev{height:120px;border-radius:16px;background:var(--seg);border:1px dashed var(--line);display:grid;place-items:center;margin-bottom:10px}
+.stamp-prev img{max-height:96px;max-width:90%}
+
+@media(max-width:1024px){
+  .lbl{display:none}
+  .tool{padding:0 9px}
+  .brand-txt{display:none}
+  .btn.download-cta .dl-lbl{display:inline!important}
+}
+@media(max-width:640px){
+  #top{padding:0 8px;gap:5px;height:60px}
+  .btn.download-cta{padding:0 12px;height:36px;font-size:12.5px}
+  #pages{padding:82px 10px 100px}
+  .wc{padding:32px 18px 24px}
+  .stamp-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body data-tool="edit">
@@ -224,30 +292,49 @@ body:not(.loaded) #pill{opacity:0}
 <header id="top">
   <div class="brand">
     <div class="logo"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></div>
-    <div><b>PDF Studio</b><small id="fname">Pro editor</small></div>
+    <div class="brand-txt"><b>PDF Studio <span class="badge">PRO</span></b><small id="fname">Ready to edit</small></div>
   </div>
-  <button class="btn" id="btnOpen" title="Open PDF or image (Ctrl+O)"><span data-ic="open"></span><span class="lbl">Open</span></button>
-  <div class="sep"></div>
-  <button class="ib" id="btnUndo" title="Undo (Ctrl+Z)" disabled data-ic="undo"></button>
-  <button class="ib" id="btnRedo" title="Redo (Ctrl+Shift+Z)" disabled data-ic="redo"></button>
-  <div class="sep"></div>
-  <div class="seg" id="tools">
-    <button class="tool on" data-tool="edit" title="Edit existing text"><span data-ic="edit"></span><span class="lbl">Edit Text</span></button>
-    <button class="tool" data-tool="text" title="Add new text"><span data-ic="type"></span><span class="lbl">Add Text</span></button>
-    <button class="tool" data-tool="hl" title="Highlight"><span data-ic="hl"></span><span class="lbl">Highlight</span></button>
-    <button class="tool" data-tool="draw" title="Draw"><span data-ic="pen"></span><span class="lbl">Draw</span></button>
+
+  <div class="nav-scroll">
+    <button class="btn" id="btnOpen" title="Open PDF or Image (Ctrl+O)"><span data-ic="open"></span><span class="lbl">Open</span></button>
+    <div class="sep"></div>
+
+    <button class="ib" id="btnUndo" title="Undo (Ctrl+Z)" disabled data-ic="undo"></button>
+    <button class="ib" id="btnRedo" title="Redo (Ctrl+Shift+Z)" disabled data-ic="redo"></button>
+    <div class="sep"></div>
+
+    <div class="seg" id="tools">
+      <button class="tool on" data-tool="edit" title="Click existing text to edit"><span data-ic="edit"></span><span class="lbl">Edit Text</span></button>
+      <button class="tool" data-tool="text" title="Add new text"><span data-ic="type"></span><span class="lbl">Add Text</span></button>
+      <button class="tool" data-tool="erase" title="Erase / Cover existing logo, seal or text"><span data-ic="eraser"></span><span class="lbl">Erase / Cover</span></button>
+      <button class="tool" data-tool="snip" title="Capture & move existing logo or seal"><span data-ic="crop"></span><span class="lbl">Move Logo/Seal</span></button>
+      <button class="tool" data-tool="hl" title="Highlight"><span data-ic="hl"></span><span class="lbl">Highlight</span></button>
+      <button class="tool" data-tool="draw" title="Freehand Draw"><span data-ic="pen"></span><span class="lbl">Draw</span></button>
+    </div>
+
+    <div class="seg">
+      <button class="tool" id="btnImg" title="Insert Image or Logo"><span data-ic="image"></span><span class="lbl">Add Logo/Img</span></button>
+      <button class="tool" id="btnStamp" title="Create & Place Official Seal/Stamp"><span data-ic="stamp"></span><span class="lbl">Seal/Stamp</span></button>
+      <button class="tool" id="btnSig" title="Draw E-Signature"><span data-ic="sign"></span><span class="lbl">Sign</span></button>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="zoom">
+      <button class="ib" id="btnLoupe" title="Precision Magnifying Glass (Inspect tiny text)" data-ic="search"></button>
+      <button class="ib" id="zOut" title="Zoom Out" data-ic="minus"></button>
+      <button id="zl" title="Fit to width">100%</button>
+      <button class="ib" id="zIn" title="Zoom In" data-ic="plus"></button>
+    </div>
+
+    <button class="ib" id="btnSide" title="Pages Thumbnails" data-ic="side"></button>
+    <button class="ib" id="btnTheme" title="Switch Dark / Light Theme" data-ic="moon"></button>
   </div>
-  <button class="ib" id="btnImg" title="Insert image" data-ic="image"></button>
-  <button class="ib" id="btnSig" title="E-signature" data-ic="sign"></button>
-  <div class="grow"></div>
-  <div class="zoom">
-    <button class="ib" id="zOut" title="Zoom out" data-ic="minus"></button>
-    <button id="zl" title="Fit to width">100%</button>
-    <button class="ib" id="zIn" title="Zoom in" data-ic="plus"></button>
-  </div>
-  <button class="ib" id="btnSide" title="Pages" data-ic="side"></button>
-  <button class="ib" id="btnTheme" title="Dark / light" data-ic="moon"></button>
-  <button class="btn primary" id="btnSave" title="Download (Ctrl+S)" disabled><span data-ic="download"></span><span class="lbl">Download</span></button>
+
+  <!-- Download Button Always Upfront -->
+  <button class="btn download-cta" id="btnSave" title="Download Edited PDF (Ctrl+S)" disabled>
+    <span data-ic="download"></span><span class="dl-lbl">Download PDF</span>
+  </button>
 </header>
 
 <div id="stage">
@@ -257,21 +344,51 @@ body:not(.loaded) #pill{opacity:0}
       <div id="pages"></div>
     </div>
 
+    <!-- Floating Contextual Properties Bar -->
     <div id="props">
       <div class="g" data-g="hint"><div class="hint"><i></i><span id="hintTxt"></span></div></div>
+
+      <!-- Text Controls -->
       <div class="g" data-g="text">
-        <select id="pFam" class="sel-ctl" title="Font"></select>
+        <select id="pFam" class="sel-ctl" title="Font Family"></select>
         <div class="step" title="Font size (supports decimals)">
           <button id="pMinus">−</button><input id="pSize" type="number" step="0.5" min="1" max="500" inputmode="decimal"><button id="pPlus">+</button>
         </div>
         <button class="fmt" id="pB" title="Bold">B</button>
         <button class="fmt" id="pI" title="Italic" style="font-style:italic;font-family:serif">I</button>
-        <label class="colorbtn" title="Text color"><span id="pColSw"></span><input type="color" id="pColor"></label>
+        <label class="colorbtn" title="Text Color"><span id="pColSw"></span><input type="color" id="pColor"></label>
       </div>
+
+      <!-- Image / Logo / Seal Controls -->
+      <div class="g" data-g="img">
+        <button class="chip-btn" id="imgBlend" title="Make white background transparent (Ideal for seals & signatures)">Transparent BG</button>
+        <div class="slider-wrap" title="Opacity"><span>Opacity</span><input type="range" id="imgOp" min="0.15" max="1" step="0.05" value="1"></div>
+        <div class="slider-wrap" title="Rotate"><span>Rotate</span><input type="range" id="imgRot" min="-180" max="180" step="1" value="0"></div>
+        <button class="ib" id="imgDup" title="Duplicate Logo/Seal" data-ic="copy"></button>
+      </div>
+
+      <!-- Erase / Cover Patch Controls -->
+      <div class="g" data-g="patch">
+        <span style="font-size:12px;font-weight:600;color:var(--muted)">Cover Color:</span>
+        <label class="colorbtn" title="Change Cover Fill Color"><span id="patchColSw"></span><input type="color" id="patchColor"></label>
+        <button class="chip-btn" id="patchWhite" title="Set pure white cover">White</button>
+      </div>
+
+      <!-- Highlight Controls -->
       <div class="g" data-g="hl" id="hlSw"></div>
-      <div class="g" data-g="draw"><div id="penSw" style="display:flex;gap:6px"></div><input type="range" id="penW" min="1" max="16" step=".5" title="Stroke width"></div>
-      <div class="g" data-g="del"><button class="ib danger" id="pDel" title="Delete (Del)" data-ic="trash"></button></div>
+
+      <!-- Draw Controls -->
+      <div class="g" data-g="draw">
+        <div id="penSw" style="display:flex;gap:6px"></div>
+        <div class="slider-wrap"><span>Size</span><input type="range" id="penW" min="1" max="16" step=".5" title="Stroke width"></div>
+      </div>
+
+      <!-- Delete Selected Item -->
+      <div class="g" data-g="del"><button class="ib danger" id="pDel" title="Delete Selected (Del)" data-ic="trash"></button></div>
     </div>
+
+    <!-- Magnifying Loupe -->
+    <div id="loupe"><canvas id="loupeCv" width="392" height="392"></canvas><div id="loupeTag">3.0x HD</div></div>
 
     <div id="busy"><div class="spin"></div><span id="busyTxt">Working…</span></div>
     <div id="pill">Page 1 / 1</div>
@@ -280,13 +397,19 @@ body:not(.loaded) #pill{opacity:0}
     <div id="welcome">
       <div class="wc" id="drop">
         <div class="wi"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 14.5l3-3 3 3"/></svg></div>
-        <h1>Edit any PDF, beautifully</h1>
-        <p>Drop a PDF or image here, or choose a file.<br>Everything runs in your browser — nothing is ever uploaded.</p>
+        <h1>PDF Studio Pro</h1>
+        <p>Edit text, remove or move existing logos & seals, add official stamps, and inspect fine details with HD Magnifier.<br>100% private — everything runs locally in your browser.</p>
         <div class="wb">
-          <button class="btn primary" id="wOpen"><span data-ic="open"></span>Open file</button>
-          <button class="btn" id="wBlank"><span data-ic="filePlus"></span>Blank page</button>
+          <button class="btn primary" id="wOpen"><span data-ic="open"></span>Open PDF or Image</button>
+          <button class="btn" id="wBlank"><span data-ic="filePlus"></span>New Blank Page</button>
         </div>
-        <div class="chips"><span>Click-to-edit text</span><span>Tiny text support</span><span>বাংলা ফন্ট</span><span>Signature</span></div>
+        <div class="chips">
+          <span>Edit Existing Text</span>
+          <span>Remove & Move Logos/Seals</span>
+          <span>Official Stamp Studio</span>
+          <span>HD Magnifier</span>
+          <span>Bangla & English</span>
+        </div>
       </div>
     </div>
   </div>
@@ -295,17 +418,51 @@ body:not(.loaded) #pill{opacity:0}
 <input type="file" id="file" accept="application/pdf,.pdf,image/*" class="hide">
 <input type="file" id="imgFile" accept="image/*" class="hide">
 
-<div id="modal">
+<!-- Signature Modal -->
+<div id="modal" class="modal-bg">
   <div class="mc">
-    <h3>Draw your signature</h3>
-    <p>Sign inside the box with your mouse, finger or stylus.</p>
+    <h3>Draw Your Signature</h3>
+    <p>Sign inside the box using your finger, stylus, or mouse.</p>
     <canvas id="sigCv" width="800" height="300"></canvas>
     <div class="mf">
-      <label class="colorbtn" title="Ink color"><span id="sigSw" style="background:#0f172a"></span><input type="color" id="sigColor" value="#0f172a"></label>
-      <div class="grow"></div>
+      <label class="colorbtn" title="Ink Color"><span id="sigSw" style="background:#0f172a"></span><input type="color" id="sigColor" value="#0f172a"></label>
+      <div class="grow" style="flex:1"></div>
       <button class="btn" id="sigClear">Clear</button>
       <button class="btn" id="sigCancel">Cancel</button>
-      <button class="btn primary" id="sigOk">Place signature</button>
+      <button class="btn primary" id="sigOk">Place Signature</button>
+    </div>
+  </div>
+</div>
+
+<!-- Official Seal / Stamp Generator Modal -->
+<div id="stampModal" class="modal-bg">
+  <div class="mc">
+    <h3>Official Seal & Stamp Studio</h3>
+    <p>Customize a crisp transparent stamp or seal and place it anywhere on the PDF.</p>
+    <div class="stamp-prev"><img id="stPrevImg" alt="Stamp Preview"></div>
+    <div class="stamp-grid">
+      <div class="field"><label>Stamp Style</label>
+        <select id="stShape">
+          <option value="rect">Rectangular Box Seal</option>
+          <option value="round">Round Official Seal</option>
+          <option value="oval">Oval Company Seal</option>
+        </select>
+      </div>
+      <div class="field"><label>Preset / Title</label><input type="text" id="stTitle" value="APPROVED" maxlength="24"></div>
+      <div class="field"><label>Subtitle / Date / Company</label><input type="text" id="stSub" value="VERIFIED • 2026" maxlength="32"></div>
+      <div class="field"><label>Ink Color</label>
+        <select id="stColor">
+          <option value="#dc2626">Official Red (#DC2626)</option>
+          <option value="#1d4ed8">Royal Blue (#1D4ED8)</option>
+          <option value="#047857">Emerald Green (#047857)</option>
+          <option value="#111827">Classic Black (#111827)</option>
+          <option value="#6d28d9">Purple Ink (#6D28D9)</option>
+        </select>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn" id="stCancel">Cancel</button>
+      <button class="btn primary" id="stOk">Insert Seal / Stamp</button>
     </div>
   </div>
 </div>
@@ -324,10 +481,14 @@ const IC={
  redo:'<path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>',
  edit:'<path d="M5 4h1a3 3 0 0 1 3 3 3 3 0 0 1 3-3h1"/><path d="M13 20h-1a3 3 0 0 1-3-3 3 3 0 0 1-3 3H5"/><path d="M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1"/><path d="M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7"/><path d="M9 7v10"/>',
  type:'<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/>',
+ eraser:'<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',
+ crop:'<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>',
  hl:'<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>',
  pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
  image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+ stamp:'<path d="M5 22h14"/><path d="M19.27 13.73A2.5 2.5 0 0 0 17.5 13h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5c0-.66-.26-1.3-.73-1.77Z"/><path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-3-3c-1.66 0-3 1-3 3s1 2 1 3.5V13"/>',
  sign:'<path d="M3 17c3-6 5-9 6-9s0 5 2 5 3-4 4-4 1 3 3 3"/><path d="M3 21h18"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/>',
  minus:'<path d="M5 12h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',
  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
@@ -336,9 +497,10 @@ const IC={
  ccw:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
  cw:'<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
  trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+ copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
  filePlus:'<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6M9 15h6"/>'
 };
-const icon=(n,s=18)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+const icon=(n,s=17)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.ic)));
 
 /* ---------- State ---------- */
@@ -346,8 +508,8 @@ const FAMS={
  sans:{n:'Sans Serif',css:'Helvetica,Arial,"Liberation Sans",sans-serif',std:'Helvetica'},
  serif:{n:'Serif',css:'"Times New Roman",Times,"Liberation Serif",serif',std:'Times'},
  mono:{n:'Monospace',css:'"Courier New",Courier,"Liberation Mono",monospace',std:'Courier'},
- bn:{n:'বাংলা Sans',css:'"Noto Sans Bengali",sans-serif'},
- bns:{n:'বাংলা Serif',css:'"Noto Serif Bengali",serif'},
+ bn:{n:'Bangla Sans',css:'"Noto Sans Bengali",sans-serif'},
+ bns:{n:'Bangla Serif',css:'"Noto Serif Bengali",serif'},
  script:{n:'Script',css:'"Dancing Script",cursive'},
  hand:{n:'Handwriting',css:'Caveat,cursive'}
 };
@@ -355,7 +517,7 @@ const HL_COLORS=['#fde047','#86efac','#f9a8d4','#93c5fd','#fdba74'];
 const PEN_COLORS=['#111827','#2563eb','#dc2626','#16a34a','#f59e0b','#7c3aed'];
 const S={
   bytes:null,pdf:null,pages:[],edits:[],sel:null,editing:null,tool:'edit',zoom:1,name:'document',
-  hist:[],hi:-1,dom:new Map(),cov:new Map(),
+  hist:[],hi:-1,dom:new Map(),cov:new Map(),loupe:false,
   style:{fam:'sans',fs:12,b:false,i:false,color:'#111827'},hl:HL_COLORS[0],pen:PEN_COLORS[1],penW:2.5,busy:false
 };
 let uid=1,drag=null,ratioCache={};
@@ -364,12 +526,12 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const hex=c=>{const m=/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(c)||[0,0,0,0];return rgb(parseInt(m[1],16)/255,parseInt(m[2],16)/255,parseInt(m[3],16)/255)};
 const byId=id=>S.edits.find(e=>e.id==id);
 
-/* ---------- UI helpers ---------- */
+/* ---------- UI Helpers ---------- */
 let toastT;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
 function busy(on,txt){S.busy=on;$('busy').classList.toggle('on',on);if(txt)$('busyTxt').textContent=txt}
 
-/* ---------- Font metrics ---------- */
+/* ---------- Font Metrics ---------- */
 function ratio(fam){
   if(ratioCache[fam]!=null)return ratioCache[fam];
   const d=document.createElement('div');
@@ -378,9 +540,8 @@ function ratio(fam){
   document.body.appendChild(d);const r=d.firstChild.offsetTop/100;d.remove();
   return ratioCache[fam]=r;
 }
-const fontCss=it=>`${it.i?'italic ':''}${it.b?'700 ':'400 '}${it.fs}px ${FAMS[it.fam].css}`;
 
-/* ---------- Document loading ---------- */
+/* ---------- Document Loading ---------- */
 async function loadDoc(bytes,fit){
   const pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
   if(S.pdf){try{S.pdf.destroy()}catch(e){}}
@@ -424,10 +585,10 @@ function applyZoom(){
     pg.ov.style.transform=`scale(${S.zoom})`;
   }
   $('zl').textContent=Math.round(S.zoom*100)+'%';
-  clearTimeout(S.zt);S.zt=setTimeout(()=>S.pages.forEach(p=>p.visible&&renderPage(p)),140);
+  clearTimeout(S.zt);S.zt=setTimeout(()=>S.pages.forEach(p=>p.visible&&renderPage(p)),120);
 }
 function setZoom(z,a){
-  z=clamp(z,.25,6);if(Math.abs(z-S.zoom)<1e-4)return;
+  z=clamp(z,.25,8);if(Math.abs(z-S.zoom)<1e-4)return;
   const v=viewer,r=v.getBoundingClientRect();
   const ax=a?a.x-r.left:v.clientWidth/2,ay=a?a.y-r.top:v.clientHeight/2;
   const fx=(v.scrollLeft+ax)/v.scrollWidth,fy=(v.scrollTop+ay)/v.scrollHeight;
@@ -437,8 +598,8 @@ function setZoom(z,a){
 async function renderPage(pg){
   if(pg.task){try{pg.task.cancel()}catch(e){}pg.task=null}
   const token=++pg.rt;
-  const dpr=Math.min(window.devicePixelRatio||1,2.5);
-  let sc=S.zoom*dpr;sc=Math.min(sc,Math.sqrt(16e6/(pg.w*pg.h)));
+  const dpr=Math.min(window.devicePixelRatio||1,3);
+  let sc=Math.max(S.zoom*dpr,2);sc=Math.min(sc,Math.sqrt(24e6/(pg.w*pg.h)));
   const vp=pg.page.getViewport({scale:sc});
   const tmp=document.createElement('canvas');tmp.width=Math.floor(vp.width);tmp.height=Math.floor(vp.height);
   const task=pg.page.render({canvasContext:tmp.getContext('2d'),viewport:vp});pg.task=task;
@@ -454,7 +615,51 @@ function release(pg){
   pg.canvas.width=pg.canvas.height=0;pg.rendered=false;
 }
 
-/* ---------- Text runs (existing PDF text) ---------- */
+/* ---------- High-Precision HD Magnifying Glass ---------- */
+const loupeEl=$('loupe'),loupeCv=$('loupeCv'),loupeCtx=loupeCv.getContext('2d');
+function toggleLoupe(force){
+  if(!S.pdf){toast('Open a PDF first');return}
+  S.loupe=typeof force==='boolean'?force:!S.loupe;
+  $('btnLoupe').classList.toggle('on',S.loupe);
+  if(!S.loupe)loupeEl.classList.remove('on');
+  else toast('Magnifying Glass Active — Move over page to inspect');
+}
+$('btnLoupe').onclick=()=>toggleLoupe();
+
+function updateLoupe(e){
+  if(!S.loupe||!S.pdf)return;
+  const pgEl=e.target&&e.target.closest&&e.target.closest('.pg');
+  if(!pgEl){loupeEl.classList.remove('on');return}
+  const pg=S.pages[+pgEl.dataset.i];
+  if(!pg||!pg.rendered||!pg.canvas.width){loupeEl.classList.remove('on');return}
+  const rect=pg.sheet.getBoundingClientRect();
+  const relX=e.clientX-rect.left,relY=e.clientY-rect.top;
+  if(relX<0||relY<0||relX>rect.width||relY>rect.height){loupeEl.classList.remove('on');return}
+
+  loupeEl.classList.add('on');
+  const size=196,offsetY=e.pointerType==='touch'?135:115;
+  let lx=e.clientX-size/2,ly=e.clientY-size-offsetY+80;
+  if(ly<72)ly=e.clientY+34;
+  lx=clamp(lx,10,innerWidth-size-10);
+  ly=clamp(ly,68,innerHeight-size-10);
+  loupeEl.style.left=lx+'px';loupeEl.style.top=ly+'px';
+
+  const mag=3.0;
+  const scaleX=pg.canvas.width/rect.width,scaleY=pg.canvas.height/rect.height;
+  const cx=relX*scaleX,cy=relY*scaleY;
+  const sw=(loupeCv.width/mag)*(scaleX/S.zoom);
+  const sh=(loupeCv.height/mag)*(scaleY/S.zoom);
+
+  loupeCtx.fillStyle='#ffffff';
+  loupeCtx.fillRect(0,0,loupeCv.width,loupeCv.height);
+  loupeCtx.imageSmoothingEnabled=true;
+  loupeCtx.imageSmoothingQuality='high';
+  loupeCtx.drawImage(pg.canvas,cx-sw/2,cy-sh/2,sw,sh,0,0,loupeCv.width,loupeCv.height);
+}
+viewer.addEventListener('pointermove',updateLoupe,{passive:true});
+viewer.addEventListener('pointerleave',()=>loupeEl.classList.remove('on'));
+
+/* ---------- Existing PDF Text Runs ---------- */
 async function loadRuns(pg){
   if(pg.runs||pg.runsBusy)return;pg.runsBusy=true;
   let tc;try{tc=await pg.page.getTextContent()}catch(e){pg.runs=[];return}
@@ -503,6 +708,22 @@ function refreshRuns(pg){
   const gone=new Set(S.edits.filter(e=>e.page===pg.num&&e.runId!=null).map(e=>e.runId));
   pg.L.runs.childNodes.forEach(d=>d.classList.toggle('gone',gone.has(+d.dataset.r)));
 }
+
+/* Smart Edge Background Sampler */
+function sampleArea(pg,x,y,w,h){
+  const cv=pg.canvas;if(!pg.rendered||!cv.width)return '#ffffff';
+  const k=cv.width/pg.w;
+  const x0=Math.max(0,Math.floor(x*k)),y0=Math.max(0,Math.floor(y*k));
+  const x1=Math.min(cv.width,Math.ceil((x+w)*k)),y1=Math.min(cv.height,Math.ceil((y+h)*k));
+  const pw=x1-x0,ph=y1-y0;if(pw<2||ph<2)return '#ffffff';
+  let d;try{d=cv.getContext('2d').getImageData(x0,y0,pw,ph).data}catch(e){return '#ffffff'}
+  const R=[],G=[],B=[];
+  const add=(px,py)=>{const i=(py*pw+px)*4;R.push(d[i]);G.push(d[i+1]);B.push(d[i+2])};
+  for(let px=0;px<pw;px++){add(px,0);add(px,ph-1)}
+  for(let py=1;py<ph-1;py++){add(0,py);add(pw-1,py)}
+  const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]};
+  return '#'+[med(R),med(G),med(B)].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+}
 function sample(pg,run){
   const dflt={bg:'#ffffff',fg:'#000000'};
   const cv=pg.canvas;if(!pg.rendered||!cv.width)return dflt;
@@ -542,7 +763,14 @@ function applyText(el,it){
   s.fontFamily=FAMS[it.fam].css;s.fontWeight=it.b?700:400;s.fontStyle=it.i?'italic':'normal';s.color=it.color;
   if(S.editing!==it&&el.textContent!==it.text)el.textContent=it.text;
 }
+function applyImgStyle(el,it){
+  el.style.left=it.x+'px';el.style.top=it.y+'px';el.style.width=it.w+'px';el.style.height=it.h+'px';
+  el.style.opacity=it.op!=null?it.op:1;
+  el.style.transform=it.rot?`rotate(${it.rot}deg)`:'';
+  el.classList.toggle('stamp-blend',!!it.blend);
+}
 function applyRect(el,it){el.style.cssText+=`;left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px`}
+
 function mount(it){
   const pg=S.pages[it.page-1];if(!pg)return;unmount(it);
   let el;
@@ -563,10 +791,12 @@ function mount(it){
     el.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});
     el.addEventListener('blur',()=>{if(S.editing===it)finishEdit()});
     pg.L.items.appendChild(el);
+  }else if(it.type==='patch'){
+    el=document.createElement('div');el.className='it patch';el.dataset.id=it.id;el.style.background=it.color;applyRect(el,it);pg.L.items.appendChild(el);
   }else if(it.type==='highlight'){
     el=document.createElement('div');el.className='it hl';el.dataset.id=it.id;el.style.background=it.color;applyRect(el,it);pg.L.items.appendChild(el);
   }else if(it.type==='image'){
-    el=document.createElement('div');el.className='it img';el.dataset.id=it.id;el.innerHTML='<img alt="" draggable="false">';el.firstChild.src=it.src;applyRect(el,it);pg.L.items.appendChild(el);
+    el=document.createElement('div');el.className='it img';el.dataset.id=it.id;el.innerHTML='<img alt="" draggable="false">';el.firstChild.src=it.src;applyImgStyle(el,it);pg.L.items.appendChild(el);
   }else if(it.type==='draw'){
     el=document.createElementNS(NS,'path');el.setAttribute('class','it dr');el.dataset.id=it.id;
     el.setAttribute('d',pathOf(it.pts));el.setAttribute('stroke',it.color);el.setAttribute('stroke-width',it.w);pg.L.svg.appendChild(el);
@@ -588,7 +818,7 @@ function getText(el){
   return out;
 }
 
-/* ---------- Selection box ---------- */
+/* ---------- Selection Box ---------- */
 S.box=document.createElement('div');S.box.className='box';
 ['nw','ne','sw','se'].forEach(p=>{const h=document.createElement('i');h.className='h';h.dataset.p=p;S.box.appendChild(h)});
 function syncBox(){
@@ -606,7 +836,7 @@ function syncBox(){
   b.className='box '+it.type+(S.editing?' editing':'');
 }
 
-/* ---------- Selection / editing ---------- */
+/* ---------- Selection / Editing ---------- */
 function select(it){
   if(S.sel&&S.sel!==it)deselect();
   S.sel=it;
@@ -655,7 +885,7 @@ function removeItem(it,silent){
   refreshRuns(S.pages[it.page-1]);
   if(!silent)commit();
 }
-function removeSel(){const it=S.sel;if(!it)return;S.editing=null;removeItem(it);toast('Deleted')}
+function removeSel(){const it=S.sel;if(!it)return;S.editing=null;removeItem(it);toast('Removed')}
 
 /* ---------- History ---------- */
 const snap=()=>({bytes:S.bytes,edits:S.edits.map(e=>({...e}))});
@@ -685,13 +915,13 @@ async function restore(s){
 async function undo(){if(S.busy)return;deselect();if(S.hi<=0)return;S.hi--;await restore(S.hist[S.hi])}
 async function redo(){if(S.busy)return;deselect();if(S.hi>=S.hist.length-1)return;S.hi++;await restore(S.hist[S.hi])}
 
-/* ---------- Props bar ---------- */
+/* ---------- Contextual Props Bar ---------- */
 function buildProps(){
   $('pFam').innerHTML=Object.entries(FAMS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
   const sw=(box,list,cur,cb)=>{box.innerHTML=list.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('');
     box.onclick=e=>{const b=e.target.closest('.sw');if(b)cb(b.dataset.c)}};
   sw($('hlSw'),HL_COLORS,S.hl,c=>{
-    if(S.sel&&S.sel.type==='highlight'){S.sel.color=c;S.dom.get(S.sel.id).style.background=c;commitSoon()}else S.hl=c;
+    if(S.sel&&S.sel.type==='highlight'){S.sel.color=c;S.dom.get(S.sel.id).style.background=c;commitSoon()}
     S.hl=c;updateProps();
   });
   sw($('penSw'),PEN_COLORS,S.pen,c=>{
@@ -702,24 +932,45 @@ function buildProps(){
 }
 function updateProps(){
   const it=S.sel;let mode;
-  if(it)mode={text:'text',highlight:'hl',draw:'draw',image:'img'}[it.type];
-  else if(S.tool==='hl')mode='hl';else if(S.tool==='draw')mode='draw';else if(S.tool==='text')mode='text';else mode='hint';
-  const on=g=>document.querySelector(`.g[data-g="${g}"]`).classList.toggle('on',false);
+  if(it)mode={text:'text',highlight:'hl',draw:'draw',image:'img',patch:'patch'}[it.type];
+  else if(S.tool==='hl')mode='hl';
+  else if(S.tool==='draw')mode='draw';
+  else if(S.tool==='text')mode='text';
+  else mode='hint';
+
   document.querySelectorAll('.g').forEach(g=>g.classList.remove('on'));
   const show=g=>document.querySelector(`.g[data-g="${g}"]`).classList.add('on');
-  show(mode==='img'?'del':mode==='hint'?'hint':mode);
-  if(it&&mode!=='img')show('del');
-  if(mode==='hint')$('hintTxt').textContent='Click any text on the page to edit it';
+  show(mode);
+  if(it)show('del');
+
+  if(mode==='hint'){
+    const hints={
+      edit:'Click any existing text to edit, or select a logo/seal to move & resize',
+      erase:'Drag a rectangle over any logo, seal, or text to erase & cover it cleanly',
+      snip:'Drag a box around any logo or seal on the PDF to lift & move it freely'
+    };
+    $('hintTxt').textContent=hints[S.tool]||'Select an element on the page';
+  }
   if(mode==='text'){
     const v=it&&it.type==='text'?it:S.style;
     $('pFam').value=v.fam;$('pSize').value=+(+v.fs).toFixed(2);
     $('pB').classList.toggle('on',!!v.b);$('pI').classList.toggle('on',!!v.i);
     $('pColor').value=v.color;$('pColSw').style.background=v.color;
   }
+  if(mode==='img'&&it){
+    $('imgBlend').classList.toggle('on',!!it.blend);
+    $('imgOp').value=it.op!=null?it.op:1;
+    $('imgRot').value=it.rot||0;
+  }
+  if(mode==='patch'&&it){
+    $('patchColor').value=it.color;$('patchColSw').style.background=it.color;
+  }
   if(mode==='hl'){const c=it&&it.type==='highlight'?it.color:S.hl;document.querySelectorAll('#hlSw .sw').forEach(b=>b.classList.toggle('on',b.dataset.c===c))}
   if(mode==='draw'){const c=it&&it.type==='draw'?it.color:S.pen;document.querySelectorAll('#penSw .sw').forEach(b=>b.classList.toggle('on',b.dataset.c===c));$('penW').value=it&&it.type==='draw'?it.w:S.penW}
   $('props').classList.toggle('show',!!S.pdf);
 }
+
+/* Text & Object Control Bindings */
 function setText(k,v){
   S.style[k]=v;
   const it=S.sel;
@@ -736,28 +987,85 @@ $('pSize').onchange=e=>setSize(e.target.value);
 $('pSize').oninput=e=>{const v=parseFloat(e.target.value);if(v>0&&S.sel&&S.sel.type==='text'){S.sel.fs=clamp(v,1,500);const el=S.dom.get(S.sel.id);applyText(el,S.sel);syncBox();S.style.fs=S.sel.fs;commitSoon()}};
 const stepSize=d=>{const v=parseFloat($('pSize').value)||S.style.fs;setSize(v+(v<10?.5:1)*d)};
 $('pMinus').onclick=()=>stepSize(-1);$('pPlus').onclick=()=>stepSize(1);
-document.querySelectorAll('#props .fmt,#props .step button,#props .sw,#props .ib').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
+document.querySelectorAll('#props .fmt,#props .step button,#props .sw,#props .ib,#props .chip-btn').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
 $('pB').onclick=()=>setText('b',!(S.sel&&S.sel.type==='text'?S.sel.b:S.style.b));
 $('pI').onclick=()=>setText('i',!(S.sel&&S.sel.type==='text'?S.sel.i:S.style.i));
 $('pColor').oninput=e=>{$('pColSw').style.background=e.target.value;setText('color',e.target.value)};
 $('pDel').onclick=removeSel;
 $('penW').oninput=e=>{const v=+e.target.value;S.penW=v;if(S.sel&&S.sel.type==='draw'){S.sel.w=v;S.dom.get(S.sel.id).setAttribute('stroke-width',v);commitSoon()}};
 
+/* Image / Logo / Seal Property Controls */
+$('imgBlend').onclick=()=>{
+  const it=S.sel;if(!it||it.type!=='image')return;
+  it.blend=!it.blend;applyImgStyle(S.dom.get(it.id),it);updateProps();commit();
+};
+$('imgOp').oninput=e=>{
+  const it=S.sel;if(!it||it.type!=='image')return;
+  it.op=+e.target.value;applyImgStyle(S.dom.get(it.id),it);commitSoon();
+};
+$('imgRot').oninput=e=>{
+  const it=S.sel;if(!it||it.type!=='image')return;
+  it.rot=+e.target.value;applyImgStyle(S.dom.get(it.id),it);commitSoon();
+};
+$('imgDup').onclick=()=>{
+  const it=S.sel;if(!it||it.type!=='image')return;
+  const copy={...it,id:uid++,x:it.x+16,y:it.y+16};
+  S.edits.push(copy);mount(copy);select(copy);commit();toast('Logo/Seal duplicated');
+};
+
+/* Patch / Eraser Property Controls */
+$('patchColor').oninput=e=>{
+  const it=S.sel;if(!it||it.type!=='patch')return;
+  it.color=e.target.value;$('patchColSw').style.background=it.color;
+  S.dom.get(it.id).style.background=it.color;commitSoon();
+};
+$('patchWhite').onclick=()=>{
+  const it=S.sel;if(!it||it.type!=='patch')return;
+  it.color='#ffffff';updateProps();S.dom.get(it.id).style.background='#ffffff';commit();
+};
+
 /* ---------- Tools ---------- */
 function setTool(t){
   deselect();S.tool=t;document.body.dataset.tool=t;
-  document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
+  document.querySelectorAll('.tool[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
   updateProps();
 }
-document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+document.querySelectorAll('.tool[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 
-/* ---------- Pointer interaction ---------- */
+/* ---------- Pointer Interaction ---------- */
 function pt(pg,e){const r=pg.ov.getBoundingClientRect();return {x:(e.clientX-r.left)/S.zoom,y:(e.clientY-r.top)/S.zoom}}
 function findRun(pg,p){
   if(!pg.runs)return null;
   for(const r of pg.runs)if(p.x>=r.x-1&&p.x<=r.end+1&&p.y>=r.by-r.fs*.9&&p.y<=r.by+r.fs*.25)return r;
   return null;
 }
+
+/* Capture & Lift Existing Logo/Seal from PDF Canvas */
+function snipObject(pg,x,y,w,h){
+  if(!pg.rendered||!pg.canvas.width)return;
+  const k=pg.canvas.width/pg.w;
+  const sx=Math.max(0,Math.floor(x*k)),sy=Math.max(0,Math.floor(y*k));
+  const sw=Math.min(pg.canvas.width-sx,Math.ceil(w*k)),sh=Math.min(pg.canvas.height-sy,Math.ceil(h*k));
+  if(sw<4||sh<4)return;
+
+  const bg=sampleArea(pg,x,y,w,h);
+  const c=document.createElement('canvas');c.width=sw;c.height=sh;
+  c.getContext('2d').drawImage(pg.canvas,sx,sy,sw,sh,0,0,sw,sh);
+  const url=c.toDataURL('image/png');
+
+  // Cover original spot cleanly
+  const patch={id:uid++,type:'patch',page:pg.num,x,y,w,h,color:bg};
+  // Create movable image object
+  const img={id:uid++,type:'image',page:pg.num,x:x+10,y:y+10,w,h,src:url,op:1,rot:0,blend:true};
+
+  S.edits.push(patch,img);
+  mount(patch);mount(img);
+  setTool('edit');
+  select(img);
+  commit();
+  toast('Logo/Seal lifted — drag to move or resize');
+}
+
 viewer.addEventListener('pointerdown',e=>{
   if(!S.pdf||drag||(e.pointerType==='mouse'&&e.button!==0))return;
   const t=e.target;
@@ -765,6 +1073,7 @@ viewer.addEventListener('pointerdown',e=>{
   if(!pgEl||!t.closest('.sheet')){if(!t.closest('#welcome'))deselect();return}
   const pg=S.pages[+pgEl.dataset.i];const p=pt(pg,e);
   const base={pg,sx:e.clientX,sy:e.clientY,moved:false,p0:p};
+
   const hd=t.closest('.h');
   if(hd&&S.sel){
     e.preventDefault();const it=S.sel;
@@ -774,6 +1083,7 @@ viewer.addEventListener('pointerdown',e=>{
   }
   const itEl=t.closest('.it');const item=itEl?byId(itEl.dataset.id):null;
   if(item&&S.editing===item)return;
+
   if(S.tool==='draw'){
     e.preventDefault();deselect();
     const path=document.createElementNS(NS,'path');path.setAttribute('class','dr');path.setAttribute('stroke',S.pen);path.setAttribute('stroke-width',S.penW);
@@ -785,9 +1095,20 @@ viewer.addEventListener('pointerdown',e=>{
     const live=document.createElement('div');live.className='hl';live.style.background=S.hl;pg.L.top.appendChild(live);
     drag={...base,mode:'hl',live};return;
   }
+  if(S.tool==='erase'){
+    if(item&&item.type==='patch'){e.preventDefault();select(item);drag={...base,mode:'move',item,ox:item.x,oy:item.y};return}
+    e.preventDefault();deselect();
+    const live=document.createElement('div');live.className='marquee erase-m';pg.L.top.appendChild(live);
+    drag={...base,mode:'erase',live};return;
+  }
+  if(S.tool==='snip'){
+    e.preventDefault();deselect();
+    const live=document.createElement('div');live.className='marquee';pg.L.top.appendChild(live);
+    drag={...base,mode:'snip',live};return;
+  }
   if(item){
     select(item);
-    drag={...base,mode:'move',item,ox:item.type==='text'?item.x:item.x,oy:item.type==='text'?item.by:item.y};
+    drag={...base,mode:'move',item,ox:item.x,oy:item.type==='text'?item.by:item.y};
     if(item.type!=='text')e.preventDefault();
     return;
   }
@@ -796,6 +1117,7 @@ viewer.addEventListener('pointerdown',e=>{
   if(S.tool==='text'){deselect();drag={...base,mode:'newtext'};return}
   deselect();
 });
+
 addEventListener('pointermove',e=>{
   if(!drag)return;const d=drag;
   if(!d.moved&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>4)d.moved=true;
@@ -813,8 +1135,8 @@ addEventListener('pointermove',e=>{
     }else{
       const {x,y,w,h}=d.r0,pos=d.pos;
       const ax=pos.includes('w')?x+w:x,ay=pos.includes('n')?y+h:y;
-      let nw=Math.max(4,Math.abs(p.x-ax)),nh=Math.max(4,Math.abs(p.y-ay));
-      if(it.type==='image'){const ar=w/h;if(nw/nh>ar)nh=nw/ar;else nw=nh*ar}
+      let nw=Math.max(6,Math.abs(p.x-ax)),nh=Math.max(6,Math.abs(p.y-ay));
+      if(it.type==='image'&&!e.shiftKey){const ar=w/h;if(nw/nh>ar)nh=nw/ar;else nw=nh*ar}
       it.w=nw;it.h=nh;it.x=pos.includes('w')?ax-nw:ax;it.y=pos.includes('n')?ay-nh:ay;
       const el=S.dom.get(it.id);Object.assign(el.style,{left:it.x+'px',top:it.y+'px',width:nw+'px',height:nh+'px'});
     }
@@ -822,11 +1144,12 @@ addEventListener('pointermove',e=>{
   }else if(d.mode==='draw'){
     const l=d.pts[d.pts.length-1];
     if(Math.hypot(p.x-l[0],p.y-l[1])*S.zoom>=2){d.pts.push([+p.x.toFixed(2),+p.y.toFixed(2)]);d.path.setAttribute('d',pathOf(d.pts))}
-  }else if(d.mode==='hl'&&d.moved){
+  }else if((d.mode==='hl'||d.mode==='erase'||d.mode==='snip')&&d.moved){
     const x=Math.min(p.x,d.p0.x),y=Math.min(p.y,d.p0.y);
     Object.assign(d.live.style,{left:x+'px',top:y+'px',width:Math.abs(p.x-d.p0.x)+'px',height:Math.abs(p.y-d.p0.y)+'px'});
   }
 });
+
 addEventListener('pointerup',e=>{
   if(!drag)return;const d=drag;drag=null;const p=pt(d.pg,e);
   if(d.mode==='move'){
@@ -847,6 +1170,22 @@ addEventListener('pointerup',e=>{
       if(w>2&&h>2)r={x,y,w,h};
     }else{const run=findRun(d.pg,d.p0);if(run)r={x:run.x-1,y:run.by-run.fs*.95,w:run.w+2,h:run.fs*1.2}}
     if(r){const it={id:uid++,type:'highlight',page:d.pg.num,...r,color:S.hl};S.edits.push(it);mount(it);commit()}
+  }else if(d.mode==='erase'){
+    d.live.remove();
+    if(d.moved){
+      const x=Math.min(p.x,d.p0.x),y=Math.min(p.y,d.p0.y),w=Math.abs(p.x-d.p0.x),h=Math.abs(p.y-d.p0.y);
+      if(w>3&&h>3){
+        const bg=sampleArea(d.pg,x,y,w,h);
+        const it={id:uid++,type:'patch',page:d.pg.num,x,y,w,h,color:bg};
+        S.edits.push(it);mount(it);select(it);commit();toast('Area erased & covered');
+      }
+    }
+  }else if(d.mode==='snip'){
+    d.live.remove();
+    if(d.moved){
+      const x=Math.min(p.x,d.p0.x),y=Math.min(p.y,d.p0.y),w=Math.abs(p.x-d.p0.x),h=Math.abs(p.y-d.p0.y);
+      if(w>5&&h>5)snipObject(d.pg,x,y,w,h);
+    }
   }
 });
 addEventListener('pointercancel',()=>{
@@ -870,18 +1209,18 @@ function createText(pg,p){
   S.edits.push(it);mount(it);select(it);startEdit(it);
 }
 
-/* ---------- Images & signature ---------- */
+/* ---------- Images, Logos, Seals & Signature ---------- */
 function curPage(){
   const r=viewer.getBoundingClientRect();let best=S.pages[0],bo=-1;
   for(const pg of S.pages){const s=pg.sheet.getBoundingClientRect();const o=Math.min(s.bottom,r.bottom)-Math.max(s.top,r.top);if(o>bo){bo=o;best=pg}}
   return best;
 }
-function placeImage(url,nw,nh,tw){
+function placeImage(url,nw,nh,tw,blend=false){
   if(!S.pdf){toast('Open a document first');return}
   const pg=curPage(),r=viewer.getBoundingClientRect(),s=pg.sheet.getBoundingClientRect();
-  const w=Math.min(tw||pg.w*.35,pg.w*.9),h=w*nh/nw;
+  const w=Math.min(tw||pg.w*.28,pg.w*.9),h=w*nh/nw;
   const cy=(r.top+r.height/2-s.top)/S.zoom;
-  const it={id:uid++,type:'image',page:pg.num,x:(pg.w-w)/2,y:clamp(cy-h/2,0,Math.max(0,pg.h-h)),w,h,src:url};
+  const it={id:uid++,type:'image',page:pg.num,x:(pg.w-w)/2,y:clamp(cy-h/2,0,Math.max(0,pg.h-h)),w,h,src:url,op:1,rot:0,blend};
   setTool('edit');S.edits.push(it);mount(it);select(it);commit();
 }
 async function rasterize(file,max=2400){
@@ -889,13 +1228,61 @@ async function rasterize(file,max=2400){
   const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
   let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
   const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
-  return {url:c.toDataURL(file.type==='image/jpeg'?'image/jpeg':'image/png',.92),w,h};
+  return {url:c.toDataURL(file.type==='image/jpeg'?'image/jpeg':'image/png',.94),w,h};
 }
 $('btnImg').onclick=()=>{if(!S.pdf)return toast('Open a document first');$('imgFile').click()};
 $('imgFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const r=await rasterize(f);placeImage(r.url,r.w,r.h)}catch(err){toast('Could not read image')}
+  try{const r=await rasterize(f);placeImage(r.url,r.w,r.h,null,false)}catch(err){toast('Could not load image')}
 };
+
+/* Official Stamp / Seal Generator */
+function renderStampCanvas(){
+  const shape=$('stShape').value;
+  const title=($('stTitle').value||'APPROVED').toUpperCase();
+  const sub=($('stSub').value||'').toUpperCase();
+  const col=$('stColor').value;
+  const c=document.createElement('canvas');
+  const g=c.getContext('2d');
+
+  if(shape==='round'){
+    c.width=420;c.height=420;
+    g.strokeStyle=col;g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';
+    g.lineWidth=10;g.beginPath();g.arc(210,210,192,0,Math.PI*2);g.stroke();
+    g.lineWidth=4;g.beginPath();g.arc(210,210,176,0,Math.PI*2);g.stroke();
+    g.lineWidth=3;g.beginPath();g.moveTo(45,172);g.lineTo(375,172);g.moveTo(45,248);g.lineTo(375,248);g.stroke();
+    g.font='800 38px Inter,sans-serif';g.fillText(title,210,210,310);
+    if(sub){g.font='700 20px Inter,sans-serif';g.fillText(sub,210,132,250);g.fillText('★ OFFICIAL SEAL ★',210,288,250)}
+  }else if(shape==='oval'){
+    c.width=520;c.height=300;
+    g.strokeStyle=col;g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';
+    g.lineWidth=9;g.beginPath();g.ellipse(260,150,244,132,0,0,Math.PI*2);g.stroke();
+    g.lineWidth=3.5;g.beginPath();g.ellipse(260,150,228,116,0,0,Math.PI*2);g.stroke();
+    g.font='800 44px Inter,sans-serif';g.fillText(title,260,sub?132:150,410);
+    if(sub){g.font='700 21px Inter,sans-serif';g.fillText(sub,260,186,380)}
+  }else{
+    c.width=540;c.height=220;
+    g.strokeStyle=col;g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';
+    g.lineWidth=10;g.strokeRect(14,14,512,192);
+    g.lineWidth=3.5;g.strokeRect(28,28,484,164);
+    g.font='800 50px Inter,sans-serif';g.fillText(title,270,sub?92:110,450);
+    if(sub){g.font='700 22px Inter,sans-serif';g.fillText(sub,270,152,440)}
+  }
+  return c;
+}
+function updateStampPreview(){$('stPrevImg').src=renderStampCanvas().toDataURL('image/png')}
+['stShape','stTitle','stSub','stColor'].forEach(id=>$(id).addEventListener('input',updateStampPreview));
+$('btnStamp').onclick=()=>{if(!S.pdf)return toast('Open a document first');updateStampPreview();$('stampModal').classList.add('on')};
+$('stCancel').onclick=()=>$('stampModal').classList.remove('on');
+$('stOk').onclick=()=>{
+  const c=renderStampCanvas();
+  $('stampModal').classList.remove('on');
+  placeImage(c.toDataURL('image/png'),c.width,c.height,150,true);
+  toast('Official seal placed');
+};
+$('stampModal').addEventListener('pointerdown',e=>{if(e.target===$('stampModal'))$('stampModal').classList.remove('on')});
+
+/* Signature Pad */
 const sg=$('sigCv'),sx=sg.getContext('2d');let sigDraw=false,sigAny=false;
 function sigPos(e){const r=sg.getBoundingClientRect();return [(e.clientX-r.left)*sg.width/r.width,(e.clientY-r.top)*sg.height/r.height]}
 sg.addEventListener('pointerdown',e=>{sigDraw=true;sigAny=true;sg.setPointerCapture(e.pointerId);const [x,y]=sigPos(e);sx.strokeStyle=$('sigColor').value;sx.lineWidth=5;sx.lineCap=sx.lineJoin='round';sx.beginPath();sx.moveTo(x,y);sx.lineTo(x+.1,y);sx.stroke()});
@@ -914,13 +1301,13 @@ $('sigOk').onclick=()=>{
   const c=document.createElement('canvas');c.width=x1-x0+1;c.height=y1-y0+1;
   c.getContext('2d').drawImage(sg,x0,y0,c.width,c.height,0,0,c.width,c.height);
   $('modal').classList.remove('on');
-  placeImage(c.toDataURL('image/png'),c.width,c.height,Math.min(190,c.width/3));
+  placeImage(c.toDataURL('image/png'),c.width,c.height,Math.min(180,c.width/3),false);
 };
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal'))$('modal').classList.remove('on')});
 
-/* ---------- Open files ---------- */
+/* ---------- Open Files ---------- */
 async function openBytes(bytes,name){
-  busy(true,'Opening…');
+  busy(true,'Opening PDF…');
   try{
     S.edits=[];S.sel=null;S.editing=null;
     await loadDoc(bytes,true);
@@ -978,6 +1365,25 @@ async function textPng(it){
   lines.forEach((l,n)=>g.fillText(l,pad*K,(ratio(it.fam)*it.fs+n*lh)*K));
   return {url:c.toDataURL('image/png'),w:c.width/K,h:c.height/K,pad};
 }
+
+/* Process image transparency/rotation before embedding in PDF */
+async function prepareImageForPdf(it){
+  if(!it.blend&&(!it.rot||it.rot===0))return it.src;
+  const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=it.src});
+  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
+  const g=c.getContext('2d');g.drawImage(im,0,0);
+  if(it.blend){
+    const id=g.getImageData(0,0,c.width,c.height),d=id.data;
+    for(let i=0;i<d.length;i+=4){
+      const lum=(d[i]+d[i+1]+d[i+2])/3;
+      if(lum>235)d[i+3]=0;
+      else if(lum>200)d[i+3]=Math.round(d[i+3]*(235-lum)/35);
+    }
+    g.putImageData(id,0,0);
+  }
+  return c.toDataURL('image/png');
+}
+
 async function buildPdf(){
   if(!S.edits.length)return S.bytes;
   const doc=await PDFDocument.load(S.bytes,{ignoreEncryption:true});
@@ -986,13 +1392,24 @@ async function buildPdf(){
   const G=n=>{const p=pgs[n-1];return p?{p,...geo(p)}:null};
   const rect=(g,x,y,w,h)=>{const a=g.map(x,y),b=g.map(x+w,y+h);return {x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),width:Math.abs(a.x-b.x),height:Math.abs(a.y-b.y)}};
   const E=t=>S.edits.filter(e=>e.type===t);
+
+  // 1. Cover patches (erased logos/seals) & text backgrounds
+  for(const e of E('patch')){const g=G(e.page);if(g)g.p.drawRectangle({...rect(g,e.x,e.y,e.w,e.h),color:hex(e.color),borderWidth:0})}
   for(const e of E('text')){const g=G(e.page);if(g&&e.cover)g.p.drawRectangle({...rect(g,e.cover.x,e.cover.y,e.cover.w,e.cover.h),color:hex(e.cover.c),borderWidth:0})}
+
+  // 2. Highlights
   for(const e of E('highlight')){const g=G(e.page);if(g)g.p.drawRectangle({...rect(g,e.x,e.y,e.w,e.h),color:hex(e.color),opacity:.78,blendMode:BlendMode.Multiply,borderWidth:0})}
+
+  // 3. Images, Logos, Seals & Signatures
   for(const e of E('image')){
     const g=G(e.page);if(!g)continue;
-    const img=e.src.startsWith('data:image/jpeg')?await doc.embedJpg(e.src):await doc.embedPng(e.src);
-    const a=g.map(e.x,e.y+e.h);g.p.drawImage(img,{x:a.x,y:a.y,width:e.w,height:e.h,rotate:degrees(g.r)});
+    const processedSrc=await prepareImageForPdf(e);
+    const img=processedSrc.startsWith('data:image/jpeg')?await doc.embedJpg(processedSrc):await doc.embedPng(processedSrc);
+    const a=g.map(e.x,e.y+e.h);
+    g.p.drawImage(img,{x:a.x,y:a.y,width:e.w,height:e.h,opacity:e.op!=null?e.op:1,rotate:degrees(g.r-(e.rot||0))});
   }
+
+  // 4. Freehand Drawings
   for(const e of E('draw')){
     const g=G(e.page);if(!g)continue;
     for(let i=1;i<e.pts.length;i++){
@@ -1000,6 +1417,8 @@ async function buildPdf(){
       g.p.drawLine({start:a,end:b,thickness:e.w,color:hex(e.color),lineCap:LineCapStyle.Round});
     }
   }
+
+  // 5. Text Layers
   for(const e of E('text')){
     const g=G(e.page);if(!g||!e.text.trim())continue;
     const lines=e.text.split('\n'),lh=e.fs*1.2;let done=false;
@@ -1018,30 +1437,31 @@ async function buildPdf(){
   }
   return await doc.save();
 }
+
 async function download(){
-  if(!S.pdf||S.busy)return;deselect();busy(true,'Preparing PDF…');
+  if(!S.pdf||S.busy)return;deselect();busy(true,'Exporting PDF…');
   try{
     const out=await buildPdf();
     const url=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));
     const a=document.createElement('a');a.href=url;a.download=S.name+(S.edits.length?'-edited':'')+'.pdf';document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),4000);toast('PDF downloaded');
+    setTimeout(()=>URL.revokeObjectURL(url),4000);toast('PDF downloaded successfully');
   }catch(err){console.error(err);toast('Export failed')}
   busy(false);
 }
 $('btnSave').onclick=download;
 
-/* ---------- Pages panel ---------- */
+/* ---------- Pages Panel ---------- */
 function buildThumbs(){
   const box=$('thumbs');box.innerHTML='';if(S.tio)S.tio.disconnect();
   S.tio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){S.tio.unobserve(en.target);drawThumb(en.target)}}),{root:$('thumbs')});
   S.pages.forEach((pg,i)=>{
     const d=document.createElement('div');d.className='th';d.dataset.i=i;d.style.animationDelay=Math.min(i,10)*30+'ms';
     d.innerHTML=`<div class="tc" style="aspect-ratio:${pg.w}/${pg.h}"><canvas></canvas></div><div class="tb">
-      <button class="ib" data-a="ccw" title="Rotate left">${icon('ccw',15)}</button>
-      <button class="ib" data-a="cw" title="Rotate right">${icon('cw',15)}</button>
+      <button class="ib" data-a="ccw" title="Rotate Left">${icon('ccw',15)}</button>
+      <button class="ib" data-a="cw" title="Rotate Right">${icon('cw',15)}</button>
       <span class="tn">${i+1}</span>
-      <button class="ib" data-a="add" title="Add blank page after">${icon('filePlus',15)}</button>
-      <button class="ib danger" data-a="del" title="Delete page">${icon('trash',15)}</button></div>`;
+      <button class="ib" data-a="add" title="Add Blank Page">${icon('filePlus',15)}</button>
+      <button class="ib danger" data-a="del" title="Delete Page">${icon('trash',15)}</button></div>`;
     box.appendChild(d);S.tio.observe(d);
   });
 }
@@ -1062,17 +1482,17 @@ async function pageOp(a,i){
   try{
     const doc=await PDFDocument.load(await buildPdf(),{ignoreEncryption:true});
     if(a==='ccw'||a==='cw'){const p=doc.getPage(i);p.setRotation(degrees(((p.getRotation().angle+(a==='cw'?90:-90))%360+360)%360))}
-    else if(a==='del'){if(doc.getPageCount()<2){toast('A document needs at least one page');busy(false);return}doc.removePage(i)}
+    else if(a==='del'){if(doc.getPageCount()<2){toast('Document requires at least one page');busy(false);return}doc.removePage(i)}
     else if(a==='add'){const s=doc.getPage(i).getSize();doc.insertPage(i+1,[s.width,s.height])}
     const nb=await doc.save();S.edits=[];S.sel=null;
     await loadDoc(nb);commit();
-  }catch(err){console.error(err);toast('Page operation failed')}
+  }catch(err){console.error(err);toast('Page update failed')}
   busy(false);
 }
 $('btnSide').onclick=()=>{document.body.classList.toggle('side');$('btnSide').classList.toggle('on',document.body.classList.contains('side'))};
 
-/* ---------- Zoom / scroll / pinch ---------- */
-$('zIn').onclick=()=>setZoom(S.zoom*1.2);$('zOut').onclick=()=>setZoom(S.zoom/1.2);
+/* ---------- Zoom / Scroll / Pinch ---------- */
+$('zIn').onclick=()=>setZoom(S.zoom*1.25);$('zOut').onclick=()=>setZoom(S.zoom/1.25);
 $('zl').onclick=()=>{if(S.pdf)setZoom(fitZoom())};
 viewer.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(S.zoom*Math.exp(-e.deltaY*.01),{x:e.clientX,y:e.clientY})}},{passive:false});
 let pin=null;
@@ -1090,21 +1510,22 @@ function onScroll(){
   });
 }
 viewer.addEventListener('scroll',onScroll,{passive:true});
-addEventListener('resize',()=>{onScroll()});
+addEventListener('resize',()=>onScroll());
 
-/* ---------- Keyboard ---------- */
+/* ---------- Keyboard Shortcuts ---------- */
 addEventListener('keydown',e=>{
   if(S.editing)return;
   const tag=document.activeElement&&document.activeElement.tagName;
   if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;
   if($('modal').classList.contains('on')){if(e.key==='Escape')$('modal').classList.remove('on');return}
+  if($('stampModal').classList.contains('on')){if(e.key==='Escape')$('stampModal').classList.remove('on');return}
   const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
   if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo()}
   else if(mod&&k==='y'){e.preventDefault();redo()}
   else if(mod&&k==='s'){e.preventDefault();download()}
   else if(mod&&k==='o'){e.preventDefault();$('file').click()}
   else if((k==='delete'||k==='backspace')&&S.sel){e.preventDefault();removeSel()}
-  else if(k==='escape'){deselect()}
+  else if(k==='escape'){if(S.loupe)toggleLoupe(false);else deselect()}
   else if(S.sel&&S.sel.type!=='draw'&&k.startsWith('arrow')){
     e.preventDefault();const st=e.shiftKey?5:.5,it=S.sel;
     const dx=k==='arrowleft'?-st:k==='arrowright'?st:0,dy=k==='arrowup'?-st:k==='arrowdown'?st:0;
@@ -1119,7 +1540,7 @@ addEventListener('beforeunload',e=>{if(S.edits.length||S.hi>0){e.preventDefault(
 function setTheme(t){
   document.documentElement.dataset.theme=t;localStorage.setItem('pdfstudio-theme',t);
   $('btnTheme').innerHTML=icon(t==='dark'?'sun':'moon');
-  document.querySelector('meta[name=theme-color]').content=t==='dark'?'#0a0d1a':'#4f46e5';
+  document.querySelector('meta[name=theme-color]').content=t==='dark'?'#090c18':'#4f46e5';
 }
 $('btnTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 setTheme(localStorage.getItem('pdfstudio-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
