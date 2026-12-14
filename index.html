@@ -168,6 +168,50 @@
     max-width: 100px;
   }
 
+  .tone-slider-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 3px 7px;
+    font-size: 10.5px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .tone-slider-wrap input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 74px;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(148,163,184,0.2) 0%, #94a3b8 50%, #38bdf8 100%);
+    outline: none;
+    cursor: pointer;
+  }
+  .tone-slider-wrap input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #38bdf8;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+  }
+  .tone-slider-wrap input[type="range"]::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #38bdf8;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+  }
+
   .viewport {
     position: relative;
     flex: 1;
@@ -632,6 +676,11 @@
     </div>
 
     <button class="btn" id="softBoldBtn" type="button" title="Toggle Soft/Light vs Bold/Dark text">Soft / Bold</button>
+    <div class="tone-slider-wrap" title="Slide left to fade/hide text, right to make it darker & bolder">
+      <span>Tone</span>
+      <input type="range" id="textToneSlider" min="0" max="150" value="100" />
+      <span id="textToneVal" style="min-width:26px; text-align:right; color:var(--text); font-weight:600;">100%</span>
+    </div>
 
     <div class="sep"></div>
 
@@ -796,6 +845,8 @@
   const textSizeInput = document.getElementById("textSizeInput");
   const textColorInput = document.getElementById("textColorInput");
   const softBoldBtn = document.getElementById("softBoldBtn");
+  const textToneSlider = document.getElementById("textToneSlider");
+  const textToneVal = document.getElementById("textToneVal");
   const modeEraserBtn = document.getElementById("modeEraserBtn");
   const eraserSizeWrap = document.getElementById("eraserSizeWrap");
   const eraserSizeInput = document.getElementById("eraserSizeInput");
@@ -866,6 +917,7 @@
   let stylePickerArmed = false;
   let bgMatchEnabled = true;
   let activeWeightMode = "normal";
+  let activeToneLevel = 100; // 0 = invisible/faded, 100 = normal, 150 = extra bold/vivid
   let longPressTargetPos = null;
   let replaceTargetObjId = null;
 
@@ -1019,22 +1071,36 @@
     }
   }
 
-  function applyWeightStyleToElement(el, weightMode) {
-    if (weightMode === "bold") {
-      el.style.fontWeight = "800";
-      el.style.opacity = "1";
-      el.style.filter = "none";
-      el.style.textShadow = "0 0 0.45px currentColor";
-    } else if (weightMode === "soft") {
-      el.style.fontWeight = "300";
-      el.style.opacity = "0.55";
-      el.style.filter = "blur(0.35px)";
-      el.style.textShadow = "none";
+  function syncToneSliderUI(val) {
+    const v = Math.max(0, Math.min(150, Math.round(val)));
+    activeToneLevel = v;
+    textToneSlider.value = v;
+    textToneVal.textContent = v + "%";
+  }
+
+  function applyWeightStyleToElement(el, weightMode, toneLevel = 100) {
+    const tone = toneLevel !== undefined && toneLevel !== null ? toneLevel : (weightMode === "soft" ? 55 : (weightMode === "bold" ? 130 : 100));
+    if (tone <= 100) {
+      const op = Math.max(0, Math.min(1, tone / 100));
+      el.style.opacity = String(op);
+      el.style.fontWeight = tone < 65 ? "300" : (weightMode === "bold" ? "800" : "400");
+      if (tone < 85 && tone > 0) {
+        const grayPct = Math.round(((85 - tone) / 85) * 90);
+        const blurPx = (((85 - tone) / 85) * 0.45).toFixed(2);
+        el.style.filter = `grayscale(${grayPct}%) blur(${blurPx}px)`;
+      } else {
+        el.style.filter = "none";
+      }
+      el.style.textShadow = weightMode === "bold" && tone >= 85 ? "0 0 0.45px currentColor" : "none";
     } else {
-      el.style.fontWeight = "400";
+      const boost = (tone - 100) / 50;
       el.style.opacity = "1";
-      el.style.filter = "none";
-      el.style.textShadow = "none";
+      el.style.fontWeight = boost > 0.45 ? "900" : "800";
+      const spread = (0.35 + boost * 0.85).toFixed(2);
+      el.style.textShadow = `0 0 ${spread}px currentColor, 0 0 ${(spread * 0.6).toFixed(2)}px currentColor`;
+      const contrastPct = Math.round(100 + boost * 35);
+      const saturatePct = Math.round(100 + boost * 40);
+      el.style.filter = `contrast(${contrastPct}%) saturate(${saturatePct}%)`;
     }
   }
 
@@ -1119,9 +1185,16 @@
   });
 
   softBoldBtn.addEventListener("click", () => {
-    if (activeWeightMode === "normal") activeWeightMode = "bold";
-    else if (activeWeightMode === "bold") activeWeightMode = "soft";
-    else activeWeightMode = "normal";
+    if (activeWeightMode === "normal") {
+      activeWeightMode = "bold";
+      syncToneSliderUI(130);
+    } else if (activeWeightMode === "bold") {
+      activeWeightMode = "soft";
+      syncToneSliderUI(50);
+    } else {
+      activeWeightMode = "normal";
+      syncToneSliderUI(100);
+    }
     updateWeightButtonLabel();
 
     if (selectedItem) {
@@ -1129,14 +1202,56 @@
       const st = getPageState(currentPage);
       if (selectedItem.type === "customText") {
         const ct = st.customTexts.find((x) => x.id === selectedItem.id);
-        if (ct) ct.weightMode = activeWeightMode;
+        if (ct) {
+          ct.weightMode = activeWeightMode;
+          ct.toneLevel = activeToneLevel;
+        }
       } else if (selectedItem.type === "pdfEdit") {
         const ed = st.textEdits[selectedItem.id];
-        if (ed) ed.weightMode = activeWeightMode;
+        if (ed) {
+          ed.weightMode = activeWeightMode;
+          ed.toneLevel = activeToneLevel;
+        }
       }
       renderOverlaysForPage(currentPage);
     }
     showToast("Text weight: " + activeWeightMode.toUpperCase());
+  });
+
+  let sliderSnapshotSaved = false;
+  textToneSlider.addEventListener("pointerdown", () => {
+    sliderSnapshotSaved = false;
+  });
+
+  textToneSlider.addEventListener("input", () => {
+    const val = parseInt(textToneSlider.value, 10);
+    syncToneSliderUI(val);
+    if (val < 85) activeWeightMode = "soft";
+    else if (val > 110) activeWeightMode = "bold";
+    else activeWeightMode = "normal";
+    updateWeightButtonLabel();
+
+    if (!selectedItem) return;
+    if (!sliderSnapshotSaved) {
+      pushUndoSnapshot();
+      sliderSnapshotSaved = true;
+    }
+    const st = getPageState(currentPage);
+    if (selectedItem.type === "customText") {
+      const ct = st.customTexts.find((x) => x.id === selectedItem.id);
+      if (ct) {
+        ct.toneLevel = val;
+        ct.weightMode = activeWeightMode;
+        renderOverlaysForPage(currentPage);
+      }
+    } else if (selectedItem.type === "pdfEdit") {
+      const ed = st.textEdits[selectedItem.id];
+      if (ed) {
+        ed.toneLevel = val;
+        ed.weightMode = activeWeightMode;
+        renderOverlaysForPage(currentPage);
+      }
+    }
   });
 
   textSizeInput.addEventListener("change", () => {
@@ -2145,7 +2260,7 @@
       node.style.fontFamily = ed.fontFamily || "sans-serif";
       node.style.color = ed.color || "#111827";
       node.style.zIndex = ed.zIndex || 14;
-      applyWeightStyleToElement(node, ed.weightMode || "normal");
+      applyWeightStyleToElement(node, ed.weightMode || "normal", ed.toneLevel !== undefined ? ed.toneLevel : 100);
       node.textContent = ed.text;
 
       const mb = document.createElement("div");
@@ -2171,6 +2286,9 @@
           textSizeInput.value = ed.fontSize || 14;
           textColorInput.value = ed.color || "#111827";
           fontFamilySelect.value = ed.fontFamily || "sans-serif";
+          activeWeightMode = ed.weightMode || "normal";
+          updateWeightButtonLabel();
+          syncToneSliderUI(ed.toneLevel !== undefined ? ed.toneLevel : (activeWeightMode === "soft" ? 55 : (activeWeightMode === "bold" ? 130 : 100)));
           updateDeleteButtonState();
           renderOverlaysForPage(currentPage);
           showCornerDock("item");
@@ -2219,7 +2337,7 @@
       node.style.color = ct.color || "#111827";
       node.style.transform = `rotate(${ct.rotation || 0}deg)`;
       node.style.zIndex = ct.zIndex || 15;
-      applyWeightStyleToElement(node, ct.weightMode || "normal");
+      applyWeightStyleToElement(node, ct.weightMode || "normal", ct.toneLevel !== undefined ? ct.toneLevel : 100);
       node.textContent = ct.text;
 
       const mb = document.createElement("div");
@@ -2253,6 +2371,7 @@
           fontFamilySelect.value = ct.fontFamily || "sans-serif";
           activeWeightMode = ct.weightMode || "normal";
           updateWeightButtonLabel();
+          syncToneSliderUI(ct.toneLevel !== undefined ? ct.toneLevel : (activeWeightMode === "soft" ? 55 : (activeWeightMode === "bold" ? 130 : 100)));
           updateDeleteButtonState();
           renderOverlaysForPage(currentPage);
           showCornerDock("item");
@@ -2586,6 +2705,7 @@
           fontFamily: ff,
           color: col,
           weightMode: activeWeightMode,
+          toneLevel: activeToneLevel,
           rotation: 0,
           zIndex: nextZ(st)
         });
@@ -2607,6 +2727,7 @@
         fontFamily: ff,
         color: col,
         weightMode: activeWeightMode,
+        toneLevel: activeToneLevel,
         zIndex: nextZ(st)
       };
       selectedItem = { type: "pdfEdit", id: activeEditTarget.key };
@@ -2618,6 +2739,7 @@
         ct.fontFamily = ff;
         ct.color = col;
         ct.weightMode = activeWeightMode;
+        ct.toneLevel = activeToneLevel;
       }
     }
 
@@ -3011,21 +3133,30 @@
           const fSize = Math.max(6, (ed.fontSize || 14) * sy);
           const fFam = ed.fontFamily || "sans-serif";
           const wMode = ed.weightMode || "normal";
-          octx.save();
-          if (wMode === "soft") {
-            octx.globalAlpha = 0.55;
-            octx.font = `300 ${fSize}px ${fFam}`;
-          } else if (wMode === "bold") {
-            octx.globalAlpha = 1;
-            octx.font = `800 ${fSize}px ${fFam}`;
-          } else {
-            octx.globalAlpha = 1;
-            octx.font = `400 ${fSize}px ${fFam}`;
+          const tone = ed.toneLevel !== undefined ? ed.toneLevel : (wMode === "soft" ? 55 : (wMode === "bold" ? 130 : 100));
+          if (tone > 0) {
+            octx.save();
+            octx.fillStyle = ed.color || "#111827";
+            octx.textBaseline = "top";
+            if (tone <= 100) {
+              octx.globalAlpha = Math.max(0, Math.min(1, tone / 100));
+              if (tone < 85) {
+                const grayPct = Math.round(((85 - tone) / 85) * 90);
+                octx.filter = `grayscale(${grayPct}%)`;
+              }
+              octx.font = `${tone < 65 ? 300 : (wMode === "bold" ? 800 : 400)} ${fSize}px ${fFam}`;
+              octx.fillText(ed.text, ed.x * sx, ed.y * sy);
+            } else {
+              const boost = (tone - 100) / 50;
+              octx.globalAlpha = 1;
+              octx.font = `${boost > 0.45 ? 900 : 800} ${fSize}px ${fFam}`;
+              octx.shadowColor = ed.color || "#111827";
+              octx.shadowBlur = (0.35 + boost * 0.85) * sy;
+              octx.fillText(ed.text, ed.x * sx, ed.y * sy);
+              if (boost > 0.35) octx.fillText(ed.text, ed.x * sx, ed.y * sy);
+            }
+            octx.restore();
           }
-          octx.fillStyle = ed.color || "#111827";
-          octx.textBaseline = "top";
-          octx.fillText(ed.text, ed.x * sx, ed.y * sy);
-          octx.restore();
         });
 
         const drawables = [];
@@ -3044,22 +3175,33 @@
             const fSize = Math.max(6, (ct.fontSize || 16) * sy);
             const fFam = ct.fontFamily || "sans-serif";
             const wMode = ct.weightMode || "normal";
-            if (wMode === "soft") {
-              octx.globalAlpha = 0.55;
-              octx.font = `300 ${fSize}px ${fFam}`;
-            } else if (wMode === "bold") {
-              octx.globalAlpha = 1;
-              octx.font = `800 ${fSize}px ${fFam}`;
-            } else {
-              octx.globalAlpha = 1;
-              octx.font = `400 ${fSize}px ${fFam}`;
-            }
-            octx.fillStyle = ct.color || "#111827";
-            octx.textBaseline = "top";
+            const tone = ct.toneLevel !== undefined ? ct.toneLevel : (wMode === "soft" ? 55 : (wMode === "bold" ? 130 : 100));
             const lines = String(ct.text || "").split("\n");
-            lines.forEach((line, i) => {
-              octx.fillText(line, 0, i * fSize * 1.18);
-            });
+            if (tone > 0) {
+              octx.fillStyle = ct.color || "#111827";
+              octx.textBaseline = "top";
+              if (tone <= 100) {
+                octx.globalAlpha = Math.max(0, Math.min(1, tone / 100));
+                if (tone < 85) {
+                  const grayPct = Math.round(((85 - tone) / 85) * 90);
+                  octx.filter = `grayscale(${grayPct}%)`;
+                }
+                octx.font = `${tone < 65 ? 300 : (wMode === "bold" ? 800 : 400)} ${fSize}px ${fFam}`;
+                lines.forEach((line, i) => {
+                  octx.fillText(line, 0, i * fSize * 1.18);
+                });
+              } else {
+                const boost = (tone - 100) / 50;
+                octx.globalAlpha = 1;
+                octx.font = `${boost > 0.45 ? 900 : 800} ${fSize}px ${fFam}`;
+                octx.shadowColor = ct.color || "#111827";
+                octx.shadowBlur = (0.35 + boost * 0.85) * sy;
+                lines.forEach((line, i) => {
+                  octx.fillText(line, 0, i * fSize * 1.18);
+                  if (boost > 0.35) octx.fillText(line, 0, i * fSize * 1.18);
+                });
+              }
+            }
             octx.restore();
           } else if (d.kind === "obj") {
             const obj = d.item;
