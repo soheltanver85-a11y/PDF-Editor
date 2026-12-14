@@ -383,6 +383,37 @@
     box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.35);
   }
 
+  /* Smart Alignment Guide Lines (auto-hide when text is fixed/deselected) */
+  .align-guide-h {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 0;
+    border-bottom: 1.5px dashed #38bdf8;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.45);
+    pointer-events: none;
+    z-index: 25;
+    display: none;
+  }
+  .align-guide-h.snapped {
+    border-bottom: 1.5px solid #22c55e;
+    box-shadow: 0 0 6px rgba(34, 197, 94, 0.75);
+  }
+  .align-guide-v {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 0;
+    border-left: 1.5px dashed #38bdf8;
+    pointer-events: none;
+    z-index: 25;
+    display: none;
+  }
+  .align-guide-v.snapped {
+    border-left: 1.5px solid #22c55e;
+    box-shadow: 0 0 6px rgba(34, 197, 94, 0.75);
+  }
+
   .move-badge {
     position: absolute;
     top: -21px;
@@ -739,6 +770,8 @@
           <canvas class="eraser-canvas" id="eraserCanvas"></canvas>
           <div class="text-layer" id="textLayer"></div>
           <div class="object-layer" id="objectLayer"></div>
+          <div class="align-guide-h" id="alignGuideH"></div>
+          <div class="align-guide-v" id="alignGuideV"></div>
           <div class="region-layer" id="regionLayer">
             <div class="selection-box" id="selectionBox"></div>
           </div>
@@ -878,6 +911,8 @@
   const eraserCursor = document.getElementById("eraserCursor");
   const textLayer = document.getElementById("textLayer");
   const objectLayer = document.getElementById("objectLayer");
+  const alignGuideH = document.getElementById("alignGuideH");
+  const alignGuideV = document.getElementById("alignGuideV");
   const regionLayer = document.getElementById("regionLayer");
   const selectionBox = document.getElementById("selectionBox");
 
@@ -957,6 +992,109 @@
       });
     }
     return pageStateMap.get(pageNum);
+  }
+
+  function hideAlignGuides() {
+    if (alignGuideH) {
+      alignGuideH.style.display = "none";
+      alignGuideH.classList.remove("snapped");
+    }
+    if (alignGuideV) {
+      alignGuideV.style.display = "none";
+      alignGuideV.classList.remove("snapped");
+    }
+  }
+
+  // Shows a smart baseline underline across the whole row (extending under adjacent words)
+  // plus a vertical left-alignment line, with gentle magnetic snapping to nearby PDF text!
+  function updateSmartAlignGuides(itemX, itemY, itemW, itemH, fontSize, enableSnap = true) {
+    if (!alignGuideH || !alignGuideV) return { x: itemX, y: itemY };
+
+    const metaList = pageTextMetaMap.get(currentPage) || [];
+    const st = getPageState(currentPage);
+
+    // Baseline of current text (bottom edge of glyphs, ~85% of line box height)
+    const curBaseline = itemY + (fontSize ? fontSize * 0.92 : itemH * 0.85);
+    const curLeft = itemX;
+
+    let bestYDiff = Infinity;
+    let targetBaseline = null;
+
+    let bestXDiff = Infinity;
+    let targetLeft = null;
+
+    // Collect candidate baselines & left edges from original PDF text and other custom/edited texts
+    const candidates = [];
+    for (const m of metaList) {
+      candidates.push({
+        left: m.x,
+        baseline: m.y + m.fontSize * 0.92
+      });
+    }
+    st.customTexts.forEach((ct) => {
+      if (selectedItem && selectedItem.type === "customText" && selectedItem.id === ct.id) return;
+      candidates.push({
+        left: ct.x,
+        baseline: ct.y + (ct.fontSize || 16) * 0.92
+      });
+    });
+    Object.entries(st.textEdits).forEach(([k, ed]) => {
+      if (selectedItem && selectedItem.type === "pdfEdit" && selectedItem.id === k) return;
+      candidates.push({
+        left: ed.x,
+        baseline: ed.y + (ed.fontSize || 14) * 0.92
+      });
+    });
+
+    for (const c of candidates) {
+      const yDiff = Math.abs(c.baseline - curBaseline);
+      if (yDiff < bestYDiff) {
+        bestYDiff = yDiff;
+        targetBaseline = c.baseline;
+      }
+      const xDiff = Math.abs(c.left - curLeft);
+      if (xDiff < bestXDiff) {
+        bestXDiff = xDiff;
+        targetLeft = c.left;
+      }
+    }
+
+    let outX = itemX;
+    let outY = itemY;
+    let snappedH = false;
+    let snappedV = false;
+
+    // Gentle magnetic snap within 4.5px so lines match effortlessly without feeling sticky
+    if (enableSnap && targetBaseline !== null && bestYDiff <= 4.5) {
+      outY = targetBaseline - (fontSize ? fontSize * 0.92 : itemH * 0.85);
+      snappedH = true;
+    }
+    if (enableSnap && targetLeft !== null && bestXDiff <= 4.5) {
+      outX = targetLeft;
+      snappedV = true;
+    }
+
+    const finalBaseline = outY + (fontSize ? fontSize * 0.92 : itemH * 0.85);
+
+    // Extend horizontal guide underline across the row (under adjacent words + current text)
+    const spanLeft = Math.max(0, outX - 180);
+    const spanRight = Math.min(pageWidthPx, outX + Math.max(60, itemW) + 180);
+    alignGuideH.style.left = spanLeft + "px";
+    alignGuideH.style.width = Math.max(40, spanRight - spanLeft) + "px";
+    alignGuideH.style.top = Math.round(finalBaseline) + "px";
+    alignGuideH.style.display = "block";
+    alignGuideH.classList.toggle("snapped", snappedH);
+
+    // Show vertical alignment guide when near a column edge
+    if (targetLeft !== null && bestXDiff <= 18) {
+      alignGuideV.style.left = Math.round(snappedV ? targetLeft : outX) + "px";
+      alignGuideV.style.display = "block";
+      alignGuideV.classList.toggle("snapped", snappedV);
+    } else {
+      alignGuideV.style.display = "none";
+    }
+
+    return { x: outX, y: outY };
   }
 
   function nextZ(st) {
@@ -1141,6 +1279,7 @@
     setStylePickerArmed(false);
     writeSpotBtn.classList.remove("active");
     hideCornerDock();
+    hideAlignGuides();
     closeTextPopover();
     clearRegionSelection();
     setMode("text");
@@ -1310,6 +1449,7 @@
     });
     selectedItem = null;
     hideCornerDock();
+    hideAlignGuides();
     closeTextPopover();
     clearRegionSelection();
     matchedImageCache.clear();
@@ -1366,6 +1506,7 @@
       return;
     }
     hideCornerDock();
+    hideAlignGuides();
     selectedItem = null;
     renderOverlaysForPage(currentPage);
     setMode("eraser");
@@ -1374,6 +1515,7 @@
 
   modeRegionBtn.addEventListener("click", () => {
     hideCornerDock();
+    hideAlignGuides();
     setMode("region");
   });
 
@@ -1537,6 +1679,7 @@
     e.stopPropagation();
     if (copySelectedItemToClipboard()) {
       hideCornerDock();
+    hideAlignGuides();
       showToast("Copied! Press & hold anywhere on page to Paste", 2600);
     }
   });
@@ -1635,6 +1778,7 @@
     }
     selectedItem = null;
     hideCornerDock();
+    hideAlignGuides();
     renderOverlaysForPage(currentPage);
     showToast("Deleted");
   }
@@ -1755,6 +1899,7 @@
       updateUndoButtonState();
       selectedItem = null;
       hideCornerDock();
+    hideAlignGuides();
       closeTextPopover();
       clearRegionSelection();
 
@@ -1786,6 +1931,7 @@
       currentPage--;
       selectedItem = null;
       hideCornerDock();
+    hideAlignGuides();
       closeTextPopover();
       clearRegionSelection();
       updateNavButtons();
@@ -1798,6 +1944,7 @@
       currentPage++;
       selectedItem = null;
       hideCornerDock();
+    hideAlignGuides();
       closeTextPopover();
       clearRegionSelection();
       updateNavButtons();
@@ -2292,6 +2439,7 @@
           updateDeleteButtonState();
           renderOverlaysForPage(currentPage);
           showCornerDock("item");
+          updateSmartAlignGuides(ed.x, ed.y, ed.w || 60, ed.h || 18, ed.fontSize || 14, false);
         },
         onDragStart: () => {
           pushUndoSnapshot();
@@ -2299,10 +2447,16 @@
         onDragDelta: (dx, dy) => {
           ed.x += dx;
           ed.y += dy;
-          node.style.left = ed.x + "px";
-          node.style.top = ed.y + "px";
+          const snapped = updateSmartAlignGuides(ed.x, ed.y, node.offsetWidth || ed.w || 60, node.offsetHeight || ed.h || 18, ed.fontSize || 14, true);
+          node.style.left = snapped.x + "px";
+          node.style.top = snapped.y + "px";
         },
         onDragEnd: () => {
+          const snapped = updateSmartAlignGuides(ed.x, ed.y, node.offsetWidth || ed.w || 60, node.offsetHeight || ed.h || 18, ed.fontSize || 14, true);
+          ed.x = snapped.x;
+          ed.y = snapped.y;
+          node.style.left = ed.x + "px";
+          node.style.top = ed.y + "px";
           showCornerDock("item");
         },
         onDoubleTap: (ev) => {
@@ -2375,6 +2529,7 @@
           updateDeleteButtonState();
           renderOverlaysForPage(currentPage);
           showCornerDock("item");
+          updateSmartAlignGuides(ct.x, ct.y, 60, (ct.fontSize || 16) * 1.2, ct.fontSize || 16, false);
         },
         onDragStart: () => {
           pushUndoSnapshot();
@@ -2382,10 +2537,16 @@
         onDragDelta: (dx, dy) => {
           ct.x += dx;
           ct.y += dy;
-          node.style.left = ct.x + "px";
-          node.style.top = ct.y + "px";
+          const snapped = updateSmartAlignGuides(ct.x, ct.y, node.offsetWidth || 60, node.offsetHeight || 20, ct.fontSize || 16, true);
+          node.style.left = snapped.x + "px";
+          node.style.top = snapped.y + "px";
         },
         onDragEnd: () => {
+          const snapped = updateSmartAlignGuides(ct.x, ct.y, node.offsetWidth || 60, node.offsetHeight || 20, ct.fontSize || 16, true);
+          ct.x = snapped.x;
+          ct.y = snapped.y;
+          node.style.left = ct.x + "px";
+          node.style.top = ct.y + "px";
           showCornerDock("item");
         },
         onDoubleTap: (ev) => {
@@ -2771,6 +2932,7 @@
         ct.x += dx;
         ct.y += dy;
         renderOverlaysForPage(currentPage);
+        updateSmartAlignGuides(ct.x, ct.y, 70, (ct.fontSize || 16) * 1.2, ct.fontSize || 16, false);
       }
     } else if (selectedItem.type === "pdfEdit") {
       const ed = st.textEdits[selectedItem.id];
@@ -2778,6 +2940,7 @@
         ed.x += dx;
         ed.y += dy;
         renderOverlaysForPage(currentPage);
+        updateSmartAlignGuides(ed.x, ed.y, ed.w || 70, ed.h || 18, ed.fontSize || 14, false);
       }
     } else if (selectedItem.type === "object") {
       const obj = st.objects.find((x) => x.id === selectedItem.id);
@@ -2812,6 +2975,7 @@
       if (writeAnywhereArmed) {
         e.stopPropagation();
         hideCornerDock();
+    hideAlignGuides();
 
         openTextPopover({
           kind: "newSpotText",
@@ -2848,9 +3012,11 @@
           window.removeEventListener("pointerup", onRemoteUp);
           window.removeEventListener("pointercancel", onRemoteUp);
           if (!remoteDragging) {
-            // Simple tap on empty background deselects
+            // Simple tap on empty background fixes/deselects text & auto-hides guide line
             selectedItem = null;
             hideCornerDock();
+    hideAlignGuides();
+            hideAlignGuides();
             renderOverlaysForPage(currentPage);
           }
           remoteDragging = false;
@@ -2863,6 +3029,7 @@
       }
 
       hideCornerDock();
+    hideAlignGuides();
 
       clearLongPressTimer();
       longPressTimer = setTimeout(() => {
