@@ -429,15 +429,20 @@
   }
   .text-editor-popover textarea {
     width: 100%;
-    min-height: 64px;
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--border);
+    min-height: 68px;
+    background: #0b1120;
+    color: #ffffff !important;
+    caret-color: #38bdf8;
+    border: 1.5px solid var(--accent);
     border-radius: 7px;
-    padding: 8px;
-    font-size: 13px;
+    padding: 8px 10px;
+    font-size: 14px;
+    line-height: 1.4;
     font-family: inherit;
     resize: vertical;
+  }
+  .text-editor-popover textarea::placeholder {
+    color: #94a3b8;
   }
   .popover-actions {
     display: flex;
@@ -592,10 +597,12 @@
   <div class="topbar">
     <span class="brand">PDF Studio</span>
 
+    <button class="btn primary" id="exportPdfBtn" type="button" disabled>Save PDF</button>
     <button class="btn" id="openPdfBtn" type="button">Open PDF</button>
     <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden />
 
     <button class="btn" id="refreshBtn" type="button" title="Reset/Refresh view and clear unsaved edits">Refresh</button>
+    <button class="btn danger" id="exitAppBtn" type="button" title="Exit website">Exit</button>
 
     <div class="sep"></div>
 
@@ -660,9 +667,6 @@
     <button class="btn" id="zoomInBtn" type="button">+</button>
     <button class="btn" id="resetZoomBtn" type="button">Fit</button>
 
-    <div class="sep"></div>
-
-    <button class="btn primary" id="exportPdfBtn" type="button" disabled>Save PDF</button>
   </div>
 
   <div class="viewport" id="viewport">
@@ -783,6 +787,7 @@
   const openPdfBtn = document.getElementById("openPdfBtn");
   const emptyOpenBtn = document.getElementById("emptyOpenBtn");
   const refreshBtn = document.getElementById("refreshBtn");
+  const exitAppBtn = document.getElementById("exitAppBtn");
   const pdfInput = document.getElementById("pdfInput");
   const modeTextBtn = document.getElementById("modeTextBtn");
   const writeSpotBtn = document.getElementById("writeSpotBtn");
@@ -1007,9 +1012,9 @@
       }
     }
 
-    // Also update live popover textarea preview if open
+    // Keep popover textarea clearly readable in white while updating font family
     if (textEditorPopover.classList.contains("open")) {
-      popoverTextarea.style.color = matched.color;
+      popoverTextarea.style.color = "#ffffff";
       popoverTextarea.style.fontFamily = matched.fontFamily;
     }
   }
@@ -1043,6 +1048,18 @@
       softBoldBtn.textContent = "Soft / Bold";
     }
   }
+
+  // Exit Button
+  exitAppBtn.addEventListener("click", () => {
+    try {
+      window.close();
+    } catch (_) {}
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      window.location.href = "about:blank";
+    }
+  });
 
   // Top Refresh Button
   refreshBtn.addEventListener("click", async () => {
@@ -2531,7 +2548,7 @@
       ? "Write Text"
       : (cfg.kind === "pdfText" ? "Edit PDF Text" : "Edit Text");
     popoverTextarea.value = cfg.initialText || "";
-    popoverTextarea.style.color = textColorInput.value || "#f8fafc";
+    popoverTextarea.style.color = "#ffffff";
     popoverTextarea.style.fontFamily = fontFamilySelect.value || "inherit";
     const left = Math.min(window.innerWidth - 336, Math.max(12, (cfg.clientX || 120) - 40));
     const top = Math.min(window.innerHeight - 175, Math.max(85, (cfg.clientY || 140) + 12));
