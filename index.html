@@ -4,28 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover">
 <meta name="theme-color" content="#4f46e5">
-<title>PDF Studio Pro – Smart PDF &amp; Document Editor</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M20 14h17l9 9v27H20z' fill='%23fff'/%3E%3Cpath d='M37 14v9h9' fill='%23c7d2fe'/%3E%3Cpath d='M26 33h14M26 39h14M26 45h9' stroke='%234f46e5' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>PDF Studio Pro – Smart Document & PDF Editor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 14h17l9 9v27H20z' fill='%23fff'/%3E%3Cpath d='M37 14v9h9' fill='%23c7d2fe'/%3E%3Cpath d='M26 33h14M26 39h14M26 45h9' stroke='%234f46e5' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;700&family=Noto+Serif+Bengali:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Serif+Bengali:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs" type="module"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <style>
 :root{
-  --bg:#eef1f8;--panel:rgba(255,255,255,.95);--solid:#ffffff;--seg:rgba(15,23,42,.055);
-  --line:rgba(15,23,42,.11);--text:#0f172a;--muted:#64748b;
-  --brand:#4f46e5;--brand2:#7c3aed;--soft:rgba(79,70,229,.12);--danger:#e11d48;--ok:#059669;
-  --shadow:0 4px 16px rgba(15,23,42,.08);
-  --dots:rgba(15,23,42,.08);
+  --bg:#f1f5f9;--panel:rgba(255,255,255,.92);--solid:#ffffff;--seg:rgba(15,23,42,.05);
+  --line:rgba(15,23,42,.09);--text:#0f172a;--muted:#64748b;
+  --brand:#4f46e5;--brand2:#7c3aed;--soft:rgba(79,70,229,.11);--danger:#e11d48;--ok:#059669;
+  --shadow:0 8px 30px rgba(15,23,42,.08);
+  --dots:rgba(15,23,42,.07);
   --ease:cubic-bezier(.2,.8,.2,1);
 }
 [data-theme=dark]{
-  --bg:#0a0e1a;--panel:rgba(18,24,43,.96);--solid:#172038;--seg:rgba(255,255,255,.07);
-  --line:rgba(255,255,255,.11);--text:#f1f5f9;--muted:#94a3b8;
-  --brand:#818cf8;--brand2:#a78bfa;--soft:rgba(129,140,248,.18);--danger:#fb7185;--ok:#10b981;
-  --shadow:0 6px 24px rgba(0,0,0,.45);
-  --dots:rgba(255,255,255,.06);
+  --bg:#090d16;--panel:rgba(17,24,39,.92);--solid:#131c31;--seg:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.1);--text:#f8fafc;--muted:#94a3b8;
+  --brand:#818cf8;--brand2:#a78bfa;--soft:rgba(129,140,248,.16);--danger:#fb7185;--ok:#10b981;
+  --shadow:0 10px 32px rgba(0,0,0,.5);
+  --dots:rgba(255,255,255,.05);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overscroll-behavior:none}
@@ -39,32 +39,33 @@ input,select{font:inherit;color:inherit}
 svg{display:block;flex:none}
 .hide{display:none!important}
 
-/* ---------- Top Bar ---------- */
+/* ---------- Top Header ---------- */
 #top{
   position:relative;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:6px;
-  padding:8px 10px;background:var(--panel);backdrop-filter:blur(20px);border-bottom:1px solid var(--line);
+  padding:8px 12px;background:var(--panel);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
   flex-wrap:wrap;
 }
-.top-left,.top-mid,.top-right{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.top-left,.top-mid,.top-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.brand-wrap{display:flex;align-items:center;gap:8px;padding-right:4px}
 .logo{
-  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;
-  background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 4px 12px rgba(79,70,229,.3);
+  width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 4px 14px rgba(79,70,229,.32);
 }
 .fname{
-  max-width:115px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font-size:12px;font-weight:700;color:var(--muted);padding:0 4px;
+  max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:12.5px;font-weight:700;color:var(--text);
 }
 
 .btn,.tool,.ib{
   display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
-  transition:background .18s,color .18s,transform .14s var(--ease),border-color .18s,opacity .18s;
+  transition:background .16s,color .16s,transform .12s var(--ease),border-color .16s,opacity .16s;
 }
-.btn{height:34px;padding:0 10px;border-radius:10px;font-weight:600;font-size:12px;border:1px solid var(--line);background:var(--solid)}
+.btn{height:34px;padding:0 11px;border-radius:10px;font-weight:600;font-size:12px;border:1px solid var(--line);background:var(--solid)}
 .btn:hover{border-color:var(--brand)}
 .btn:active,.tool:active,.ib:active{transform:scale(.96)}
-.btn.primary{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 4px 14px rgba(79,70,229,.32)}
-.btn.dl{color:#fff;border-color:transparent;height:34px;padding:0 12px;border-radius:10px;font-weight:700;font-size:12px;background:#059669;box-shadow:0 4px 12px rgba(5,150,105,.28)}
-.btn.dl:hover{filter:brightness(1.06)}
+.btn.primary{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 4px 14px rgba(79,70,229,.3)}
+.btn.dl{color:#fff;border-color:transparent;height:34px;padding:0 13px;border-radius:10px;font-weight:700;font-size:12px;background:linear-gradient(135deg,#059669,#10b981);box-shadow:0 4px 14px rgba(5,150,105,.28)}
+.btn.dl:hover{filter:brightness(1.05)}
 
 .ib{width:34px;height:34px;border-radius:10px;color:var(--text)}
 .ib:hover{background:var(--seg)}
@@ -73,50 +74,50 @@ svg{display:block;flex:none}
 .ib.danger{color:var(--danger)}
 .ib.danger:hover{background:color-mix(in srgb,var(--danger) 14%,transparent)}
 
-.seg{display:flex;align-items:center;gap:2px;padding:3px;border-radius:11px;background:var(--seg);border:1px solid var(--line)}
-.tool{height:28px;padding:0 9px;border-radius:8px;font-weight:600;font-size:12px;color:var(--muted)}
+.seg{display:flex;align-items:center;gap:2px;padding:3px;border-radius:12px;background:var(--seg);border:1px solid var(--line)}
+.tool{height:28px;padding:0 10px;border-radius:9px;font-weight:600;font-size:12px;color:var(--muted)}
 .tool:hover{color:var(--text)}
-.tool.on{background:var(--solid);color:var(--brand);box-shadow:0 2px 6px rgba(15,23,42,.08)}
+.tool.on{background:var(--solid);color:var(--brand);box-shadow:0 2px 8px rgba(15,23,42,.08)}
 
 /* ---------- Contextual Inspector Bar ---------- */
 #props{
-  display:none;align-items:center;gap:7px;padding:6px 12px;background:var(--panel);
+  display:none;align-items:center;gap:8px;padding:7px 12px;background:var(--panel);
   border-bottom:1px solid var(--line);flex-wrap:wrap;z-index:40;
 }
 #props.show{display:flex}
 .g{display:none;align-items:center;gap:6px;flex-wrap:wrap}
 .g.on{display:flex}
-.g.on~.g.on{border-left:1px solid var(--line);padding-left:8px}
-.sel-ctl{height:30px;border-radius:8px;border:1px solid var(--line);background:var(--solid);padding:0 7px;font-weight:600;font-size:12px;outline:none}
+.g.on~.g.on{border-left:1px solid var(--line);padding-left:9px}
+.sel-ctl{height:30px;border-radius:8px;border:1px solid var(--line);background:var(--solid);padding:0 8px;font-weight:600;font-size:12px;outline:none}
 .step{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--solid);height:30px;overflow:hidden}
-.step button{width:24px;height:100%;font-size:15px;font-weight:600;color:var(--muted)}
+.step button{width:25px;height:100%;font-size:15px;font-weight:600;color:var(--muted)}
 .step button:hover{background:var(--soft);color:var(--brand)}
 .step input{width:44px;height:100%;border:0;background:transparent;text-align:center;font-weight:700;font-size:12px;outline:none;-moz-appearance:textfield}
 .step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none}
-.fmt{width:30px;height:30px;border-radius:8px;font-size:13px;font-weight:700;border:1px solid transparent}
+.fmt{width:30px;height:30px;border-radius:8px;font-size:12.5px;font-weight:700;border:1px solid transparent;display:grid;place-items:center}
 .fmt.on{background:var(--soft);color:var(--brand);border-color:color-mix(in srgb,var(--brand) 30%,transparent)}
-.chip{height:30px;padding:0 9px;border-radius:8px;font-size:11.5px;font-weight:600;border:1px solid var(--line);background:var(--solid);display:inline-flex;align-items:center;gap:4px}
+.chip{height:30px;padding:0 10px;border-radius:8px;font-size:11.5px;font-weight:600;border:1px solid var(--line);background:var(--solid);display:inline-flex;align-items:center;gap:4px}
 .chip.on{background:var(--soft);color:var(--brand);border-color:var(--brand)}
 .colorbtn{position:relative;width:30px;height:30px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--solid);display:grid;place-items:center}
 .colorbtn span{width:17px;height:17px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.2)}
 .colorbtn input{position:absolute;inset:-6px;width:60px;height:60px;opacity:0;cursor:pointer}
 .sw{width:22px;height:22px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.18)}
 .sw.on{border-color:var(--solid);box-shadow:0 0 0 2px var(--brand)}
-.slider{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--muted)}
-.slider input{width:64px;accent-color:var(--brand)}
+.slider{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted)}
+.slider input{width:66px;accent-color:var(--brand)}
 
-/* ---------- Main Canvas & Margin Guides ---------- */
+/* ---------- Main Canvas & Guides ---------- */
 #stage{flex:1;position:relative;min-height:0}
 #viewer{
   position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;user-select:none;-webkit-user-select:none;
   background-image:radial-gradient(var(--dots) 1.2px,transparent 1.2px);background-size:22px 22px;
   touch-action:pan-x pan-y;
 }
-#pages{display:flex;flex-direction:column;align-items:center;gap:24px;min-width:100%;width:max-content;padding:24px 20px 104px}
-.pg{flex:none;animation:rise .35s var(--ease) both}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.sheet{position:relative;background:#fff;border-radius:4px;box-shadow:0 4px 24px rgba(15,23,42,.15);overflow:visible}
-.sheet canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
+#pages{display:flex;flex-direction:column;align-items:center;gap:26px;min-width:100%;width:max-content;padding:24px 20px 108px}
+.pg{flex:none;animation:rise .3s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sheet{position:relative;background:#fff;border-radius:6px;box-shadow:0 8px 30px rgba(15,23,42,.14);overflow:visible}
+.sheet canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:6px}
 .ov{position:absolute;left:0;top:0;transform-origin:0 0}
 .layer{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .layer.runs{z-index:3}
@@ -124,14 +125,13 @@ svg{display:block;flex:none}
 .layer.dl{z-index:6;overflow:visible}
 .layer.top{z-index:20}
 
-/* Smart Alignment Snap Guides */
+/* Snap & Margin Guides */
 .snap-layer{position:absolute;inset:0;z-index:18;pointer-events:none}
 .snap-line{position:absolute;display:none;pointer-events:none}
 .snap-line.x{top:0;bottom:0;width:calc(1px*var(--iz));border-left:calc(1.2px*var(--iz)) dashed #ec4899}
 .snap-line.y{left:0;right:0;height:calc(1px*var(--iz));border-top:calc(1.2px*var(--iz)) dashed #ec4899}
 .snap-line.on{display:block}
 
-/* Margin Overlay & Interactive Margin Lines */
 .margin-layer{position:absolute;inset:0;z-index:4;pointer-events:none;display:none}
 body.show-margins .margin-layer{display:block}
 .m-line{position:absolute;pointer-events:auto;touch-action:none}
@@ -139,18 +139,17 @@ body.show-margins .margin-layer{display:block}
 .m-line.h::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:calc(1.4px*var(--iz)) dashed rgba(79,70,229,.55)}
 .m-line.v{top:0;bottom:0;width:calc(14px*var(--iz));cursor:ew-resize}
 .m-line.v::after{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:calc(1.4px*var(--iz)) dashed rgba(79,70,229,.55)}
-.m-line:hover::after{border-color:var(--brand)}
 
-/* Clickable Text Runs */
-.run{position:absolute;border-radius:calc(2px*var(--iz));pointer-events:auto;cursor:text;transition:background .14s}
-.run:hover{background:rgba(79,70,229,.11);box-shadow:0 0 0 calc(1.2px*var(--iz)) rgba(79,70,229,.55)}
+/* Clickable PDF Text Runs */
+.run{position:absolute;border-radius:calc(3px*var(--iz));pointer-events:auto;cursor:text;transition:background .12s}
+.run:hover{background:rgba(79,70,229,.1);box-shadow:0 0 0 calc(1.2px*var(--iz)) rgba(79,70,229,.5)}
 .run.gone{display:none}
 
-/* Editable Items: Text, Logo, Seal, Signature, Patch, Highlight, Draw */
+/* Editable Items */
 .cover{position:absolute;z-index:1}
 .it{pointer-events:auto}
 .patch{position:absolute;z-index:2;cursor:move;touch-action:none}
-.txt{position:absolute;z-index:7;white-space:pre;line-height:1.2;margin:0;padding:0;min-width:.5em;min-height:1.2em;cursor:move;outline:none;user-select:none;-webkit-user-select:none}
+.txt{position:absolute;z-index:7;white-space:pre;line-height:1.25;margin:0;padding:0;min-width:.5em;min-height:1.2em;cursor:move;outline:none;user-select:none;-webkit-user-select:none}
 .txt:hover{box-shadow:0 0 0 calc(1px*var(--iz)) rgba(79,70,229,.5)}
 .txt:not(.editing),.hl,.img,.patch{touch-action:none}
 .txt.editing{cursor:text;user-select:text;-webkit-user-select:text;box-shadow:none;caret-color:var(--brand)}
@@ -186,53 +185,54 @@ body[data-tool=draw] .sheet,body[data-tool=hl] .sheet,body[data-tool=erase] .she
 .box.text .h:not([data-p=se]),.box.text .rot-stem,.box.text .rot-knob,.box.editing .h,.box.editing .rot-stem,.box.editing .rot-knob{display:none}
 .box.editing{outline-style:dashed}
 
-/* ---------- Welcome Screen ---------- */
+/* ---------- Premium Welcome Screen ---------- */
 #welcome{position:absolute;inset:0;display:grid;place-items:center;padding:20px;overflow:auto;z-index:5}
-.wc{width:min(540px,100%);padding:34px 26px 28px;text-align:center;border-radius:26px;background:var(--panel);
-  border:1.5px dashed color-mix(in srgb,var(--brand) 42%,var(--line));box-shadow:var(--shadow);animation:rise .45s var(--ease) both}
-.wi{width:68px;height:68px;margin:0 auto 16px;border-radius:20px;display:grid;place-items:center;color:#fff;
-  background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 12px 28px rgba(79,70,229,.35)}
-.wc h1{margin:0 0 8px;font-size:23px;font-weight:800;letter-spacing:-.02em}
-.wc p{margin:0 0 22px;color:var(--muted);line-height:1.55}
+.wc{width:min(540px,100%);padding:38px 28px 32px;text-align:center;border-radius:28px;background:var(--panel);
+  border:1px solid var(--line);box-shadow:var(--shadow);animation:rise .4s var(--ease) both}
+.wi{width:70px;height:70px;margin:0 auto 18px;border-radius:22px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 14px 30px rgba(79,70,229,.35)}
+.badge{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--soft);color:var(--brand);font-size:11px;font-weight:700;letter-spacing:.03em;margin-bottom:10px}
+.wc h1{margin:0 0 8px;font-size:25px;font-weight:800;letter-spacing:-.02em}
+.wc p{margin:0 0 24px;color:var(--muted);line-height:1.6;font-size:13.5px}
 .wb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.wb .btn{height:42px;padding:0 18px;font-size:13.5px;border-radius:12px}
+.wb .btn{height:44px;padding:0 20px;font-size:13.5px;border-radius:13px}
 
-/* ---------- Bottom Smart Quick-Bar, Pill, Toast, Busy, Modals ---------- */
+/* ---------- Bottom Floating Quick-Bar & Modals ---------- */
 #bottomBar{
-  position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:32;
-  display:none;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;
+  position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:32;
+  display:none;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;
   background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:var(--shadow);
-  font-size:11.5px;font-weight:700;max-width:calc(100% - 20px);
+  font-size:11.5px;font-weight:700;max-width:calc(100% - 20px);overflow-x:auto;
 }
 body.loaded #bottomBar{display:flex}
-.qbtn{height:28px;padding:0 9px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--text);background:var(--seg)}
+.qbtn{height:28px;padding:0 9px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--text);background:var(--seg);flex:none}
 .qbtn:hover{background:var(--soft);color:var(--brand)}
 .qbtn.on{background:var(--soft);color:var(--brand)}
 .qbtn.danger:hover{background:color-mix(in srgb,var(--danger) 15%,transparent);color:var(--danger)}
-.pnav{display:inline-flex;align-items:center;gap:2px;padding:0 4px;color:var(--muted)}
+.pnav{display:inline-flex;align-items:center;gap:2px;padding:0 4px;color:var(--muted);flex:none}
 .pnav button{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--text)}
 .pnav button:hover{background:var(--seg)}
 
-#toast{position:absolute;left:50%;bottom:58px;z-index:60;transform:translate(-50%,14px);opacity:0;pointer-events:none;
-  padding:9px 16px;border-radius:12px;background:#0f172a;color:#fff;font-weight:600;font-size:12.5px;transition:.28s var(--ease);white-space:nowrap}
+#toast{position:absolute;left:50%;bottom:62px;z-index:60;transform:translate(-50%,12px);opacity:0;pointer-events:none;
+  padding:9px 16px;border-radius:12px;background:#0f172a;color:#fff;font-weight:600;font-size:12.5px;transition:.25s var(--ease);white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-#busy{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:45;display:none;align-items:center;gap:8px;
-  padding:8px 14px;border-radius:99px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);font-weight:600;font-size:12px}
+#busy{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:45;display:none;align-items:center;gap:8px;
+  padding:8px 15px;border-radius:99px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);font-weight:600;font-size:12px}
 #busy.on{display:flex}
 .spin{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--soft);border-top-color:var(--brand);animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 
-.modal-bg{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:16px;background:rgba(8,10,24,.58);backdrop-filter:blur(6px)}
+.modal-bg{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:16px;background:rgba(8,10,24,.6);backdrop-filter:blur(6px)}
 .modal-bg.on{display:grid}
-.mc{width:min(520px,100%);max-height:90dvh;overflow-y:auto;padding:20px;border-radius:22px;background:var(--solid);border:1px solid var(--line);box-shadow:0 24px 64px rgba(0,0,0,.4)}
+.mc{width:min(500px,100%);max-height:90dvh;overflow-y:auto;padding:22px;border-radius:24px;background:var(--solid);border:1px solid var(--line);box-shadow:0 24px 64px rgba(0,0,0,.4)}
 .mc h3{margin:0 0 4px;font-size:17px;font-weight:700}
 .mc p{margin:0 0 12px;color:var(--muted);font-size:12.5px}
-#sigCv{width:100%;height:auto;aspect-ratio:8/3;border-radius:12px;background:var(--seg);border:1px solid var(--line);touch-action:none;cursor:crosshair;display:block}
+#sigCv{width:100%;height:auto;aspect-ratio:8/3;border-radius:14px;background:var(--seg);border:1px solid var(--line);touch-action:none;cursor:crosshair;display:block}
 .mf{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;align-items:center;flex-wrap:wrap}
 .stamp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .field label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:4px}
-.field input,.field select{width:100%;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--seg);padding:0 10px;font-weight:600;outline:none}
-.stamp-prev{height:112px;border-radius:12px;background:var(--seg);border:1px dashed var(--line);display:grid;place-items:center;margin-bottom:10px}
+.field input,.field select{width:100%;height:35px;border-radius:10px;border:1px solid var(--line);background:var(--seg);padding:0 10px;font-weight:600;outline:none}
+.stamp-prev{height:112px;border-radius:14px;background:var(--seg);border:1px dashed var(--line);display:grid;place-items:center;margin-bottom:10px}
 .stamp-prev img{max-height:92px;max-width:90%}
 
 @media(max-width:760px){
@@ -248,8 +248,10 @@ body.loaded #bottomBar{display:flex}
 
 <header id="top">
   <div class="top-left">
-    <div class="logo" title="PDF Studio Pro"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6"/></svg></div>
-    <span class="fname" id="fname">PDF Studio</span>
+    <div class="brand-wrap">
+      <div class="logo" title="PDF Studio Pro"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6"/></svg></div>
+      <span class="fname" id="fname">PDF Studio Pro</span>
+    </div>
     <button class="btn" id="btnOpen" title="Open PDF or Image"><span data-ic="open"></span><span class="lbl">Open</span></button>
     <button class="ib" id="btnUndo" title="Undo (Ctrl+Z)" disabled data-ic="undo"></button>
     <button class="ib" id="btnRedo" title="Redo (Ctrl+Shift+Z)" disabled data-ic="redo"></button>
@@ -257,28 +259,28 @@ body.loaded #bottomBar{display:flex}
 
   <div class="top-mid">
     <div class="seg" id="tools">
-      <button class="tool on" data-tool="edit" title="Smart Edit & Move any text, logo, seal or image"><span data-ic="edit"></span><span class="lbl">Edit</span></button>
-      <button class="tool" data-tool="text" title="Add new text (Bangla & English)"><span data-ic="type"></span><span class="lbl">Text</span></button>
-      <button class="tool" data-tool="erase" title="Smart Erase / Cover area"><span data-ic="eraser"></span><span class="lbl">Erase</span></button>
-      <button class="tool" data-tool="snip" title="Lift & move logo, seal or graphic from PDF"><span data-ic="crop"></span><span class="lbl">Lift Seal/Logo</span></button>
+      <button class="tool on" data-tool="edit" title="Edit & Move text, logos, seals"><span data-ic="edit"></span><span class="lbl">Edit</span></button>
+      <button class="tool" data-tool="text" title="Add Text (Bangla & English)"><span data-ic="type"></span><span class="lbl">Text</span></button>
+      <button class="tool" data-tool="erase" title="Smart Erase Area"><span data-ic="eraser"></span><span class="lbl">Erase</span></button>
+      <button class="tool" data-tool="snip" title="Lift Seal or Logo from PDF"><span data-ic="crop"></span><span class="lbl">Lift Seal</span></button>
       <button class="tool" data-tool="hl" title="Highlight"><span data-ic="hl"></span><span class="lbl">Highlight</span></button>
       <button class="tool" data-tool="draw" title="Freehand Draw"><span data-ic="pen"></span><span class="lbl">Draw</span></button>
     </div>
 
     <div class="seg">
-      <button class="tool" id="btnImg" title="Add Logo or Image"><span data-ic="image"></span><span class="lbl">Logo/Img</span></button>
-      <button class="tool" id="btnStamp" title="Create Seal / Stamp"><span data-ic="stamp"></span><span class="lbl">Seal</span></button>
+      <button class="tool" id="btnImg" title="Insert Logo or Image"><span data-ic="image"></span><span class="lbl">Logo/Img</span></button>
+      <button class="tool" id="btnStamp" title="Seal & Stamp Studio"><span data-ic="stamp"></span><span class="lbl">Seal</span></button>
       <button class="tool" id="btnSig" title="Draw Signature"><span data-ic="sign"></span><span class="lbl">Sign</span></button>
     </div>
   </div>
 
   <div class="top-right">
-    <button class="ib" id="btnMargin" title="Show / Adjust Page Margins" data-ic="margin"></button>
+    <button class="ib" id="btnMargin" title="Toggle Margin Guides" data-ic="margin"></button>
     <button class="ib" id="zOut" title="Zoom Out" data-ic="minus"></button>
     <button class="btn" id="zl" title="Fit Width" style="padding:0 8px;min-width:46px">100%</button>
     <button class="ib" id="zIn" title="Zoom In" data-ic="plus"></button>
-    <button class="ib" id="btnTheme" title="Toggle Theme" data-ic="moon"></button>
-    <button class="btn dl" id="btnSave" title="Export & Download PDF" disabled><span data-ic="download"></span><span class="dl-lbl">Download</span></button>
+    <button class="ib" id="btnTheme" title="Switch Theme" data-ic="moon"></button>
+    <button class="btn dl" id="btnSave" title="Export & Download PDF" disabled><span data-ic="download"></span><span class="dl-lbl">Export PDF</span></button>
   </div>
 </header>
 
@@ -287,35 +289,37 @@ body.loaded #bottomBar{display:flex}
   <div class="g" data-g="text">
     <select id="pFam" class="sel-ctl" title="Font Family"></select>
     <div class="step">
-      <button id="pMinus" title="Smaller">−</button><input id="pSize" type="number" step="0.5" min="1" max="500" inputmode="decimal" title="Font Size"><button id="pPlus" title="Larger">+</button>
+      <button id="pMinus" title="Decrease Size">−</button><input id="pSize" type="number" step="0.5" min="1" max="500" inputmode="decimal" title="Font Size"><button id="pPlus" title="Increase Size">+</button>
     </div>
     <button class="fmt" id="pB" title="Bold">B</button>
     <button class="fmt" id="pI" title="Italic" style="font-style:italic;font-family:serif">I</button>
+    <button class="fmt" id="pAlignL" title="Align Left" data-ic="alignL"></button>
+    <button class="fmt" id="pAlignC" title="Align Center" data-ic="alignC"></button>
+    <button class="fmt" id="pAlignR" title="Align Right" data-ic="alignR"></button>
     <label class="colorbtn" title="Text Color"><span id="pColSw"></span><input type="color" id="pColor"></label>
   </div>
 
   <div class="g" data-g="img">
-    <button class="chip" id="imgBlend" title="Smart white-background removal / multiply blend">Smart BG Remove</button>
+    <button class="chip" id="imgBlend" title="Remove white background cleanly">Smart BG Remove</button>
     <div class="slider"><span>Opacity</span><input type="range" id="imgOp" min="0.1" max="1" step="0.05" value="1"></div>
     <div class="slider"><span>Rotate</span><input type="range" id="imgRot" min="-180" max="180" step="1" value="0"></div>
     <button class="ib" id="imgRotL" title="Rotate -90°" data-ic="ccw"></button>
     <button class="ib" id="imgRotR" title="Rotate +90°" data-ic="cw"></button>
     <button class="ib" id="imgFlipH" title="Flip Horizontal" data-ic="flipH"></button>
     <button class="ib" id="imgFlipV" title="Flip Vertical" data-ic="flipV"></button>
-    <button class="ib" id="imgReplace" title="Replace Image / Logo" data-ic="image"></button>
-    <button class="ib" id="imgDup" title="Duplicate Item" data-ic="copy"></button>
+    <button class="ib" id="imgReplace" title="Replace Image" data-ic="image"></button>
   </div>
 
   <div class="g" data-g="patch">
     <span style="font-size:11.5px;font-weight:600;color:var(--muted)">Fill:</span>
     <label class="colorbtn" title="Cover Color"><span id="patchColSw"></span><input type="color" id="patchColor"></label>
     <button class="chip" id="patchWhite">White</button>
-    <button class="chip" id="patchAuto" title="Auto-sample surrounding color">Auto Match</button>
+    <button class="chip" id="patchAuto" title="Match surrounding background">Auto Match</button>
   </div>
 
   <div class="g" data-g="margin">
-    <span style="font-size:11.5px;font-weight:600;color:var(--muted)">Drag dashed margin lines to adjust</span>
-    <button class="chip" id="marginReset">Reset Margins</button>
+    <span style="font-size:11.5px;font-weight:600;color:var(--muted)">Drag dashed lines to adjust page margins</span>
+    <button class="chip" id="marginReset">Reset</button>
   </div>
 
   <div class="g" data-g="hl" id="hlSw"></div>
@@ -323,6 +327,12 @@ body.loaded #bottomBar{display:flex}
   <div class="g" data-g="draw">
     <div id="penSw" style="display:flex;gap:5px"></div>
     <div class="slider"><span>Size</span><input type="range" id="penW" min="1" max="16" step=".5"></div>
+  </div>
+
+  <div class="g" data-g="layer">
+    <button class="ib" id="btnFront" title="Bring to Front" data-ic="front"></button>
+    <button class="ib" id="btnBack" title="Send to Back" data-ic="back"></button>
+    <button class="ib" id="btnDup" title="Duplicate (Ctrl+D)" data-ic="copy"></button>
   </div>
 
   <div class="g" data-g="del"><button class="ib danger" id="pDel" title="Delete Selected" data-ic="trash"></button></div>
@@ -335,14 +345,17 @@ body.loaded #bottomBar{display:flex}
 
   <div id="busy"><div class="spin"></div><span id="busyTxt">Working…</span></div>
 
-  <!-- Smart Bottom Floating Bar: Page Switcher + Smart Snap Toggle + Quick Actions -->
+  <!-- Bottom Floating Smart Bar -->
   <div id="bottomBar">
     <div class="pnav">
       <button id="prevPg" title="Previous Page">‹</button>
       <span id="pill">Page 1 / 1</span>
       <button id="nextPg" title="Next Page">›</button>
     </div>
-    <button class="qbtn on" id="btnSnap" title="Smart Center & Edge Snap Guides"><span data-ic="magnet" data-s="13"></span><span class="qlbl">Snap</span></button>
+    <button class="qbtn" id="pgAdd" title="Insert Blank Page After Current"><span data-ic="filePlus" data-s="13"></span><span class="qlbl">+ Page</span></button>
+    <button class="qbtn" id="pgRot" title="Rotate Current Page 90°"><span data-ic="cw" data-s="13"></span><span class="qlbl">Rotate</span></button>
+    <button class="qbtn danger" id="pgDel" title="Delete Current Page"><span data-ic="trash" data-s="13"></span><span class="qlbl">Del Pg</span></button>
+    <button class="qbtn on" id="btnSnap" title="Smart Alignment Snap"><span data-ic="magnet" data-s="13"></span><span class="qlbl">Snap</span></button>
     <button class="qbtn" id="qDup" title="Duplicate Selected"><span data-ic="copy" data-s="13"></span><span class="qlbl">Clone</span></button>
     <button class="qbtn danger" id="qDel" title="Delete Selected"><span data-ic="trash" data-s="13"></span><span class="qlbl">Delete</span></button>
   </div>
@@ -352,11 +365,12 @@ body.loaded #bottomBar{display:flex}
   <div id="welcome">
     <div class="wc">
       <div class="wi"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 14.5l3-3 3 3"/></svg></div>
+      <span class="badge">100% PRIVATE • LOCAL BROWSER ENGINE</span>
       <h1>PDF Studio Pro</h1>
-      <p>Pinch-to-zoom with two fingers, snap-align logos &amp; seals anywhere, lift seals/logos from PDFs, and edit text cleanly — 100% private in your browser.</p>
+      <p>Edit existing PDF text seamlessly, lift &amp; move seals or logos cleanly, manage pages, sign documents, and export high-precision PDFs right from your browser.</p>
       <div class="wb">
         <button class="btn primary" id="wOpen"><span data-ic="open"></span>Open PDF or Image</button>
-        <button class="btn" id="wBlank"><span data-ic="filePlus"></span>New Blank Page</button>
+        <button class="btn" id="wBlank"><span data-ic="filePlus"></span>New Blank Document</button>
       </div>
     </div>
   </div>
@@ -370,14 +384,14 @@ body.loaded #bottomBar{display:flex}
 <div id="modal" class="modal-bg">
   <div class="mc">
     <h3>Draw Signature</h3>
-    <p>Draw your signature cleanly inside the box.</p>
+    <p>Sign smoothly inside the pad below.</p>
     <canvas id="sigCv" width="800" height="300"></canvas>
     <div class="mf">
       <label class="colorbtn" title="Ink Color"><span id="sigSw" style="background:#0f172a"></span><input type="color" id="sigColor" value="#0f172a"></label>
       <div style="flex:1"></div>
       <button class="btn" id="sigClear">Clear</button>
       <button class="btn" id="sigCancel">Cancel</button>
-      <button class="btn primary" id="sigOk">Place</button>
+      <button class="btn primary" id="sigOk">Insert Signature</button>
     </div>
   </div>
 </div>
@@ -386,7 +400,7 @@ body.loaded #bottomBar{display:flex}
 <div id="stampModal" class="modal-bg">
   <div class="mc">
     <h3>Seal &amp; Stamp Studio</h3>
-    <p>Design a clean seal or stamp and place it anywhere on the page.</p>
+    <p>Customize a crisp official seal or stamp.</p>
     <div class="stamp-prev"><img id="stPrevImg" alt="Seal Preview"></div>
     <div class="stamp-grid">
       <div class="field"><label>Shape</label>
@@ -398,13 +412,13 @@ body.loaded #bottomBar{display:flex}
       </div>
       <div class="field"><label>Main Text</label><input type="text" id="stTitle" value="APPROVED" maxlength="24"></div>
       <div class="field"><label>Sub Text</label><input type="text" id="stSub" value="VERIFIED • 2026" maxlength="32"></div>
-      <div class="field"><label>Color</label>
+      <div class="field"><label>Ink Color</label>
         <select id="stColor">
-          <option value="#dc2626">Red</option>
-          <option value="#1d4ed8">Blue</option>
-          <option value="#047857">Green</option>
-          <option value="#111827">Black</option>
-          <option value="#6d28d9">Purple</option>
+          <option value="#dc2626">Crimson Red</option>
+          <option value="#1d4ed8">Royal Blue</option>
+          <option value="#047857">Emerald Green</option>
+          <option value="#111827">Jet Black</option>
+          <option value="#6d28d9">Deep Purple</option>
         </select>
       </div>
     </div>
@@ -415,12 +429,12 @@ body.loaded #bottomBar{display:flex}
   </div>
 </div>
 
-<script>
-(()=>{
-'use strict';
+<script type="module">
+import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+
 const $=id=>document.getElementById(id);
-pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-const {PDFDocument,StandardFonts,rgb,degrees,BlendMode,LineCapStyle}=PDFLib;
+const {PDFDocument,StandardFonts,rgb,degrees,BlendMode,LineCapStyle}=window.PDFLib;
 
 const IC={
  open:'<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
@@ -442,12 +456,17 @@ const IC={
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
  ccw:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
  cw:'<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
- flipH:'<path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M12 20v2"/><path d="M12 14v2"/><path d="M12 8v2"/><path d="M12 2v2"/>',
- flipV:'<path d="M3 8V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3"/><path d="M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M20 12h2"/><path d="M14 12h2"/><path d="M8 12h2"/><path d="M2 12h2"/>',
+ flipH:'<path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M12 20v2M12 14v2M12 8v2M12 2v2"/>',
+ flipV:'<path d="M3 8V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3"/><path d="M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M20 12h2M14 12h2M8 12h2M2 12h2"/>',
  magnet:'<path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4"/><path d="m12 15 4 4"/>',
  trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
- copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
- filePlus:'<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M12 18v-6M9 15h6"/>'
+ copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+ filePlus:'<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M12 18v-6M9 15h6"/>',
+ alignL:'<line x1="21" x2="3" y1="6" y2="6"/><line x1="15" x2="3" y1="12" y2="12"/><line x1="17" x2="3" y1="18" y2="18"/>',
+ alignC:'<line x1="21" x2="3" y1="6" y2="6"/><line x1="17" x2="7" y1="12" y2="12"/><line x1="19" x2="5" y1="18" y2="18"/>',
+ alignR:'<line x1="21" x2="3" y1="6" y2="6"/><line x1="21" x2="9" y1="12" y2="12"/><line x1="21" x2="7" y1="18" y2="18"/>',
+ front:'<rect width="12" height="12" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+ back:'<rect width="12" height="12" x="4" y="4" rx="2"/><path d="M16 8h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-2"/>'
 };
 const icon=(n,s=15)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.ic,+(b.dataset.s||15))));
@@ -466,13 +485,14 @@ const DEF_MARGINS={top:36,bottom:36,left:36,right:36};
 const S={
   bytes:null,pdf:null,pages:[],edits:[],sel:null,editing:null,tool:'edit',zoom:1,name:'document',
   hist:[],hi:-1,dom:new Map(),cov:new Map(),showMargins:false,snap:true,margins:{...DEF_MARGINS},
-  style:{fam:'sans',fs:12,b:false,i:false,color:'#111827'},hl:HL_COLORS[0],pen:PEN_COLORS[1],penW:2.5,busy:false
+  style:{fam:'sans',fs:12,b:false,i:false,align:'left',color:'#111827'},hl:HL_COLORS[0],pen:PEN_COLORS[1],penW:2.5,busy:false
 };
 let uid=1,drag=null,ratioCache={};
 const viewer=$('viewer'),host=$('pages');
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const hex=c=>{const m=/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(c)||[0,0,0,0];return rgb(parseInt(m[1],16)/255,parseInt(m[2],16)/255,parseInt(m[3],16)/255)};
 const byId=id=>S.edits.find(e=>e.id==id);
+const clone=obj=>typeof structuredClone==='function'?structuredClone(obj):JSON.parse(JSON.stringify(obj));
 
 let toastT;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2300)}
@@ -481,7 +501,7 @@ function busy(on,txt){S.busy=on;$('busy').classList.toggle('on',on);if(txt)$('bu
 function ratio(fam){
   if(ratioCache[fam]!=null)return ratioCache[fam];
   const d=document.createElement('div');
-  d.style.cssText=`position:absolute;visibility:hidden;left:0;top:0;font:100px/1.2 ${FAMS[fam].css};white-space:pre`;
+  d.style.cssText=`position:absolute;visibility:hidden;left:0;top:0;font:100px/1.25 ${FAMS[fam].css};white-space:pre`;
   d.innerHTML='<span style="display:inline-block;width:0;height:0"></span>Hxজ';
   document.body.appendChild(d);const r=d.firstChild.offsetTop/100;d.remove();
   return ratioCache[fam]=r;
@@ -502,8 +522,7 @@ function toggleMargins(force){
   S.showMargins=typeof force==='boolean'?force:!S.showMargins;
   document.body.classList.toggle('show-margins',S.showMargins);
   $('btnMargin').classList.toggle('on',S.showMargins);
-  syncAllMargins();
-  updateProps();
+  syncAllMargins();updateProps();
 }
 $('btnMargin').onclick=()=>toggleMargins();
 $('marginReset').onclick=()=>{S.margins={...DEF_MARGINS};syncAllMargins();toast('Margins reset')};
@@ -535,16 +554,12 @@ function applySnap(pg,x,y,w,h,activeId){
   let sx=null,sy=null,nx=x,ny=y;
   const candX=[{v:x,off:0},{v:x+w/2,off:w/2},{v:x+w,off:w}];
   for(const t of xs){
-    for(const c of candX){
-      if(Math.abs(c.v-t)<=tol){nx=t-c.off;sx=t;break}
-    }
+    for(const c of candX)if(Math.abs(c.v-t)<=tol){nx=t-c.off;sx=t;break}
     if(sx!==null)break;
   }
   const candY=[{v:y,off:0},{v:y+h/2,off:h/2},{v:y+h,off:h}];
   for(const t of ys){
-    for(const c of candY){
-      if(Math.abs(c.v-t)<=tol){ny=t-c.off;sy=t;break}
-    }
+    for(const c of candY)if(Math.abs(c.v-t)<=tol){ny=t-c.off;sy=t;break}
     if(sy!==null)break;
   }
   if(pg.snap){
@@ -554,10 +569,10 @@ function applySnap(pg,x,y,w,h,activeId){
   return {x:nx,y:ny};
 }
 
-/* ---------- Document Loading & Two-Finger Pinch Zoom ---------- */
+/* ---------- Document Loading & Pinch Zoom ---------- */
 async function loadDoc(bytes,fit){
   const pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
-  if(S.pdf){try{S.pdf.destroy()}catch(e){}}
+  if(S.pdf){try{await S.pdf.destroy()}catch(e){}}
   S.pdf=pdf;S.bytes=bytes;
   await buildPages(fit);
 }
@@ -602,7 +617,7 @@ function applyZoom(){
   }
   $('zl').textContent=Math.round(S.zoom*100)+'%';
   syncBox();
-  clearTimeout(S.zt);S.zt=setTimeout(()=>S.pages.forEach(p=>p.visible&&renderPage(p)),110);
+  clearTimeout(S.zt);S.zt=setTimeout(()=>S.pages.forEach(p=>p.visible&&renderPage(p)),120);
 }
 function setZoom(z,a){
   z=clamp(z,.25,6);if(Math.abs(z-S.zoom)<1e-4)return;
@@ -615,16 +630,12 @@ function setZoom(z,a){
   v.scrollTop=Math.max(0,fy*v.scrollHeight-ay);
 }
 
-/* Two-finger Pinch-to-Zoom & Pinch-Pan on Touch Devices */
 let pinch=null;
 viewer.addEventListener('touchstart',e=>{
   if(e.touches.length===2&&S.pdf){
-    e.preventDefault();
-    drag=null;
+    e.preventDefault();drag=null;
     const t0=e.touches[0],t1=e.touches[1];
-    const dist=Math.hypot(t1.clientX-t0.clientX,t1.clientY-t0.clientY);
-    const mid={x:(t0.clientX+t1.clientX)/2,y:(t0.clientY+t1.clientY)/2};
-    pinch={dist:Math.max(12,dist),zoom0:S.zoom,mid0:mid};
+    pinch={dist:Math.max(12,Math.hypot(t1.clientX-t0.clientX,t1.clientY-t0.clientY)),zoom0:S.zoom,mid0:{x:(t0.clientX+t1.clientX)/2,y:(t0.clientY+t1.clientY)/2}};
   }
 },{passive:false});
 viewer.addEventListener('touchmove',e=>{
@@ -633,15 +644,12 @@ viewer.addEventListener('touchmove',e=>{
   const t0=e.touches[0],t1=e.touches[1];
   const dist=Math.hypot(t1.clientX-t0.clientX,t1.clientY-t0.clientY);
   const mid={x:(t0.clientX+t1.clientX)/2,y:(t0.clientY+t1.clientY)/2};
-  const scale=dist/pinch.dist;
-  setZoom(pinch.zoom0*scale,mid);
+  setZoom(pinch.zoom0*(dist/pinch.dist),mid);
   viewer.scrollLeft+=(pinch.mid0.x-mid.x);
   viewer.scrollTop+=(pinch.mid0.y-mid.y);
   pinch.mid0=mid;
 },{passive:false});
-['touchend','touchcancel'].forEach(ev=>viewer.addEventListener(ev,e=>{
-  if(e.touches.length<2)pinch=null;
-}));
+['touchend','touchcancel'].forEach(ev=>viewer.addEventListener(ev,e=>{if(e.touches.length<2)pinch=null}));
 
 async function renderPage(pg){
   if(pg.task){try{pg.task.cancel()}catch(e){}pg.task=null}
@@ -666,7 +674,8 @@ function release(pg){
 /* ---------- Existing PDF Text Runs ---------- */
 async function loadRuns(pg){
   if(pg.runs||pg.runsBusy)return;pg.runsBusy=true;
-  let tc;try{tc=await pg.page.getTextContent()}catch(e){pg.runs=[];return}
+  let tc;
+  try{tc=await pg.page.getTextContent()}catch(e){pg.runs=[];pg.runsBusy=false;return}
   const T=pg.vp.transform,runs=[];let cur=null;
   const push=()=>{if(cur){cur.text=cur.text.replace(/\s+$/,'');if(cur.text)runs.push(cur);cur=null}};
   for(const it of tc.items){
@@ -684,7 +693,7 @@ async function loadRuns(pg){
   }
   push();
   runs.forEach((r,i)=>{r.id=i;r.w=r.end-r.x;Object.assign(r,runStyle(pg,tc.styles,r))});
-  pg.runs=runs;renderRuns(pg);
+  pg.runs=runs;pg.runsBusy=false;renderRuns(pg);
 }
 function runStyle(pg,styles,r){
   let nm='';
@@ -692,7 +701,7 @@ function runStyle(pg,styles,r){
   const st=(styles&&styles[r.fontName])||{};
   const l=(nm+' '+(st.fontFamily||'')).toLowerCase();
   let fam='sans';
-  if(/[\u0980-\u09FF]/.test(r.text))fam='bn';
+  if(/[ঀ-৿]/.test(r.text))fam='bn';
   else if(/mono|courier|consolas|menlo|typewriter/.test(l))fam='mono';
   else if(st.fontFamily==='serif'||/times|georgia|garamond|palatino|cambria|minion|serif(?!.*sans)|book|roman/.test(l)&&!/sans|arial|helvet|calibri|verdana/.test(l))fam='serif';
   return {fam,b:/bold|black|heavy|semibold|demi/.test(l),i:/italic|oblique/.test(l)};
@@ -759,11 +768,12 @@ const pathOf=pts=>{
   for(let i=1;i<pts.length-1;i++){const m=[(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2];d+=`Q${pts[i][0]} ${pts[i][1]} ${m[0]} ${m[1]}`}
   const l=pts[pts.length-1];return d+`L${l[0]} ${l[1]}`;
 };
-const key=it=>[it.text,it.x,it.by,it.fs,it.fam,it.b,it.i,it.color].join('|');
+const key=it=>[it.text,it.x,it.by,it.fs,it.fam,it.b,it.i,it.align,it.color].join('|');
 function applyText(el,it){
   const s=el.style;
   s.left=it.x+'px';s.top=(it.by-ratio(it.fam)*it.fs)+'px';s.fontSize=it.fs+'px';
-  s.fontFamily=FAMS[it.fam].css;s.fontWeight=it.b?700:400;s.fontStyle=it.i?'italic':'normal';s.color=it.color;
+  s.fontFamily=FAMS[it.fam].css;s.fontWeight=it.b?700:400;s.fontStyle=it.i?'italic':'normal';
+  s.textAlign=it.align||'left';s.color=it.color;
   if(S.editing!==it&&el.textContent!==it.text)el.textContent=it.text;
 }
 function applyImgStyle(el,it){
@@ -790,7 +800,8 @@ function mount(it){
       if(e.key==='Enter'){
         e.preventDefault();
         if((it.fromRun&&!e.shiftKey)||e.ctrlKey||e.metaKey)el.blur();
-        else document.execCommand('insertText',false,'\n');
+        else document.execCommand('insertText',false,'
+');
       }
       e.stopPropagation();
     });
@@ -818,13 +829,16 @@ function getText(el){
   let out='';
   (function w(n){for(const c of n.childNodes){
     if(c.nodeType===3)out+=c.data;
-    else if(c.nodeName==='BR')out+='\n';
-    else{if(out&&!out.endsWith('\n')&&/^(DIV|P)$/.test(c.nodeName))out+='\n';w(c)}
+    else if(c.nodeName==='BR')out+='
+';
+    else{if(out&&!out.endsWith('
+')&&/^(DIV|P)$/.test(c.nodeName))out+='
+';w(c)}
   }})(el);
   return out;
 }
 
-/* ---------- Selection Box with Corner Resize + Rotation Knob ---------- */
+/* ---------- Selection Box ---------- */
 S.box=document.createElement('div');S.box.className='box';
 ['nw','ne','sw','se'].forEach(p=>{const h=document.createElement('i');h.className='h';h.dataset.p=p;S.box.appendChild(h)});
 const rotStem=document.createElement('i');rotStem.className='rot-stem';
@@ -883,7 +897,8 @@ function startEdit(it,ev){
 function finishEdit(){
   const it=S.editing;if(!it)return;S.editing=null;
   const el=S.dom.get(it.id);
-  if(el){it.text=getText(el).replace(/\n+$/,'');el.contentEditable='false';el.classList.remove('editing');applyText(el,it);el.textContent=it.text}
+  if(el){it.text=getText(el).replace(/
++$/,'');el.contentEditable='false';el.classList.remove('editing');applyText(el,it);el.textContent=it.text}
   const s=getSelection();if(s&&s.removeAllRanges)s.removeAllRanges();
   syncBox();
 }
@@ -898,18 +913,36 @@ function removeItem(it,silent){
 function removeSel(){const it=S.sel;if(!it)return;S.editing=null;removeItem(it);toast('Removed')}
 function duplicateSel(){
   const it=S.sel;if(!it||it.type==='draw')return toast('Select an item first');
-  const c={...it,id:uid++,x:it.x+16,y:it.y!=null?it.y+16:it.y,by:it.by!=null?it.by+16:it.by};
-  if(c.cover)c.cover=null;
+  const c=clone(it);c.id=uid++;c.x+=16;
+  if(c.y!=null)c.y+=16;
+  if(c.by!=null)c.by+=16;
+  c.cover=null;
   S.edits.push(c);mount(c);select(c);commit();toast('Duplicated');
 }
-$('qDup').onclick=duplicateSel;
+function reorderLayer(dir){
+  const it=S.sel;if(!it)return;
+  const idx=S.edits.indexOf(it);if(idx<0)return;
+  S.edits.splice(idx,1);
+  if(dir==='front')S.edits.push(it);
+  else S.edits.unshift(it);
+  const pg=S.pages[it.page-1];
+  if(pg){
+    pg.L.items.innerHTML='';pg.L.svg.innerHTML='';
+    S.edits.filter(e=>e.page===pg.num).forEach(mount);
+    select(it);
+  }
+  commit();toast(dir==='front'?'Brought to front':'Sent to back');
+}
+$('btnFront').onclick=()=>reorderLayer('front');
+$('btnBack').onclick=()=>reorderLayer('back');
+$('btnDup').onclick=$('qDup').onclick=duplicateSel;
 $('qDel').onclick=removeSel;
 
-/* ---------- History ---------- */
-const snap=()=>({bytes:S.bytes,edits:S.edits.map(e=>({...e}))});
+/* ---------- History (Deep Clone Safe) ---------- */
+const snap=()=>({bytes:S.bytes,edits:clone(S.edits)});
 function same(a,b){
   if(a.bytes!==b.bytes||a.edits.length!==b.edits.length)return false;
-  return a.edits.every((e,i)=>{const f=b.edits[i],k=Object.keys(e);return k.length===Object.keys(f).length&&k.every(x=>e[x]===f[x])});
+  return JSON.stringify(a.edits)===JSON.stringify(b.edits);
 }
 function commit(force){
   if(!S.pdf)return;
@@ -925,7 +958,7 @@ function refreshUndo(){
 }
 async function restore(s){
   S.sel=null;S.editing=null;
-  S.edits=s.edits.map(e=>({...e}));
+  S.edits=clone(s.edits);
   if(s.bytes!==S.bytes){busy(true,'Restoring…');try{await loadDoc(s.bytes)}finally{busy(false)}}
   else{S.pages.forEach(pg=>{pg.L.items.innerHTML='';pg.L.svg.innerHTML=''});S.dom.clear();S.cov.clear();S.edits.forEach(mount);S.pages.forEach(refreshRuns)}
   syncBox();updateProps();refreshUndo();
@@ -958,7 +991,7 @@ function updateProps(){
   if(it){
     const m={text:'text',highlight:'hl',draw:'draw',image:'img',patch:'patch'}[it.type];
     if(m){show(m);any=true}
-    show('del');any=true;
+    show('layer');show('del');any=true;
   }else if(S.tool==='hl'){show('hl');any=true}
   else if(S.tool==='draw'){show('draw');any=true}
   else if(S.tool==='text'){show('text');any=true}
@@ -968,6 +1001,10 @@ function updateProps(){
     const v=it&&it.type==='text'?it:S.style;
     $('pFam').value=v.fam;$('pSize').value=+(+v.fs).toFixed(2);
     $('pB').classList.toggle('on',!!v.b);$('pI').classList.toggle('on',!!v.i);
+    const al=v.align||'left';
+    $('pAlignL').classList.toggle('on',al==='left');
+    $('pAlignC').classList.toggle('on',al==='center');
+    $('pAlignR').classList.toggle('on',al==='right');
     $('pColor').value=v.color;$('pColSw').style.background=v.color;
   }
   if(it&&it.type==='image'){
@@ -1008,6 +1045,9 @@ $('pMinus').onclick=()=>stepSize(-1);$('pPlus').onclick=()=>stepSize(1);
 document.querySelectorAll('#props .fmt,#props .step button,#props .sw,#props .ib,#props .chip').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
 $('pB').onclick=()=>setText('b',!(S.sel&&S.sel.type==='text'?S.sel.b:S.style.b));
 $('pI').onclick=()=>setText('i',!(S.sel&&S.sel.type==='text'?S.sel.i:S.style.i));
+$('pAlignL').onclick=()=>setText('align','left');
+$('pAlignC').onclick=()=>setText('align','center');
+$('pAlignR').onclick=()=>setText('align','right');
 $('pColor').oninput=e=>{$('pColSw').style.background=e.target.value;setText('color',e.target.value)};
 $('pDel').onclick=removeSel;
 $('penW').oninput=e=>{const v=+e.target.value;S.penW=v;if(S.sel&&S.sel.type==='draw'){S.sel.w=v;S.dom.get(S.sel.id).setAttribute('stroke-width',v);commitSoon()}};
@@ -1025,7 +1065,6 @@ $('replaceImgFile').onchange=async e=>{
   const it=S.sel;if(!it||it.type!=='image')return;
   try{const r=await rasterize(f);it.src=r.url;it.h=it.w*r.h/r.w;applyImgStyle(S.dom.get(it.id),it);syncBox();commit();toast('Replaced')}catch(err){toast('Error')}
 };
-$('imgDup').onclick=duplicateSel;
 
 $('patchColor').oninput=e=>{const it=S.sel;if(!it||it.type!=='patch')return;it.color=e.target.value;$('patchColSw').style.background=it.color;S.dom.get(it.id).style.background=it.color;commitSoon()};
 $('patchWhite').onclick=()=>{const it=S.sel;if(!it||it.type!=='patch')return;it.color='#ffffff';updateProps();S.dom.get(it.id).style.background='#ffffff';commit()};
@@ -1052,7 +1091,7 @@ function findRun(pg,p){
 }
 
 function smartLiftGraphic(pg,x,y,w,h,offsetX=8,offsetY=8){
-  if(!pg.rendered||!pg.canvas.width){toast('Page still rendering, try again');return}
+  if(!pg.rendered||!pg.canvas.width){toast('Page rendering, try again');return}
   const k=pg.canvas.width/pg.w;
   const sx=Math.max(0,Math.floor(x*k)),sy=Math.max(0,Math.floor(y*k));
   const sw=Math.min(pg.canvas.width-sx,Math.ceil(w*k)),sh=Math.min(pg.canvas.height-sy,Math.ceil(h*k));
@@ -1062,15 +1101,12 @@ function smartLiftGraphic(pg,x,y,w,h,offsetX=8,offsetY=8){
   const rctx=raw.getContext('2d');
   rctx.drawImage(pg.canvas,sx,sy,sw,sh,0,0,sw,sh);
 
-  let imgData;
-  try{imgData=rctx.getImageData(0,0,sw,sh)}catch(err){imgData=null}
-
-  let outCanvas=raw, outW=w, outH=h, outX=x+offsetX, outY=y+offsetY;
+  let imgData;try{imgData=rctx.getImageData(0,0,sw,sh)}catch(err){imgData=null}
+  let outCanvas=raw,outW=w,outH=h,outX=x+offsetX,outY=y+offsetY;
   const patchBg=sampleArea(pg,x,y,w,h);
 
   if(imgData){
     const d=imgData.data;
-    // Sample edge pixels to detect background color
     const bR=[],bG=[],bB=[];
     const pushPx=(px,py)=>{const idx=(py*sw+px)*4;bR.push(d[idx]);bG.push(d[idx+1]);bB.push(d[idx+2])};
     for(let px=0;px<sw;px++){pushPx(px,0);pushPx(px,sh-1)}
@@ -1078,7 +1114,6 @@ function smartLiftGraphic(pg,x,y,w,h,offsetX=8,offsetY=8){
     const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]};
     const bgR=med(bR),bgG=med(bG),bgB=med(bB);
 
-    // Flood-fill exterior background from border pixels so inner seal/logo details remain solid
     const total=sw*sh;
     const visited=new Uint8Array(total);
     const isBg=idx=>{
@@ -1090,25 +1125,21 @@ function smartLiftGraphic(pg,x,y,w,h,offsetX=8,offsetY=8){
     let qh=0,qt=0;
     const tryEnqueue=idx=>{
       if(idx<0||idx>=total||visited[idx]||!isBg(idx))return;
-      visited[idx]=1;
-      queue[qt++]=idx;
+      visited[idx]=1;queue[qt++]=idx;
     };
     for(let px=0;px<sw;px++){tryEnqueue(px);tryEnqueue((sh-1)*sw+px)}
     for(let py=1;py<sh-1;py++){tryEnqueue(py*sw);tryEnqueue(py*sw+(sw-1))}
     while(qh<qt){
       const cur=queue[qh++];
-      const cx=cur%sw, cy=(cur-cx)/sw;
+      const cx=cur%sw,cy=(cur-cx)/sw;
       if(cx>0)tryEnqueue(cur-1);
       if(cx<sw-1)tryEnqueue(cur+1);
       if(cy>0)tryEnqueue(cur-sw);
       if(cy<sh-1)tryEnqueue(cur+sw);
     }
-    for(let i=0;i<total;i++){
-      if(visited[i])d[i*4+3]=0;
-    }
+    for(let i=0;i<total;i++)if(visited[i])d[i*4+3]=0;
     rctx.putImageData(imgData,0,0);
 
-    // Auto-trim transparent margins around extracted logo/seal
     let minX=sw,minY=sh,maxX=-1,maxY=-1;
     for(let py=0;py<sh;py++){
       for(let px=0;px<sw;px++){
@@ -1122,11 +1153,10 @@ function smartLiftGraphic(pg,x,y,w,h,offsetX=8,offsetY=8){
       const pad=Math.max(2,Math.round(2*k));
       minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);
       maxX=Math.min(sw-1,maxX+pad);maxY=Math.min(sh-1,maxY+pad);
-      const tw=maxX-minX+1, th=maxY-minY+1;
+      const tw=maxX-minX+1,th=maxY-minY+1;
       const trimmed=document.createElement('canvas');trimmed.width=tw;trimmed.height=th;
       trimmed.getContext('2d').drawImage(raw,minX,minY,tw,th,0,0,tw,th);
-      outCanvas=trimmed;
-      outW=tw/k;outH=th/k;
+      outCanvas=trimmed;outW=tw/k;outH=th/k;
       outX=x+(minX/k)+offsetX;outY=y+(minY/k)+offsetY;
     }
   }
@@ -1134,20 +1164,8 @@ function smartLiftGraphic(pg,x,y,w,h,offsetX=8,offsetY=8){
   const patch={id:uid++,type:'patch',page:pg.num,x,y,w,h,color:patchBg};
   const img={id:uid++,type:'image',page:pg.num,x:outX,y:outY,w:outW,h:outH,src:outCanvas.toDataURL('image/png'),op:1,rot:0,fx:false,fy:false,blend:false};
   S.edits.push(patch,img);mount(patch);mount(img);setTool('edit');select(img);commit();
-  toast('Smart lifted — drag to move, resize, rotate, or edit');
+  toast('Seal/Logo lifted cleanly');
 }
-function snipObject(pg,x,y,w,h,offsetX=8,offsetY=8){
-  return smartLiftGraphic(pg,x,y,w,h,offsetX,offsetY);
-}
-
-let lastTap={t:0,x:0,y:0,page:0};
-viewer.addEventListener('dblclick',e=>{
-  if(!S.pdf||S.tool!=='edit')return;
-  const pgEl=e.target.closest&&e.target.closest('.pg');
-  if(!pgEl||e.target.closest('.it')||e.target.closest('.run')||e.target.closest('.h')||e.target.closest('.rot-knob'))return;
-  const pg=S.pages[+pgEl.dataset.i];const p=pt(pg,e);
-  snipObject(pg,Math.max(0,p.x-55),Math.max(0,p.y-24),110,48,6,6);
-});
 
 viewer.addEventListener('pointerdown',e=>{
   if(pinch)return;
@@ -1158,7 +1176,6 @@ viewer.addEventListener('pointerdown',e=>{
   const pg=S.pages[+pgEl.dataset.i];const p=pt(pg,e);
   const base={pg,sx:e.clientX,sy:e.clientY,moved:false,p0:p};
 
-  // Rotation knob drag
   const rk=t.closest('.rot-knob');
   if(rk&&S.sel&&S.sel.type!=='text'){
     e.preventDefault();
@@ -1168,15 +1185,9 @@ viewer.addEventListener('pointerdown',e=>{
     return;
   }
 
-  // Margin line drag
   const mLine=t.closest('.m-line');
-  if(mLine){
-    e.preventDefault();
-    drag={...base,mode:'margin',edge:mLine.dataset.m};
-    return;
-  }
+  if(mLine){e.preventDefault();drag={...base,mode:'margin',edge:mLine.dataset.m};return}
 
-  // Selection resize handle
   const hd=t.closest('.h');
   if(hd&&S.sel){
     e.preventDefault();const it=S.sel;
@@ -1185,7 +1196,6 @@ viewer.addEventListener('pointerdown',e=>{
     return;
   }
 
-  // Clicking any existing editable item
   const itEl=t.closest('.it');const item=itEl?byId(itEl.dataset.id):null;
   if(item&&S.editing===item)return;
 
@@ -1248,17 +1258,14 @@ addEventListener('pointermove',e=>{
     let deg=Math.round(d.rot0+(curAng-d.startAng));
     if(Math.abs(deg%45)<=2)deg=Math.round(deg/45)*45;
     if(deg>180)deg-=360;if(deg<-180)deg+=360;
-    it.rot=deg;
-    applyImgStyle(S.dom.get(it.id),it);
-    syncBox();updateProps();
+    it.rot=deg;applyImgStyle(S.dom.get(it.id),it);syncBox();updateProps();
   }else if(d.mode==='move'&&d.moved){
     const it=d.item,dx=p.x-d.p0.x,dy=p.y-d.p0.y;
     if(it.type==='text'){
       it.x=d.ox+dx;it.by=d.oy+dy;
       applyText(S.dom.get(it.id),it);
     }else{
-      let nx=d.ox+dx,ny=d.oy+dy;
-      const sn=applySnap(d.pg,nx,ny,it.w,it.h,it.id);
+      const sn=applySnap(d.pg,d.ox+dx,d.oy+dy,it.w,it.h,it.id);
       it.x=sn.x;it.y=sn.y;
       const el=S.dom.get(it.id);el.style.left=it.x+'px';el.style.top=it.y+'px';
     }
@@ -1289,11 +1296,9 @@ addEventListener('pointermove',e=>{
 addEventListener('pointerup',e=>{
   if(!drag)return;const d=drag;drag=null;const p=pt(d.pg,e);
   clearSnap(d.pg);
-  if(d.mode==='margin'){
-    toast(`Margins: T ${S.margins.top} / B ${S.margins.bottom} / L ${S.margins.left} / R ${S.margins.right}`);
-  }else if(d.mode==='rotate'){
-    if(d.moved)commit();
-  }else if(d.mode==='move'){
+  if(d.mode==='margin')toast(`Margins: T ${S.margins.top} • B ${S.margins.bottom} • L ${S.margins.left} • R ${S.margins.right}`);
+  else if(d.mode==='rotate'){if(d.moved)commit()}
+  else if(d.mode==='move'){
     if(d.moved)commit();
     else if(d.item.type==='text'&&S.sel===d.item)setTimeout(()=>startEdit(d.item,e),0);
   }else if(d.mode==='resize')commit();
@@ -1325,7 +1330,7 @@ addEventListener('pointerup',e=>{
     d.live.remove();
     if(d.moved){
       const x=Math.min(p.x,d.p0.x),y=Math.min(p.y,d.p0.y),w=Math.abs(p.x-d.p0.x),h=Math.abs(p.y-d.p0.y);
-      if(w>5&&h>5)snipObject(d.pg,x,y,w,h);
+      if(w>5&&h>5)smartLiftGraphic(d.pg,x,y,w,h);
     }
   }
 });
@@ -1338,20 +1343,20 @@ addEventListener('pointercancel',()=>{
 function openRun(pg,run,ev){
   deselect();
   const {bg,fg}=sample(pg,run);
-  const it={id:uid++,type:'text',page:pg.num,x:run.x,by:run.by,fs:Math.round(run.fs*100)/100,fam:run.fam,b:run.b,i:run.i,color:fg,text:run.text,
+  const it={id:uid++,type:'text',page:pg.num,x:run.x,by:run.by,fs:Math.round(run.fs*100)/100,fam:run.fam,b:run.b,i:run.i,align:'left',color:fg,text:run.text,
     cover:{x:run.x-1,y:run.by-run.fs*.88,w:run.w+2,h:run.fs*1.1,c:bg},fromRun:true,runId:run.id};
   it.base=key(it);
   S.edits.push(it);mount(it);refreshRuns(pg);select(it);
-  S.style.fam=it.fam;S.style.fs=it.fs;S.style.color=it.color;S.style.b=it.b;S.style.i=it.i;updateProps();
+  S.style.fam=it.fam;S.style.fs=it.fs;S.style.color=it.color;S.style.b=it.b;S.style.i=it.i;S.style.align='left';updateProps();
   startEdit(it,ev);
 }
 function createText(pg,p){
   deselect();const st=S.style;
-  const it={id:uid++,type:'text',page:pg.num,x:p.x,by:p.y+st.fs*.3,fs:st.fs,fam:st.fam,b:st.b,i:st.i,color:st.color,text:'',cover:null,fromRun:false};
+  const it={id:uid++,type:'text',page:pg.num,x:p.x,by:p.y+st.fs*.3,fs:st.fs,fam:st.fam,b:st.b,i:st.i,align:st.align||'left',color:st.color,text:'',cover:null,fromRun:false};
   S.edits.push(it);mount(it);select(it);startEdit(it);
 }
 
-/* ---------- Images, Logos, Seals & Signature ---------- */
+/* ---------- Page Navigation & Page Management ---------- */
 function curPage(){
   const r=viewer.getBoundingClientRect();let best=S.pages[0],bo=-1;
   for(const pg of S.pages){const s=pg.sheet.getBoundingClientRect();const o=Math.min(s.bottom,r.bottom)-Math.max(s.top,r.top);if(o>bo){bo=o;best=pg}}
@@ -1367,6 +1372,56 @@ function goPage(num){
 $('prevPg').onclick=()=>{const c=curPage();if(c)goPage(c.num-1)};
 $('nextPg').onclick=()=>{const c=curPage();if(c)goPage(c.num+1)};
 
+$('pgAdd').onclick=async()=>{
+  if(!S.pdf||S.busy)return;
+  deselect();busy(true,'Adding page…');
+  try{
+    const c=curPage();const idx=c?c.num:S.pages.length;
+    const doc=await PDFDocument.load(S.bytes,{ignoreEncryption:true});
+    const refPg=doc.getPage(Math.max(0,idx-1));
+    const {width,height}=refPg.getSize();
+    doc.insertPage(idx,[width,height]);
+    S.edits.forEach(e=>{if(e.page>idx)e.page++});
+    const nb=new Uint8Array(await doc.save());
+    await loadDoc(nb,false);
+    commit();goPage(idx+1);toast('Blank page inserted');
+  }catch(e){toast('Could not add page')}
+  busy(false);
+};
+
+$('pgRot').onclick=async()=>{
+  if(!S.pdf||S.busy)return;
+  const c=curPage();if(!c)return;
+  deselect();busy(true,'Rotating…');
+  try{
+    const doc=await PDFDocument.load(S.bytes,{ignoreEncryption:true});
+    const p=doc.getPage(c.num-1);
+    p.setRotation(degrees((p.getRotation().angle+90)%360));
+    const nb=new Uint8Array(await doc.save());
+    await loadDoc(nb,false);
+    commit();toast('Page rotated 90°');
+  }catch(e){toast('Could not rotate page')}
+  busy(false);
+};
+
+$('pgDel').onclick=async()=>{
+  if(!S.pdf||S.busy)return;
+  if(S.pages.length<=1){toast('Cannot delete the only page');return}
+  const c=curPage();if(!c)return;
+  deselect();busy(true,'Deleting page…');
+  try{
+    const doc=await PDFDocument.load(S.bytes,{ignoreEncryption:true});
+    doc.removePage(c.num-1);
+    S.edits=S.edits.filter(e=>e.page!==c.num);
+    S.edits.forEach(e=>{if(e.page>c.num)e.page--});
+    const nb=new Uint8Array(await doc.save());
+    await loadDoc(nb,false);
+    commit();toast('Page deleted');
+  }catch(e){toast('Could not delete page')}
+  busy(false);
+};
+
+/* ---------- Images, Logos, Seals & Signature ---------- */
 function placeImage(url,nw,nh,tw,blend=false){
   if(!S.pdf){toast('Open a PDF first');return}
   const pg=curPage(),r=viewer.getBoundingClientRect(),s=pg.sheet.getBoundingClientRect();
@@ -1441,9 +1496,9 @@ $('sigOk').onclick=()=>{
 };
 $('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal'))$('modal').classList.remove('on')});
 
-/* ---------- File Open & Export ---------- */
+/* ---------- File Open & High-Precision PDF Export ---------- */
 async function openBytes(bytes,name){
-  busy(true,'Opening…');
+  busy(true,'Opening document…');
   try{
     S.edits=[];S.sel=null;S.editing=null;
     await loadDoc(bytes,true);
@@ -1484,14 +1539,20 @@ function geo(p){
   return {map,r};
 }
 async function textPng(it){
-  const lines=it.text.split('\n'),lh=it.fs*1.2,K=Math.min(5,Math.max(2,300/it.fs)),pad=2;
+  const lines=it.text.split('
+'),lh=it.fs*1.25,K=Math.min(5,Math.max(2,300/it.fs)),pad=2;
   const font=`${it.i?'italic ':''}${it.b?'700 ':'400 '}${it.fs*K}px ${FAMS[it.fam].css}`;
   try{await document.fonts.load(font,it.text)}catch(e){}
   const c=document.createElement('canvas'),x=c.getContext('2d');x.font=font;
-  const mw=Math.max(...lines.map(l=>x.measureText(l).width));
-  c.width=Math.ceil(mw+pad*2*K);c.height=Math.ceil(lines.length*lh*K+it.fs*K*.2);
+  const mw=Math.max(1,...lines.map(l=>x.measureText(l).width));
+  c.width=Math.ceil(mw+pad*2*K);c.height=Math.ceil(lines.length*lh*K+it.fs*K*.25);
   const g=c.getContext('2d');g.font=font;g.fillStyle=it.color;g.textBaseline='alphabetic';
-  lines.forEach((l,n)=>g.fillText(l,pad*K,(ratio(it.fam)*it.fs+n*lh)*K));
+  const al=it.align||'left';
+  lines.forEach((l,n)=>{
+    const lw=g.measureText(l).width;
+    const dx=al==='center'?(mw-lw)/2:al==='right'?(mw-lw):0;
+    g.fillText(l,pad*K+dx,(ratio(it.fam)*it.fs+n*lh)*K);
+  });
   return {url:c.toDataURL('image/png'),w:c.width/K,h:c.height/K,pad};
 }
 async function prepareImageForPdf(it){
@@ -1521,54 +1582,55 @@ async function buildPdf(){
   const getF=async k=>fc[k]||(fc[k]=await doc.embedFont(k));
   const G=n=>{const p=pgs[n-1];return p?{p,...geo(p)}:null};
   const rect=(g,x,y,w,h)=>{const a=g.map(x,y),b=g.map(x+w,y+h);return {x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),width:Math.abs(a.x-b.x),height:Math.abs(a.y-b.y)}};
-  const E=t=>S.edits.filter(e=>e.type===t);
 
-  for(const e of E('patch')){const g=G(e.page);if(g)g.p.drawRectangle({...rect(g,e.x,e.y,e.w,e.h),color:hex(e.color),borderWidth:0})}
-  for(const e of E('text')){const g=G(e.page);if(g&&e.cover)g.p.drawRectangle({...rect(g,e.cover.x,e.cover.y,e.cover.w,e.cover.h),color:hex(e.cover.c),borderWidth:0})}
-  for(const e of E('highlight')){const g=G(e.page);if(g)g.p.drawRectangle({...rect(g,e.x,e.y,e.w,e.h),color:hex(e.color),opacity:.78,blendMode:BlendMode.Multiply,borderWidth:0})}
-  for(const e of E('image')){
+  for(const e of S.edits){
     const g=G(e.page);if(!g)continue;
-    const src=await prepareImageForPdf(e);
-    const img=src.startsWith('data:image/jpeg')?await doc.embedJpg(src):await doc.embedPng(src);
-    const cx=e.x+e.w/2,cy=e.y+e.h/2;
-    const rad=-(e.rot||0)*Math.PI/180;
-    const lx=-e.w/2*Math.cos(rad)-(-e.h/2)*Math.sin(rad)+cx;
-    const ly=-e.w/2*Math.sin(rad)+(-e.h/2)*Math.cos(rad)+cy;
-    const a=g.map(lx,ly);
-    g.p.drawImage(img,{x:a.x,y:a.y,width:e.w,height:e.h,opacity:e.op!=null?e.op:1,rotate:degrees(g.r-(e.rot||0))});
-  }
-  for(const e of E('draw')){
-    const g=G(e.page);if(!g)continue;
-    for(let i=1;i<e.pts.length;i++){
-      const a=g.map(...e.pts[i-1]),b=g.map(...e.pts[i]);
-      g.p.drawLine({start:a,end:b,thickness:e.w,color:hex(e.color),lineCap:LineCapStyle.Round});
-    }
-  }
-  for(const e of E('text')){
-    const g=G(e.page);if(!g||!e.text.trim())continue;
-    const lines=e.text.split('\n'),lh=e.fs*1.2;let done=false;
-    if(FAMS[e.fam].std){
-      try{
-        const f=await getF(stdFont(e.fam,e.b,e.i));lines.forEach(l=>f.widthOfTextAtSize(l,e.fs));
-        lines.forEach((l,n)=>{if(!l)return;const a=g.map(e.x,e.by+n*lh);g.p.drawText(l,{x:a.x,y:a.y,size:e.fs,font:f,color:hex(e.color),rotate:degrees(g.r)})});
-        done=true;
-      }catch(err){}
-    }
-    if(!done){
-      const r=await textPng(e),img=await doc.embedPng(r.url);
-      const top=e.by-ratio(e.fam)*e.fs,a=g.map(e.x-r.pad,top+r.h);
-      g.p.drawImage(img,{x:a.x,y:a.y,width:r.w,height:r.h,rotate:degrees(g.r)});
+    if(e.type==='patch'){
+      g.p.drawRectangle({...rect(g,e.x,e.y,e.w,e.h),color:hex(e.color),borderWidth:0});
+    }else if(e.type==='highlight'){
+      g.p.drawRectangle({...rect(g,e.x,e.y,e.w,e.h),color:hex(e.color),opacity:.78,blendMode:BlendMode.Multiply,borderWidth:0});
+    }else if(e.type==='image'){
+      const src=await prepareImageForPdf(e);
+      const img=src.startsWith('data:image/jpeg')?await doc.embedJpg(src):await doc.embedPng(src);
+      const cx=e.x+e.w/2,cy=e.y+e.h/2;
+      const rad=-(e.rot||0)*Math.PI/180;
+      const lx=-e.w/2*Math.cos(rad)-(-e.h/2)*Math.sin(rad)+cx;
+      const ly=-e.w/2*Math.sin(rad)+(-e.h/2)*Math.cos(rad)+cy;
+      const a=g.map(lx,ly);
+      g.p.drawImage(img,{x:a.x,y:a.y,width:e.w,height:e.h,opacity:e.op!=null?e.op:1,rotate:degrees(g.r-(e.rot||0))});
+    }else if(e.type==='draw'){
+      for(let i=1;i<e.pts.length;i++){
+        const a=g.map(...e.pts[i-1]),b=g.map(...e.pts[i]);
+        g.p.drawLine({start:a,end:b,thickness:e.w,color:hex(e.color),lineCap:LineCapStyle.Round});
+      }
+    }else if(e.type==='text'){
+      if(e.cover)g.p.drawRectangle({...rect(g,e.cover.x,e.cover.y,e.cover.w,e.cover.h),color:hex(e.cover.c),borderWidth:0});
+      if(!e.text.trim())continue;
+      const lines=e.text.split('
+'),lh=e.fs*1.25;let done=false;
+      if(FAMS[e.fam].std&&(e.align||'left')==='left'){
+        try{
+          const f=await getF(stdFont(e.fam,e.b,e.i));lines.forEach(l=>f.widthOfTextAtSize(l,e.fs));
+          lines.forEach((l,n)=>{if(!l)return;const a=g.map(e.x,e.by+n*lh);g.p.drawText(l,{x:a.x,y:a.y,size:e.fs,font:f,color:hex(e.color),rotate:degrees(g.r)})});
+          done=true;
+        }catch(err){}
+      }
+      if(!done){
+        const r=await textPng(e),img=await doc.embedPng(r.url);
+        const top=e.by-ratio(e.fam)*e.fs,a=g.map(e.x-r.pad,top+r.h);
+        g.p.drawImage(img,{x:a.x,y:a.y,width:r.w,height:r.h,rotate:degrees(g.r)});
+      }
     }
   }
   return await doc.save();
 }
 async function download(){
-  if(!S.pdf||S.busy)return;deselect();busy(true,'Exporting…');
+  if(!S.pdf||S.busy)return;deselect();busy(true,'Exporting PDF…');
   try{
     const out=await buildPdf();
     const url=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));
     const a=document.createElement('a');a.href=url;a.download=S.name+(S.edits.length?'-edited':'')+'.pdf';document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Downloaded');
+    setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Exported successfully');
   }catch(err){toast('Export failed')}
   busy(false);
 }
@@ -1610,7 +1672,6 @@ $('btnTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dar
 setTheme(localStorage.getItem('pdfstudio-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 
 buildProps();updateProps();
-})();
 </script>
 </body>
 </html>
