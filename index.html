@@ -46,8 +46,8 @@
   .topbar {
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 7px 10px;
+    gap: 6px;
+    padding: 6px 9px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     overflow-x: auto;
@@ -59,7 +59,7 @@
 
   .brand {
     font-weight: 700;
-    font-size: 13.5px;
+    font-size: 13px;
     letter-spacing: 0.3px;
     color: var(--accent);
     white-space: nowrap;
@@ -71,12 +71,12 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
-    padding: 6px 10px;
-    border-radius: 8px;
+    padding: 5px 9px;
+    border-radius: 7px;
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
@@ -113,7 +113,7 @@
 
   .sep {
     width: 1px;
-    height: 20px;
+    height: 18px;
     background: var(--border);
     flex-shrink: 0;
   }
@@ -125,26 +125,26 @@
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 7px;
-    padding: 3px 7px;
-    font-size: 11.5px;
+    padding: 3px 6px;
+    font-size: 11px;
     color: var(--muted);
     white-space: nowrap;
   }
 
   .top-control input[type="number"] {
-    width: 48px;
+    width: 44px;
     background: transparent;
     color: var(--text);
     border: none;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
     outline: none;
     text-align: center;
   }
 
   .top-control input[type="color"] {
-    width: 22px;
-    height: 20px;
+    width: 20px;
+    height: 18px;
     padding: 0;
     border: none;
     background: transparent;
@@ -155,11 +155,11 @@
     background: var(--surface);
     color: var(--text);
     border: none;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
     outline: none;
     cursor: pointer;
-    max-width: 105px;
+    max-width: 100px;
   }
 
   .viewport {
@@ -291,6 +291,14 @@
     background: rgba(56, 189, 248, 0.18);
     outline: 1px dashed rgba(56, 189, 248, 0.8);
   }
+  .app[data-pick-style="true"] .pdf-text-item {
+    cursor: crosshair !important;
+    background: rgba(245, 158, 11, 0.16);
+    outline: 1px dashed rgba(245, 158, 11, 0.75);
+  }
+  .app[data-pick-style="true"] .pdf-canvas {
+    cursor: crosshair !important;
+  }
 
   .object-layer {
     position: absolute;
@@ -299,7 +307,6 @@
     pointer-events: none;
   }
 
-  /* Draggable text boxes (both custom written text and edited PDF text) */
   .custom-text-node {
     position: absolute;
     z-index: 14;
@@ -326,17 +333,16 @@
     box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.35);
   }
 
-  /* Dedicated Move Handle badge for super-easy finger dragging on mobile */
   .move-badge {
     position: absolute;
-    top: -24px;
+    top: -21px;
     left: -2px;
     background: var(--accent-2);
     color: #fff;
-    border: 1.5px solid #fff;
+    border: 1px solid #fff;
     border-radius: 999px;
-    padding: 1px 7px;
-    font-size: 10px;
+    padding: 1px 6px;
+    font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.2px;
     cursor: grab;
@@ -344,7 +350,7 @@
     display: none;
     z-index: 18;
     white-space: nowrap;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
   }
   .custom-text-node.selected .move-badge,
   .float-item.selected .move-badge {
@@ -353,36 +359,43 @@
     gap: 2px;
   }
 
+  /* Compact floating action bar */
   .mini-action-chip {
     position: fixed;
     z-index: 65;
     display: none;
     align-items: center;
-    gap: 5px;
-    background: var(--surface);
+    gap: 3px;
+    background: rgba(15, 23, 42, 0.96);
     border: 1px solid var(--accent);
-    border-radius: 10px;
-    padding: 5px 7px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+    border-radius: 8px;
+    padding: 3px 5px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.58);
   }
   .mini-action-chip.visible {
     display: inline-flex;
   }
   .mini-btn {
-    padding: 4px 8px;
-    font-size: 11.5px;
+    padding: 2.5px 6px;
+    font-size: 10px;
     font-weight: 700;
-    border-radius: 6px;
+    border-radius: 5px;
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text);
     cursor: pointer;
+    line-height: 1.2;
   }
   .mini-btn:hover { border-color: var(--accent); }
   .mini-btn.paste {
     background: rgba(34, 197, 94, 0.22);
     border-color: rgba(34, 197, 94, 0.65);
     color: #86efac;
+  }
+  .mini-btn.upload {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: rgba(56, 189, 248, 0.65);
+    color: #7dd3fc;
   }
   .mini-btn.del {
     background: rgba(239, 68, 68, 0.22);
@@ -454,13 +467,13 @@
 
   .resize-handle {
     position: absolute;
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     background: var(--accent);
     border: 2px solid #fff;
     border-radius: 50%;
-    right: -8px;
-    bottom: -8px;
+    right: -7px;
+    bottom: -7px;
     cursor: nwse-resize;
     touch-action: none;
     display: none;
@@ -473,13 +486,13 @@
 
   .rotate-handle {
     position: absolute;
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     background: var(--warn);
     border: 2px solid #fff;
     border-radius: 50%;
-    top: -24px;
-    right: -4px;
+    top: -21px;
+    right: -3px;
     cursor: grab;
     touch-action: none;
     display: none;
@@ -534,16 +547,16 @@
 
   .toast {
     position: fixed;
-    top: 56px;
+    top: 52px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 70;
     background: rgba(15, 23, 42, 0.94);
     color: var(--text);
     border: 1px solid var(--border);
-    padding: 7px 14px;
+    padding: 6px 13px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 11.5px;
     box-shadow: 0 8px 24px rgba(0,0,0,0.45);
     opacity: 0;
     pointer-events: none;
@@ -567,19 +580,22 @@
 </style>
 </head>
 <body>
-<div class="app" id="app" data-mode="text">
+<div class="app" id="app" data-mode="text" data-pick-style="false">
   <div class="topbar">
     <span class="brand">PDF Studio</span>
 
     <button class="btn" id="openPdfBtn" type="button">Open PDF</button>
     <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden />
 
+    <button class="btn" id="refreshBtn" type="button" title="Reset/Refresh view and clear unsaved edits">Refresh</button>
+
     <div class="sep"></div>
 
     <button class="btn active" id="modeTextBtn" type="button">Edit / Move</button>
     <button class="btn" id="writeSpotBtn" type="button" title="Tap anywhere on page to write matching text">+ Write</button>
+    <button class="btn" id="matchStyleBtn" type="button" title="Click any text on PDF to copy its exact color, font & size">Match Style</button>
 
-    <div class="top-control" title="Font Family (Auto-matched from PDF)">
+    <div class="top-control" title="Font Family">
       <span>Font</span>
       <select id="fontFamilySelect">
         <option value="sans-serif">Sans-Serif</option>
@@ -615,6 +631,7 @@
     <button class="btn" id="modeRegionBtn" type="button">Select / Copy / Erase Area</button>
     <button class="btn" id="addImageBtn" type="button">Upload Seal / Logo</button>
     <input type="file" id="imageInput" accept="image/*" hidden />
+    <input type="file" id="replaceImageInput" accept="image/*" hidden />
     <button class="btn active" id="bgMatchBtn" type="button">BG Match</button>
 
     <div class="sep"></div>
@@ -625,13 +642,13 @@
     <div class="sep"></div>
 
     <button class="btn" id="prevPageBtn" type="button" disabled>Prev</button>
-    <span id="pageIndicator" style="font-size:12px; color:var(--muted); white-space:nowrap;">0 / 0</span>
+    <span id="pageIndicator" style="font-size:11.5px; color:var(--muted); white-space:nowrap;">0 / 0</span>
     <button class="btn" id="nextPageBtn" type="button" disabled>Next</button>
 
     <div class="sep"></div>
 
     <button class="btn" id="zoomOutBtn" type="button">-</button>
-    <span id="zoomLabel" style="font-size:12px; min-width:42px; text-align:center;">100%</span>
+    <span id="zoomLabel" style="font-size:11.5px; min-width:40px; text-align:center;">100%</span>
     <button class="btn" id="zoomInBtn" type="button">+</button>
     <button class="btn" id="resetZoomBtn" type="button">Fit</button>
 
@@ -645,8 +662,8 @@
       <div class="empty-state" id="emptyState">
         <h2>Open a PDF to Start Editing</h2>
         <p>
-          Full zoom with complete side-to-side scrolling, auto-matched text writing anywhere on the page,
-          drag-to-move for any text, seal, or logo, press-and-hold anywhere to Paste,
+          Full zoom with side-to-side scrolling, one-tap style &amp; color matching from any PDF text,
+          drag-to-move for text, seals, and logos, press-and-hold anywhere to Paste,
           and a smart background-matching Eraser.
         </p>
         <button class="btn active" id="emptyOpenBtn" type="button" style="padding:10px 18px; font-size:14px;">
@@ -672,11 +689,12 @@
 
   <div class="eraser-cursor" id="eraserCursor"></div>
 
-  <!-- Floating popup chip: appears ONLY on item selection or Long-Press (চাপ দিয়ে ধরে রাখলে) -->
+  <!-- Compact floating chip -->
   <div class="mini-action-chip" id="miniActionChip">
     <button class="mini-btn" id="miniEditBtn" type="button" style="display:none;">Edit</button>
     <button class="mini-btn" id="miniCopyBtn" type="button">Copy</button>
     <button class="mini-btn paste" id="miniPasteBtn" type="button" style="display:none;">Paste</button>
+    <button class="mini-btn upload" id="miniUploadBtn" type="button" style="display:none;">Upload</button>
     <button class="mini-btn" id="miniDownloadBtn" type="button" style="display:none;">Download</button>
     <button class="mini-btn del" id="miniDeleteBtn" type="button">Delete</button>
   </div>
@@ -757,9 +775,11 @@
   const appEl = document.getElementById("app");
   const openPdfBtn = document.getElementById("openPdfBtn");
   const emptyOpenBtn = document.getElementById("emptyOpenBtn");
+  const refreshBtn = document.getElementById("refreshBtn");
   const pdfInput = document.getElementById("pdfInput");
   const modeTextBtn = document.getElementById("modeTextBtn");
   const writeSpotBtn = document.getElementById("writeSpotBtn");
+  const matchStyleBtn = document.getElementById("matchStyleBtn");
   const fontFamilySelect = document.getElementById("fontFamilySelect");
   const textSizeInput = document.getElementById("textSizeInput");
   const textColorInput = document.getElementById("textColorInput");
@@ -770,6 +790,7 @@
   const modeRegionBtn = document.getElementById("modeRegionBtn");
   const addImageBtn = document.getElementById("addImageBtn");
   const imageInput = document.getElementById("imageInput");
+  const replaceImageInput = document.getElementById("replaceImageInput");
   const bgMatchBtn = document.getElementById("bgMatchBtn");
   const undoBtn = document.getElementById("undoBtn");
   const deleteSelectedBtn = document.getElementById("deleteSelectedBtn");
@@ -801,6 +822,7 @@
   const miniEditBtn = document.getElementById("miniEditBtn");
   const miniCopyBtn = document.getElementById("miniCopyBtn");
   const miniPasteBtn = document.getElementById("miniPasteBtn");
+  const miniUploadBtn = document.getElementById("miniUploadBtn");
   const miniDownloadBtn = document.getElementById("miniDownloadBtn");
   const miniDeleteBtn = document.getElementById("miniDeleteBtn");
 
@@ -829,9 +851,11 @@
 
   let currentMode = "text";
   let writeAnywhereArmed = false;
+  let stylePickerArmed = false;
   let bgMatchEnabled = true;
   let activeWeightMode = "normal";
   let longPressTargetPos = null;
+  let replaceTargetObjId = null;
 
   const pageTextMetaMap = new Map();
   const pageStateMap = new Map();
@@ -888,7 +912,7 @@
     return "sans-serif";
   }
 
-  function detectNearestPdfTextStyle(pageNum, x, y) {
+  function detectNearestPdfTextStyle(pageNum, x, y, maxRadius = Infinity) {
     const items = pageTextMetaMap.get(pageNum) || [];
     let nearest = null;
     let bestDist = Infinity;
@@ -896,8 +920,9 @@
     for (const it of items) {
       const cx = it.x + it.w / 2;
       const cy = it.y + it.h / 2;
-      const dist = Math.hypot(cx - x, cy - y);
-      if (dist < bestDist) {
+      const inside = x >= it.x - 4 && x <= it.x + it.w + 4 && y >= it.y - 4 && y <= it.y + it.h + 4;
+      const dist = inside ? 0 : Math.hypot(cx - x, cy - y);
+      if (dist < bestDist && dist <= maxRadius) {
         bestDist = dist;
         nearest = it;
       }
@@ -916,25 +941,87 @@
         const sw = Math.max(1, Math.min(pageWidthPx - sx, Math.round(nearest.w)));
         const sh = Math.max(1, Math.min(pageHeightPx - sy, Math.round(nearest.h)));
         const data = ctx.getImageData(sx, sy, sw, sh).data;
-        let darkestLuma = 255;
+        const bgSample = sampleTargetBackgroundColor(sx, sy, sw, sh);
+
+        let maxContrast = -1;
         let bestR = 17, bestG = 24, bestB = 39;
         for (let i = 0; i < data.length; i += 4) {
           if (data[i + 3] < 80) continue;
-          const luma = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-          if (luma < darkestLuma) {
-            darkestLuma = luma;
+          const contrast = Math.hypot(data[i] - bgSample.r, data[i + 1] - bgSample.g, data[i + 2] - bgSample.b);
+          if (contrast > maxContrast) {
+            maxContrast = contrast;
             bestR = data[i];
             bestG = data[i + 1];
             bestB = data[i + 2];
           }
         }
-        if (darkestLuma < 225) {
+        if (maxContrast > 25) {
+          color = rgbToHex(bestR, bestG, bestB);
+        }
+      } catch (_) {}
+    } else {
+      // Fallback: sample exact pixel ink color around (x, y) even for scanned/image PDFs
+      try {
+        const ctx = pdfCanvas.getContext("2d");
+        const rBox = 12;
+        const sx = Math.max(0, Math.min(pageWidthPx - 1, Math.round(x - rBox)));
+        const sy = Math.max(0, Math.min(pageHeightPx - 1, Math.round(y - rBox)));
+        const sw = Math.max(1, Math.min(pageWidthPx - sx, rBox * 2));
+        const sh = Math.max(1, Math.min(pageHeightPx - sy, rBox * 2));
+        const data = ctx.getImageData(sx, sy, sw, sh).data;
+        const bgSample = sampleTargetBackgroundColor(sx, sy, sw, sh);
+        let maxContrast = -1;
+        let bestR = 17, bestG = 24, bestB = 39;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] < 80) continue;
+          const contrast = Math.hypot(data[i] - bgSample.r, data[i + 1] - bgSample.g, data[i + 2] - bgSample.b);
+          if (contrast > maxContrast) {
+            maxContrast = contrast;
+            bestR = data[i];
+            bestG = data[i + 1];
+            bestB = data[i + 2];
+          }
+        }
+        if (maxContrast > 25) {
           color = rgbToHex(bestR, bestG, bestB);
         }
       } catch (_) {}
     }
 
     return { fontSize, fontFamily, weightMode, color };
+  }
+
+  function applyDetectedStyleToControlsAndSelection(matched) {
+    textSizeInput.value = matched.fontSize;
+    textColorInput.value = matched.color;
+    fontFamilySelect.value = matched.fontFamily;
+    activeWeightMode = matched.weightMode;
+    updateWeightButtonLabel();
+
+    if (selectedItem) {
+      const st = getPageState(currentPage);
+      if (selectedItem.type === "customText") {
+        const ct = st.customTexts.find((x) => x.id === selectedItem.id);
+        if (ct) {
+          pushUndoSnapshot();
+          ct.fontSize = matched.fontSize;
+          ct.color = matched.color;
+          ct.fontFamily = matched.fontFamily;
+          ct.weightMode = matched.weightMode;
+          renderOverlaysForPage(currentPage);
+        }
+      } else if (selectedItem.type === "pdfEdit") {
+        const ed = st.textEdits[selectedItem.id];
+        if (ed) {
+          pushUndoSnapshot();
+          ed.fontSize = matched.fontSize;
+          ed.color = matched.color;
+          ed.fontFamily = matched.fontFamily;
+          ed.weightMode = matched.weightMode;
+          renderOverlaysForPage(currentPage);
+        }
+      }
+    }
   }
 
   function applyWeightStyleToElement(el, weightMode) {
@@ -966,6 +1053,49 @@
       softBoldBtn.textContent = "Soft / Bold";
     }
   }
+
+  // Top Refresh Button: resets current page/session cleanly or reloads current PDF
+  refreshBtn.addEventListener("click", async () => {
+    if (!pdfDoc) {
+      window.location.reload();
+      return;
+    }
+    pushUndoSnapshot();
+    pageStateMap.clear();
+    matchedImageCache.clear();
+    selectedItem = null;
+    writeAnywhereArmed = false;
+    setStylePickerArmed(false);
+    writeSpotBtn.classList.remove("active");
+    hideMiniChip();
+    closeTextPopover();
+    clearRegionSelection();
+    setMode("text");
+    await renderPage(currentPage, true);
+    showToast("Page refreshed");
+  });
+
+  function setStylePickerArmed(armed) {
+    stylePickerArmed = armed;
+    appEl.setAttribute("data-pick-style", armed ? "true" : "false");
+    matchStyleBtn.classList.toggle("active", armed);
+  }
+
+  matchStyleBtn.addEventListener("click", () => {
+    if (!pdfDoc) {
+      showToast("Open a PDF first");
+      return;
+    }
+    setMode("text");
+    writeAnywhereArmed = false;
+    writeSpotBtn.classList.remove("active");
+    hideMiniChip();
+    const nextState = !stylePickerArmed;
+    setStylePickerArmed(nextState);
+    if (nextState) {
+      showToast("Tap any text on the PDF to match its color & style", 2600);
+    }
+  });
 
   fontFamilySelect.addEventListener("change", () => {
     const ff = fontFamilySelect.value;
@@ -1093,6 +1223,7 @@
     if (mode !== "text") {
       writeAnywhereArmed = false;
       writeSpotBtn.classList.remove("active");
+      setStylePickerArmed(false);
       closeTextPopover();
     }
     if (mode !== "region") {
@@ -1103,6 +1234,7 @@
   modeTextBtn.addEventListener("click", () => {
     writeAnywhereArmed = false;
     writeSpotBtn.classList.remove("active");
+    setStylePickerArmed(false);
     setMode("text");
   });
 
@@ -1129,6 +1261,7 @@
       return;
     }
     setMode("text");
+    setStylePickerArmed(false);
     writeAnywhereArmed = !writeAnywhereArmed;
     writeSpotBtn.classList.toggle("active", writeAnywhereArmed);
     if (writeAnywhereArmed) {
@@ -1136,10 +1269,9 @@
     }
   });
 
-  // Show mini chip ONLY when an item is selected OR when user long-presses on empty page while clipboard has data
   function showMiniChipAt(clientX, clientY, modeType = "item") {
-    const left = Math.min(window.innerWidth - 220, Math.max(8, (clientX || 100) - 35));
-    const top = Math.min(window.innerHeight - 54, Math.max(48, (clientY || 100) - 46));
+    const left = Math.min(window.innerWidth - 210, Math.max(8, (clientX || 100) - 35));
+    const top = Math.min(window.innerHeight - 46, Math.max(46, (clientY || 100) - 38));
     miniActionChip.style.left = left + "px";
     miniActionChip.style.top = top + "px";
 
@@ -1147,6 +1279,7 @@
       miniEditBtn.style.display = "none";
       miniCopyBtn.style.display = "none";
       miniPasteBtn.style.display = itemClipboard ? "inline-block" : "none";
+      miniUploadBtn.style.display = "none";
       miniDownloadBtn.style.display = "none";
       miniDeleteBtn.style.display = "none";
     } else {
@@ -1155,6 +1288,7 @@
       miniEditBtn.style.display = isText ? "inline-block" : "none";
       miniCopyBtn.style.display = selectedItem ? "inline-block" : "none";
       miniPasteBtn.style.display = "none";
+      miniUploadBtn.style.display = isObj ? "inline-block" : "none";
       miniDownloadBtn.style.display = isObj ? "inline-block" : "none";
       miniDeleteBtn.style.display = selectedItem ? "inline-block" : "none";
     }
@@ -1283,7 +1417,6 @@
   miniCopyBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     if (copySelectedItemToClipboard()) {
-      // Hide chip after copying so screen stays clean; user can long-press anywhere to Paste
       hideMiniChip();
       showToast("Copied! Press & hold anywhere on page to Paste", 2600);
     }
@@ -1294,6 +1427,65 @@
     const pos = longPressTargetPos || { x: null, y: null };
     pasteFromClipboard(pos.x, pos.y);
     hideMiniChip();
+  });
+
+  // Upload button inside image/logo floating toolbar: replaces the selected image in-place or uploads a new one
+  miniUploadBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!pdfDoc) return;
+    replaceTargetObjId = (selectedItem && selectedItem.type === "object") ? selectedItem.id : null;
+    replaceImageInput.click();
+  });
+
+  replaceImageInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    replaceImageInput.value = "";
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        pushUndoSnapshot();
+        const st = getPageState(currentPage);
+        const ratio = img.naturalHeight / Math.max(1, img.naturalWidth);
+
+        if (replaceTargetObjId) {
+          const existing = st.objects.find((x) => x.id === replaceTargetObjId);
+          if (existing) {
+            existing.dataUrl = reader.result;
+            existing.h = Math.max(20, Math.round(existing.w * ratio));
+            matchedImageCache.clear();
+            selectedItem = { type: "object", id: existing.id };
+            renderOverlaysForPage(currentPage);
+            showToast("Image / Logo updated in place");
+            replaceTargetObjId = null;
+            return;
+          }
+        }
+
+        const maxW = Math.min(220, pageWidthPx * 0.35);
+        const w = Math.round(maxW);
+        const h = Math.round(maxW * ratio);
+        const id = "obj_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        st.objects.push({
+          id,
+          kind: "image",
+          dataUrl: reader.result,
+          x: Math.round((pageWidthPx - w) / 2),
+          y: Math.round((pageHeightPx - h) / 2),
+          w,
+          h,
+          rotation: 0,
+          zIndex: nextZ(st)
+        });
+        selectedItem = { type: "object", id };
+        renderOverlaysForPage(currentPage);
+        showToast("Seal / Logo uploaded");
+        replaceTargetObjId = null;
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
   });
 
   miniDownloadBtn.addEventListener("click", (e) => {
@@ -1820,7 +2012,15 @@
         if (currentMode !== "text") return;
         ev.stopPropagation();
 
-        // If "+ Write" mode is active, tapping next to/on existing PDF text writes a new matching text node right there!
+        // Style Picker mode: copy exact color, font & size of this PDF text!
+        if (stylePickerArmed) {
+          const matched = detectNearestPdfTextStyle(pageNum, left + width / 2, top + height / 2);
+          applyDetectedStyleToControlsAndSelection(matched);
+          setStylePickerArmed(false);
+          showToast(`Style matched (${matched.color}, ${matched.fontSize}px)`);
+          return;
+        }
+
         if (writeAnywhereArmed) {
           const rect = pageStage.getBoundingClientRect();
           const stageX = Math.max(0, Math.min(pageWidthPx, Math.round((ev.clientX - rect.left) / zoomFactor)));
@@ -1914,7 +2114,6 @@
 
     objectLayer.innerHTML = "";
 
-    // Edited PDF text nodes (with cover patch + full finger drag-to-move)
     Object.entries(st.textEdits).forEach(([key, ed]) => {
       const cover = document.createElement("div");
       cover.className = "whiteout-patch";
@@ -1951,6 +2150,17 @@
 
       attachUnifiedDragAndSelect(node, {
         onSelect: (ev) => {
+          if (stylePickerArmed) {
+            applyDetectedStyleToControlsAndSelection({
+              fontSize: ed.fontSize || 14,
+              color: ed.color || "#111827",
+              fontFamily: ed.fontFamily || "sans-serif",
+              weightMode: ed.weightMode || "normal"
+            });
+            setStylePickerArmed(false);
+            showToast("Text style & color copied");
+            return;
+          }
           selectedItem = { type: "pdfEdit", id: key };
           textSizeInput.value = ed.fontSize || 14;
           textColorInput.value = ed.color || "#111827";
@@ -1993,7 +2203,6 @@
       objectLayer.appendChild(node);
     });
 
-    // Custom added text nodes (with full finger drag-to-move, resize handle, and double-tap edit)
     st.customTexts.forEach((ct) => {
       const isSel = selectedItem && selectedItem.type === "customText" && selectedItem.id === ct.id;
       const node = document.createElement("div");
@@ -2021,6 +2230,17 @@
       attachUnifiedDragAndSelect(node, {
         ignoreTarget: rh,
         onSelect: (ev) => {
+          if (stylePickerArmed) {
+            applyDetectedStyleToControlsAndSelection({
+              fontSize: ct.fontSize || 16,
+              color: ct.color || "#111827",
+              fontFamily: ct.fontFamily || "sans-serif",
+              weightMode: ct.weightMode || "normal"
+            });
+            setStylePickerArmed(false);
+            showToast("Text style & color copied");
+            return;
+          }
           selectedItem = { type: "customText", id: ct.id };
           textSizeInput.value = ct.fontSize || 16;
           textColorInput.value = ct.color || "#111827";
@@ -2058,7 +2278,6 @@
       objectLayer.appendChild(node);
     });
 
-    // Floating Seal / Logo / Image objects
     for (const obj of st.objects) {
       const isSel = selectedItem && selectedItem.type === "object" && selectedItem.id === obj.id;
       const box = document.createElement("div");
@@ -2132,7 +2351,6 @@
     updateDeleteButtonState();
   }
 
-  // Smooth, reliable pointer drag + tap + double-tap handler for mobile touch & desktop mouse
   function attachUnifiedDragAndSelect(el, opts) {
     let lastTapTime = 0;
 
@@ -2401,7 +2619,6 @@
     showToast("Saved — hold & drag text to move anywhere");
   });
 
-  // Long-press (চাপ দিয়ে ধরে রাখলে) anywhere on page shows Paste popup!
   let longPressTimer = null;
   let pressStartClient = null;
 
@@ -2419,6 +2636,16 @@
       const stageX = Math.max(0, Math.min(pageWidthPx, Math.round((e.clientX - rect.left) / zoomFactor)));
       const stageY = Math.max(0, Math.min(pageHeightPx, Math.round((e.clientY - rect.top) / zoomFactor)));
       pressStartClient = { x: e.clientX, y: e.clientY };
+
+      // Style Picker mode on canvas/scanned PDF text
+      if (stylePickerArmed) {
+        e.stopPropagation();
+        const matched = detectNearestPdfTextStyle(currentPage, stageX, stageY, 45);
+        applyDetectedStyleToControlsAndSelection(matched);
+        setStylePickerArmed(false);
+        showToast(`Color & style matched (${matched.color})`);
+        return;
+      }
 
       if (writeAnywhereArmed) {
         e.stopPropagation();
@@ -2445,14 +2672,12 @@
         return;
       }
 
-      // Deselect any currently selected item and hide popup chip on normal tap
       if (selectedItem) {
         selectedItem = null;
         renderOverlaysForPage(currentPage);
       }
       hideMiniChip();
 
-      // Start Long-Press timer (480ms): if user presses and holds without scrolling, show Paste chip!
       clearLongPressTimer();
       longPressTimer = setTimeout(() => {
         longPressTimer = null;
@@ -2476,7 +2701,6 @@
   pageStage.addEventListener("pointerup", clearLongPressTimer);
   pageStage.addEventListener("pointercancel", clearLongPressTimer);
 
-  // Prevent browser native context menu from interfering with long-press on mobile
   pageStage.addEventListener("contextmenu", (e) => {
     if (pdfDoc) e.preventDefault();
   });
