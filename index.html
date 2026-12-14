@@ -1,23 +1,25 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=4.0, user-scalable=yes">
-<title>Pro PDF Studio — Single-File Editor</title>
+<title>PDF Studio — Single-File Editor</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <style>
   :root {
-    --bg: #0f172a;
-    --panel: #1e293b;
-    --panel-2: #334155;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --accent-2: #0284c7;
-    --danger: #ef4444;
-    --success: #22c55e;
-    --border: rgba(148, 163, 184, 0.2);
+    --bg: #eef2f6;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --success: #16a34a;
+    --border: #cbd5e1;
+    --shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
   }
 
   * {
@@ -30,7 +32,7 @@
     padding: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     height: 100%;
     overflow: hidden;
   }
@@ -42,14 +44,14 @@
     width: 100%;
   }
 
-  /* Top Bar */
+  /* Header */
   .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     padding: 8px 12px;
-    background: var(--panel);
+    background: var(--surface);
     border-bottom: 1px solid var(--border);
     z-index: 30;
     flex-wrap: wrap;
@@ -58,11 +60,18 @@
   .brand {
     font-weight: 700;
     font-size: 14px;
+    color: var(--text);
     display: flex;
     align-items: center;
     gap: 6px;
-    color: var(--accent);
     white-space: nowrap;
+  }
+
+  .brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
   }
 
   .top-actions {
@@ -73,51 +82,56 @@
   }
 
   button, select, input[type="number"], input[type="color"] {
-    background: var(--panel-2);
+    background: var(--surface);
     color: var(--text);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 7px;
     padding: 6px 10px;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     outline: none;
-    transition: 0.15s ease;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
   }
 
   button:hover {
     border-color: var(--accent);
+    background: var(--surface-2);
   }
 
   button.active {
     background: var(--accent);
-    color: #082f49;
+    color: #ffffff;
     border-color: var(--accent);
   }
 
   button.primary {
     background: var(--success);
-    color: #052e16;
+    color: #ffffff;
     border-color: var(--success);
   }
 
-  button.danger {
-    background: rgba(239, 68, 68, 0.18);
-    color: #fca5a5;
-    border-color: rgba(239, 68, 68, 0.45);
+  button.primary:hover {
+    background: #15803d;
+    border-color: #15803d;
   }
 
-  /* Tool Ribbon */
+  button.danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: #fca5a5;
+  }
+
+  /* Tool Bar */
   .toolbar {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 12px;
-    background: #162032;
+    padding: 7px 12px;
+    background: var(--surface-2);
     border-bottom: 1px solid var(--border);
     overflow-x: auto;
     z-index: 25;
-    scrollbar-width: thin;
   }
 
   .tool-group {
@@ -133,13 +147,13 @@
     border-right: none;
   }
 
-  /* Property Bar for Selected / Active Tool */
+  /* Property Bar */
   .propbar {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     padding: 6px 12px;
-    background: #131c2e;
+    background: var(--surface);
     border-bottom: 1px solid var(--border);
     overflow-x: auto;
     font-size: 12px;
@@ -151,11 +165,12 @@
     align-items: center;
     gap: 5px;
     color: var(--muted);
+    font-weight: 600;
     flex-shrink: 0;
   }
 
   .prop-item input[type="range"] {
-    width: 75px;
+    width: 72px;
     accent-color: var(--accent);
   }
 
@@ -174,9 +189,7 @@
     justify-content: center;
     align-items: flex-start;
     padding: 18px;
-    background:
-      radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.06), transparent 45%),
-      #0b1120;
+    background: var(--bg);
     touch-action: pan-x pan-y;
   }
 
@@ -188,8 +201,8 @@
   .page-stage {
     position: relative;
     background: #ffffff;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-    border-radius: 4px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
     overflow: hidden;
     user-select: none;
   }
@@ -213,11 +226,10 @@
     pointer-events: none;
   }
 
-  /* Eraser cursor preview */
   .eraser-cursor {
     position: fixed;
-    border: 2px solid #ef4444;
-    background: rgba(239, 68, 68, 0.14);
+    border: 2px solid var(--danger);
+    background: rgba(220, 38, 38, 0.12);
     border-radius: 50%;
     pointer-events: none;
     transform: translate(-50%, -50%);
@@ -225,7 +237,7 @@
     display: none;
   }
 
-  /* Editable / Movable / Resizable Objects */
+  /* Editable / Movable / Resizable Items */
   .pdf-item {
     position: absolute;
     pointer-events: auto;
@@ -236,12 +248,12 @@
   }
 
   .pdf-item:hover {
-    border-color: rgba(56, 189, 248, 0.65);
+    border-color: rgba(37, 99, 235, 0.55);
   }
 
   .pdf-item.selected {
-    border: 2px solid var(--accent);
-    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
     z-index: 20;
   }
 
@@ -264,7 +276,7 @@
 
   .text-box-content.editing {
     cursor: text;
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.9);
   }
 
   .image-box-content {
@@ -275,7 +287,6 @@
     object-fit: contain;
   }
 
-  /* Resize Handle */
   .resize-handle {
     position: absolute;
     width: 16px;
@@ -295,18 +306,17 @@
     display: block;
   }
 
-  /* Floating Quick Item Action Bar */
   .item-actions {
     position: absolute;
-    top: -34px;
+    top: -33px;
     left: 0;
     display: none;
     gap: 4px;
-    background: var(--panel);
+    background: var(--surface);
     border: 1px solid var(--border);
     padding: 3px;
     border-radius: 7px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
     z-index: 30;
     white-space: nowrap;
   }
@@ -321,13 +331,13 @@
     border-radius: 5px;
   }
 
-  /* Pagination Bar */
+  /* Footer */
   .footer-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 7px 12px;
-    background: var(--panel);
+    background: var(--surface);
     border-top: 1px solid var(--border);
     font-size: 12px;
     gap: 8px;
@@ -338,9 +348,8 @@
     bottom: 58px;
     left: 50%;
     transform: translateX(-50%);
-    background: #0f172a;
-    color: #f8fafc;
-    border: 1px solid var(--accent);
+    background: var(--text);
+    color: #ffffff;
     padding: 8px 14px;
     border-radius: 999px;
     font-size: 12px;
@@ -357,9 +366,13 @@
 
   .empty-state {
     text-align: center;
-    padding: 48px 24px;
+    padding: 44px 24px;
     color: var(--muted);
-    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 440px;
+    margin-top: 24px;
   }
 
   .empty-state h2 {
@@ -367,42 +380,47 @@
     margin: 0 0 8px;
     font-size: 18px;
   }
+
+  .empty-state p {
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
 </style>
 </head>
 <body>
 <div class="app">
-  <!-- Top Bar -->
+  <!-- Top Header -->
   <div class="topbar">
-    <div class="brand">📄 PDF Studio Pro</div>
+    <div class="brand"><span class="brand-dot"></span>PDF Studio</div>
     <div class="top-actions">
-      <button id="btnOpenPdf">📂 PDF খুলুন</button>
-      <input type="file" id="pdfFileInput" accept="application/pdf" hidden>
-      <button id="btnAddImage">🖼️ ছবি / সিল</button>
+      <button id="btnOpenPdf" type="button">Open PDF</button>
+      <input type="file" id="pdfFileInput" accept=".pdf,application/pdf" hidden>
+      <button id="btnAddImage" type="button">Add Image / Seal</button>
       <input type="file" id="imgFileInput" accept="image/*" hidden>
-      <button id="btnExportPdf" class="primary">💾 PDF সেভ করুন</button>
+      <button id="btnExportPdf" type="button" class="primary">Save PDF</button>
     </div>
   </div>
 
-  <!-- Tool Modes -->
+  <!-- Tool Ribbon -->
   <div class="toolbar">
     <div class="tool-group">
-      <button id="toolText" class="active" title="নতুন লেখা যুক্ত করুন">✏️ লেখা যোগ</button>
-      <button id="toolSelect" title="লেখা বা ছবি সিলেক্ট, মুভ ও রিসাইজ করুন">✋ মুভ / সিলেক্ট</button>
-      <button id="toolEraser" title="যেকোনো লেখা বা ছবি মুছে ফেলুন">🧹 শক্তিশালী ইরেজার</button>
+      <button id="toolText" type="button" class="active">Add Text</button>
+      <button id="toolSelect" type="button">Move / Select</button>
+      <button id="toolEraser" type="button">Strong Eraser</button>
     </div>
 
     <div class="tool-group">
-      <button id="btnPasteItem" title="কপি করা লেখা বা ছবি পেস্ট করুন">📋 পেস্ট</button>
-      <button id="btnUndo" title="আগের অবস্থায় ফিরুন">↩️ Undo</button>
-      <button id="btnClearPage" class="danger" title="বর্তমান পেজের ইরেজ ও নতুন আইটেম ক্লিয়ার করুন">🗑️ পেজ ক্লিয়ার</button>
+      <button id="btnPasteItem" type="button">Paste</button>
+      <button id="btnUndo" type="button">Undo</button>
+      <button id="btnClearPage" type="button" class="danger">Clear Page</button>
     </div>
   </div>
 
-  <!-- Dynamic Property Controls -->
+  <!-- Properties Bar -->
   <div class="propbar">
-    <!-- Text & Style Controls -->
     <div class="prop-item">
-      <span>ফন্ট:</span>
+      <span>Font:</span>
       <select id="propFontFamily">
         <option value="Helvetica, Arial, sans-serif">Helvetica / Sans</option>
         <option value="'Times New Roman', Times, serif">Times New Roman</option>
@@ -413,34 +431,40 @@
     </div>
 
     <div class="prop-item">
-      <span>সাইজ:</span>
-      <input type="number" id="propFontSize" min="8" max="140" value="18" style="width:62px;">
+      <span>Size:</span>
+      <input type="number" id="propFontSize" min="8" max="140" value="18" style="width:60px;">
       <input type="range" id="propFontRange" min="8" max="120" value="18">
     </div>
 
     <div class="prop-item">
-      <span>রঙ:</span>
+      <span>Color:</span>
       <input type="color" id="propColor" value="#000000">
     </div>
 
     <div class="prop-item">
-      <button id="propBold" title="Bold"><b>B</b></button>
-      <button id="propItalic" title="Italic"><i>I</i></button>
-      <button id="propUnderline" title="Underline"><u>U</u></button>
+      <span>BG Match:</span>
+      <input type="color" id="propBgMatch" value="#ffffff" title="Match background color behind text">
+      <button id="btnSampleBg" type="button" title="Sample background color near selected text">Sample</button>
+      <button id="btnClearBg" type="button" title="Transparent text background">None</button>
     </div>
 
-    <!-- Eraser Controls -->
+    <div class="prop-item">
+      <button id="propBold" type="button"><b>B</b></button>
+      <button id="propItalic" type="button"><i>I</i></button>
+      <button id="propUnderline" type="button"><u>U</u></button>
+    </div>
+
     <div class="prop-item" style="border-left:1px solid var(--border); padding-left:8px;">
-      <span>ইরেজার সাইজ:</span>
+      <span>Eraser:</span>
       <input type="range" id="eraserSize" min="6" max="90" value="24">
       <span id="eraserSizeLabel">24px</span>
     </div>
 
     <div class="prop-item">
-      <span>মোড:</span>
+      <span>Mode:</span>
       <select id="eraserMode">
-        <option value="whiteout">Whiteout (সাদা দিয়ে ঢেকে মোছা)</option>
-        <option value="transparent">Transparent (স্বচ্ছ/খালি মোছা)</option>
+        <option value="whiteout">Whiteout (White)</option>
+        <option value="transparent">Transparent</option>
       </select>
     </div>
   </div>
@@ -448,8 +472,9 @@
   <!-- Main Workspace -->
   <div class="workspace" id="workspace">
     <div class="empty-state" id="emptyState">
-      <h2>PDF এডিটর প্রস্তুত</h2>
-      <p>উপরের <b>"PDF খুলুন"</b> বাটনে ট্যাপ করে আপনার PDF ফাইল লোড করুন। ডিফল্টভাবে <b>লেখা যোগ</b> মোড চালু আছে, এবং যেকোনো লেখা বা ছবি মুছতে <b>শক্তিশালী ইরেজার</b> ব্যবহার করতে পারবেন।</p>
+      <h2>No PDF Loaded</h2>
+      <p>Select a PDF file to start editing text, matching background colors, moving or copying elements, and erasing content.</p>
+      <button id="btnEmptyOpenPdf" type="button" class="active">Choose PDF File</button>
     </div>
 
     <div class="zoom-wrapper" id="zoomWrapper" style="display:none;">
@@ -461,17 +486,17 @@
     </div>
   </div>
 
-  <!-- Bottom Bar -->
+  <!-- Footer -->
   <div class="footer-bar">
     <div>
-      <button id="prevPage">◀ আগের পেজ</button>
-      <span id="pageIndicator" style="margin:0 8px;">পেজ 0 / 0</span>
-      <button id="nextPage">পরের পেজ ▶</button>
+      <button id="prevPage" type="button">Prev</button>
+      <span id="pageIndicator" style="margin:0 8px; font-weight:600;">Page 0 / 0</span>
+      <button id="nextPage" type="button">Next</button>
     </div>
     <div>
-      <button id="zoomOut">-</button>
-      <span id="zoomLabel" style="margin:0 6px;">100%</span>
-      <button id="zoomIn">+</button>
+      <button id="zoomOut" type="button">-</button>
+      <span id="zoomLabel" style="margin:0 6px; font-weight:600;">100%</span>
+      <button id="zoomIn" type="button">+</button>
     </div>
   </div>
 </div>
@@ -480,8 +505,10 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
 
   const state = {
     pdfDoc: null,
@@ -490,12 +517,11 @@
     totalPages: 0,
     scale: 1.35,
     zoom: 1,
-    tool: "text", // 'text' | 'select' | 'eraser'
+    tool: "text",
     eraserSize: 24,
     eraserMode: "whiteout",
     selectedId: null,
     clipboardItem: null,
-    // Per-page data: { eraserDataUrl: string|null, items: Array<ItemObj> }
     pages: {},
     history: []
   };
@@ -504,6 +530,7 @@
     pdfFileInput: document.getElementById("pdfFileInput"),
     imgFileInput: document.getElementById("imgFileInput"),
     btnOpenPdf: document.getElementById("btnOpenPdf"),
+    btnEmptyOpenPdf: document.getElementById("btnEmptyOpenPdf"),
     btnAddImage: document.getElementById("btnAddImage"),
     btnExportPdf: document.getElementById("btnExportPdf"),
     toolText: document.getElementById("toolText"),
@@ -516,6 +543,9 @@
     propFontSize: document.getElementById("propFontSize"),
     propFontRange: document.getElementById("propFontRange"),
     propColor: document.getElementById("propColor"),
+    propBgMatch: document.getElementById("propBgMatch"),
+    btnSampleBg: document.getElementById("btnSampleBg"),
+    btnClearBg: document.getElementById("btnClearBg"),
     propBold: document.getElementById("propBold"),
     propItalic: document.getElementById("propItalic"),
     propUnderline: document.getElementById("propUnderline"),
@@ -568,14 +598,14 @@
 
   function undoSnapshot() {
     if (state.history.length === 0) {
-      showToast("Undo করার মতো কোনো পরিবর্তন নেই");
+      showToast("Nothing to undo");
       return;
     }
     const last = JSON.parse(state.history.pop());
     state.pages = last.pages;
     state.selectedId = null;
     renderCurrentPage(false);
-    showToast("আগের অবস্থায় ফেরানো হয়েছে");
+    showToast("Undid last change");
   }
 
   function setTool(newTool) {
@@ -584,45 +614,64 @@
     els.toolSelect.classList.toggle("active", newTool === "select");
     els.toolEraser.classList.toggle("active", newTool === "eraser");
 
-    // In eraser mode, eraser canvas captures pointer events; otherwise objectsLayer captures them
     if (newTool === "eraser") {
       els.eraserCanvas.style.pointerEvents = "auto";
       els.objectsLayer.style.pointerEvents = "none";
       els.eraserCursor.style.width = `${state.eraserSize * state.zoom}px`;
       els.eraserCursor.style.height = `${state.eraserSize * state.zoom}px`;
-      showToast("শক্তিশালী ইরেজার চালু — যেকোনো লেখা বা ছবি মুছুন");
+      showToast("Strong Eraser active");
     } else {
       els.eraserCanvas.style.pointerEvents = "none";
       els.objectsLayer.style.pointerEvents = "auto";
       els.eraserCursor.style.display = "none";
       if (newTool === "text") {
-        showToast("লেখা যোগ মোড চালু — যেকোনো জায়গায় ট্যাপ করে লিখুন");
+        showToast("Add Text active — tap anywhere on the page");
       } else {
-        showToast("মুভ / সিলেক্ট মোড চালু — লেখা বা ছবি টেনে সরান বা রিসাইজ করুন");
+        showToast("Move / Select active");
       }
     }
   }
 
-  // Load PDF
-  els.btnOpenPdf.addEventListener("click", () => els.pdfFileInput.click());
-  els.pdfFileInput.addEventListener("change", async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const arrayBuffer = await file.arrayBuffer();
-    state.pdfBytes = new Uint8Array(arrayBuffer);
-    const loadingTask = pdfjsLib.getDocument({ data: state.pdfBytes.slice() });
-    state.pdfDoc = await loadingTask.promise;
-    state.totalPages = state.pdfDoc.numPages;
-    state.currentPage = 1;
-    state.pages = {};
-    state.history = [];
-    state.selectedId = null;
+  function triggerPdfPicker() {
+    els.pdfFileInput.value = "";
+    els.pdfFileInput.click();
+  }
 
-    els.emptyState.style.display = "none";
-    els.zoomWrapper.style.display = "block";
-    await renderCurrentPage(false);
-    setTool("text");
-    showToast(`PDF লোড হয়েছে (${state.totalPages} পেজ)`);
+  els.btnOpenPdf.addEventListener("click", triggerPdfPicker);
+  els.btnEmptyOpenPdf.addEventListener("click", triggerPdfPicker);
+
+  els.pdfFileInput.addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const rawBytes = new Uint8Array(arrayBuffer);
+      state.pdfBytes = rawBytes.slice();
+
+      if (!window.pdfjsLib) {
+        showToast("PDF.js library failed to load");
+        return;
+      }
+
+      const loadingTask = pdfjsLib.getDocument({ data: rawBytes.slice() });
+      const doc = await loadingTask.promise;
+
+      state.pdfDoc = doc;
+      state.totalPages = doc.numPages;
+      state.currentPage = 1;
+      state.pages = {};
+      state.history = [];
+      state.selectedId = null;
+
+      els.emptyState.style.display = "none";
+      els.zoomWrapper.style.display = "block";
+      await renderCurrentPage(false);
+      setTool("text");
+      showToast(`Loaded PDF (${state.totalPages} pages)`);
+    } catch (err) {
+      console.error("PDF load error:", err);
+      showToast("Could not open PDF file");
+    }
   });
 
   async function renderCurrentPage(pushHistory = false) {
@@ -649,14 +698,18 @@
     eCtx.clearRect(0, 0, els.eraserCanvas.width, els.eraserCanvas.height);
 
     if (pState.eraserDataUrl) {
-      const img = new Image();
-      img.onload = () => {
-        eCtx.save();
-        eCtx.globalCompositeOperation = "source-over";
-        eCtx.drawImage(img, 0, 0, els.eraserCanvas.width, els.eraserCanvas.height);
-        eCtx.restore();
-      };
-      img.src = pState.eraserDataUrl;
+      await new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          eCtx.save();
+          eCtx.globalCompositeOperation = "source-over";
+          eCtx.drawImage(img, 0, 0, els.eraserCanvas.width, els.eraserCanvas.height);
+          eCtx.restore();
+          resolve();
+        };
+        img.onerror = resolve;
+        img.src = pState.eraserDataUrl;
+      });
     }
 
     renderItems();
@@ -664,42 +717,73 @@
   }
 
   function updateFooter() {
-    els.pageIndicator.textContent = `পেজ ${state.currentPage} / ${state.totalPages}`;
+    els.pageIndicator.textContent = `Page ${state.currentPage} / ${state.totalPages}`;
     els.zoomLabel.textContent = `${Math.round(state.zoom * 100)}%`;
     els.zoomWrapper.style.transform = `scale(${state.zoom})`;
   }
 
   function getStageCoords(clientX, clientY) {
     const rect = els.pageStage.getBoundingClientRect();
-    const x = (clientX - rect.left) / state.zoom;
-    const y = (clientY - rect.top) / state.zoom;
-    return { x, y };
+    return {
+      x: (clientX - rect.left) / state.zoom,
+      y: (clientY - rect.top) / state.zoom
+    };
   }
 
-  // Create Text Item
-  function createTextItem(x, y, initialText = "এখানে লিখুন") {
+  function rgbToHex(r, g, b) {
+    const toHex = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
+    return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+  }
+
+  function samplePdfBackgroundAt(x, y) {
+    try {
+      const ctx = els.pdfCanvas.getContext("2d");
+      const px = Math.max(0, Math.min(els.pdfCanvas.width - 1, Math.round(x)));
+      const py = Math.max(0, Math.min(els.pdfCanvas.height - 1, Math.round(y)));
+      // Sample a small 5x5 neighborhood and average for clean background matching
+      let rSum = 0, gSum = 0, bSum = 0, count = 0;
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++) {
+          const sx = Math.max(0, Math.min(els.pdfCanvas.width - 1, px + dx));
+          const sy = Math.max(0, Math.min(els.pdfCanvas.height - 1, py + dy));
+          const d = ctx.getImageData(sx, sy, 1, 1).data;
+          rSum += d[0];
+          gSum += d[1];
+          bSum += d[2];
+          count++;
+        }
+      }
+      return rgbToHex(rSum / count, gSum / count, bSum / count);
+    } catch (_) {
+      return "#ffffff";
+    }
+  }
+
+  function createTextItem(x, y, initialText = "Type here") {
     saveSnapshot();
     const pState = ensurePageState(state.currentPage);
+    const matchedBg = samplePdfBackgroundAt(x, y);
     const item = {
       id: "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       type: "text",
       x: Math.max(0, x),
       y: Math.max(0, y),
       width: 210,
-      height: 40,
+      height: 38,
       text: initialText,
       fontFamily: els.propFontFamily.value,
       fontSize: parseInt(els.propFontSize.value, 10) || 18,
       color: els.propColor.value,
+      bgColor: matchedBg,
       bold: els.propBold.classList.contains("active"),
       italic: els.propItalic.classList.contains("active"),
       underline: els.propUnderline.classList.contains("active")
     };
+    els.propBgMatch.value = matchedBg;
     pState.items.push(item);
     state.selectedId = item.id;
     renderItems();
 
-    // Immediately focus text content for fast typing
     setTimeout(() => {
       const el = document.querySelector(`[data-id="${item.id}"] .text-box-content`);
       if (el) {
@@ -710,17 +794,17 @@
     }, 10);
   }
 
-  // Add Image / Seal
   els.btnAddImage.addEventListener("click", () => {
     if (!state.pdfDoc) {
-      showToast("আগে একটি PDF ফাইল খুলুন");
+      showToast("Open a PDF file first");
       return;
     }
+    els.imgFileInput.value = "";
     els.imgFileInput.click();
   });
 
   els.imgFileInput.addEventListener("change", (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files && e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
@@ -739,13 +823,11 @@
       state.selectedId = item.id;
       setTool("select");
       renderItems();
-      showToast("ছবি/সিল যুক্ত হয়েছে — মুভ ও রিসাইজ করতে পারবেন");
+      showToast("Image added");
     };
     reader.readAsDataURL(file);
-    e.target.value = "";
   });
 
-  // Render Items on Current Page
   function renderItems() {
     els.objectsLayer.innerHTML = "";
     const pState = ensurePageState(state.currentPage);
@@ -763,20 +845,21 @@
         box.style.minHeight = `${item.height}px`;
       }
 
-      // Quick Action Bar above selected item
       const actions = document.createElement("div");
       actions.className = "item-actions";
 
       const btnCopy = document.createElement("button");
-      btnCopy.textContent = "কপি";
+      btnCopy.type = "button";
+      btnCopy.textContent = "Copy";
       btnCopy.onclick = (ev) => {
         ev.stopPropagation();
         state.clipboardItem = JSON.parse(JSON.stringify(item));
-        showToast("কপি করা হয়েছে");
+        showToast("Copied");
       };
 
       const btnDup = document.createElement("button");
-      btnDup.textContent = "ডুপ্লিকেট";
+      btnDup.type = "button";
+      btnDup.textContent = "Duplicate";
       btnDup.onclick = (ev) => {
         ev.stopPropagation();
         saveSnapshot();
@@ -787,11 +870,12 @@
         pState.items.push(clone);
         state.selectedId = clone.id;
         renderItems();
-        showToast("ডুপ্লিকেট তৈরি হয়েছে");
+        showToast("Duplicated");
       };
 
       const btnDel = document.createElement("button");
-      btnDel.textContent = "মুছুন";
+      btnDel.type = "button";
+      btnDel.textContent = "Delete";
       btnDel.className = "danger";
       btnDel.onclick = (ev) => {
         ev.stopPropagation();
@@ -799,7 +883,7 @@
         pState.items = pState.items.filter((i) => i.id !== item.id);
         if (state.selectedId === item.id) state.selectedId = null;
         renderItems();
-        showToast("মুছে ফেলা হয়েছে");
+        showToast("Deleted");
       };
 
       actions.append(btnCopy, btnDup, btnDel);
@@ -812,6 +896,7 @@
         txtDiv.style.fontFamily = item.fontFamily;
         txtDiv.style.fontSize = `${item.fontSize}px`;
         txtDiv.style.color = item.color;
+        txtDiv.style.backgroundColor = item.bgColor || "transparent";
         txtDiv.style.fontWeight = item.bold ? "700" : "400";
         txtDiv.style.fontStyle = item.italic ? "italic" : "normal";
         txtDiv.style.textDecoration = item.underline ? "underline" : "none";
@@ -843,15 +928,12 @@
         box.appendChild(img);
       }
 
-      // Resize handle
       const handle = document.createElement("div");
       handle.className = "resize-handle";
       attachResizeListener(handle, item, box);
       box.appendChild(handle);
 
-      // Drag / Select listener
       attachDragListener(box, item);
-
       els.objectsLayer.appendChild(box);
     });
 
@@ -866,26 +948,24 @@
       els.propFontSize.value = sel.fontSize;
       els.propFontRange.value = sel.fontSize;
       els.propColor.value = sel.color;
+      if (sel.bgColor && sel.bgColor !== "transparent") {
+        els.propBgMatch.value = sel.bgColor;
+      }
       els.propBold.classList.toggle("active", !!sel.bold);
       els.propItalic.classList.toggle("active", !!sel.italic);
       els.propUnderline.classList.toggle("active", !!sel.underline);
     }
   }
 
-  // Smooth Pointer Dragging for any item (works on both touch and mouse)
   function attachDragListener(box, item) {
     let isDragging = false;
-    let startX = 0;
-    let startY = 0;
-    let origX = 0;
-    let origY = 0;
+    let startX = 0, startY = 0, origX = 0, origY = 0;
 
     box.addEventListener("pointerdown", (e) => {
       if (e.target.classList.contains("resize-handle")) return;
       if (e.target.closest(".item-actions")) return;
       if (state.tool === "eraser") return;
 
-      // If currently editing text inside contentEditable, allow cursor placement unless dragging border
       const txtEl = box.querySelector(".text-box-content");
       const isEditingNow = txtEl && txtEl.contentEditable === "true";
 
@@ -932,14 +1012,9 @@
     box.addEventListener("pointercancel", endDrag);
   }
 
-  // Smooth Resize for both Text & Image
   function attachResizeListener(handle, item, box) {
     let resizing = false;
-    let startX = 0;
-    let startY = 0;
-    let origW = 0;
-    let origH = 0;
-    let origFont = 0;
+    let startX = 0, startY = 0, origW = 0, origH = 0, origFont = 0;
 
     handle.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
@@ -986,12 +1061,10 @@
     handle.addEventListener("pointercancel", endResize);
   }
 
-  // Click on objectsLayer or pageStage when adding text
   els.objectsLayer.addEventListener("pointerdown", (e) => {
     if (!state.pdfDoc || state.tool === "eraser") return;
     if (e.target !== els.objectsLayer) return;
 
-    // Deselect any active item
     state.selectedId = null;
     document.querySelectorAll(".pdf-item").forEach((el) => el.classList.remove("selected"));
 
@@ -1001,7 +1074,7 @@
     }
   });
 
-  // Strong Eraser Engine (Erases underlying PDF content AND any overlapping/underneath items)
+  // Strong Eraser
   let isErasing = false;
   let lastErasePt = null;
 
@@ -1020,7 +1093,6 @@
       eCtx.strokeStyle = "#ffffff";
       eCtx.fillStyle = "#ffffff";
     } else {
-      // Transparent erase cuts through eraser layer to reveal clean PDF canvas underneath
       eCtx.globalCompositeOperation = "destination-out";
       eCtx.strokeStyle = "rgba(0,0,0,1)";
       eCtx.fillStyle = "rgba(0,0,0,1)";
@@ -1036,13 +1108,11 @@
     eCtx.fill();
     eCtx.restore();
 
-    // Also remove text/image items whose center/box is touched by eraser
     const beforeCount = pState.items.length;
     pState.items = pState.items.filter((it) => {
       const cx = it.x + it.width / 2;
       const cy = it.y + (it.height || 28) / 2;
-      const dist = Math.hypot(cx - p2.x, cy - p2.y);
-      return dist > radius + 16;
+      return Math.hypot(cx - p2.x, cy - p2.y) > radius + 16;
     });
     if (pState.items.length !== beforeCount) {
       renderItems();
@@ -1086,7 +1156,7 @@
     els.eraserCursor.style.display = "none";
   });
 
-  // Property Controls Wiring
+  // Properties
   function applyToSelectedText(mutator) {
     const pState = ensurePageState(state.currentPage);
     const sel = pState.items.find((i) => i.id === state.selectedId && i.type === "text");
@@ -1113,6 +1183,29 @@
     applyToSelectedText((s) => (s.color = els.propColor.value));
   });
 
+  els.propBgMatch.addEventListener("input", () => {
+    applyToSelectedText((s) => (s.bgColor = els.propBgMatch.value));
+  });
+
+  els.btnSampleBg.addEventListener("click", () => {
+    const pState = ensurePageState(state.currentPage);
+    const sel = pState.items.find((i) => i.id === state.selectedId);
+    const x = sel ? sel.x + 4 : 60;
+    const y = sel ? sel.y + 4 : 60;
+    const sampled = samplePdfBackgroundAt(x, y);
+    els.propBgMatch.value = sampled;
+    if (sel && sel.type === "text") {
+      sel.bgColor = sampled;
+      renderItems();
+    }
+    showToast(`Matched background: ${sampled}`);
+  });
+
+  els.btnClearBg.addEventListener("click", () => {
+    applyToSelectedText((s) => (s.bgColor = "transparent"));
+    showToast("Text background cleared");
+  });
+
   els.propBold.addEventListener("click", () => {
     els.propBold.classList.toggle("active");
     applyToSelectedText((s) => (s.bold = els.propBold.classList.contains("active")));
@@ -1137,21 +1230,16 @@
 
   els.eraserMode.addEventListener("change", () => {
     state.eraserMode = els.eraserMode.value;
-    showToast(
-      state.eraserMode === "whiteout"
-        ? "Whiteout মোড সক্রিয়"
-        : "Transparent মোড সক্রিয়"
-    );
+    showToast(`Eraser mode: ${state.eraserMode}`);
   });
 
-  // Tool Buttons & Paste / Undo / Clear / Pagination / Zoom
   els.toolText.addEventListener("click", () => setTool("text"));
   els.toolSelect.addEventListener("click", () => setTool("select"));
   els.toolEraser.addEventListener("click", () => setTool("eraser"));
 
   els.btnPasteItem.addEventListener("click", () => {
     if (!state.clipboardItem || !state.pdfDoc) {
-      showToast("পেস্ট করার মতো কপি করা আইটেম নেই");
+      showToast("Clipboard is empty");
       return;
     }
     saveSnapshot();
@@ -1164,7 +1252,7 @@
     state.selectedId = clone.id;
     setTool("select");
     renderItems();
-    showToast("পেস্ট করা হয়েছে");
+    showToast("Pasted");
   });
 
   els.btnUndo.addEventListener("click", undoSnapshot);
@@ -1175,7 +1263,7 @@
     state.pages[state.currentPage] = { eraserDataUrl: null, items: [] };
     state.selectedId = null;
     renderCurrentPage(false);
-    showToast("এই পেজের এডিট ক্লিয়ার করা হয়েছে");
+    showToast("Page edits cleared");
   });
 
   els.prevPage.addEventListener("click", () => {
@@ -1204,13 +1292,12 @@
     updateFooter();
   });
 
-  // Export Edited PDF using pdf-lib (renders edited composite page faithfully)
   els.btnExportPdf.addEventListener("click", async () => {
     if (!state.pdfDoc || !state.pdfBytes) {
-      showToast("আগে একটি PDF ফাইল খুলুন");
+      showToast("Open a PDF file first");
       return;
     }
-    showToast("PDF তৈরি হচ্ছে, অপেক্ষা করুন...");
+    showToast("Exporting PDF...");
 
     const outDoc = await PDFLib.PDFDocument.load(state.pdfBytes);
     const outPages = outDoc.getPages();
@@ -1234,6 +1321,7 @@
               offCtx.drawImage(eImg, 0, 0, offCanvas.width, offCanvas.height);
               resolve();
             };
+            eImg.onerror = resolve;
             eImg.src = pState.eraserDataUrl;
           });
         }
@@ -1246,17 +1334,23 @@
                 offCtx.drawImage(img, item.x, item.y, item.width, item.height);
                 resolve();
               };
+              img.onerror = resolve;
               img.src = item.src;
             });
           } else if (item.type === "text") {
             offCtx.save();
+            const lines = (item.text || "").split("
+");
+            const lineHeight = item.fontSize * 1.25;
+            const totalTextH = Math.max(item.height || 0, lines.length * lineHeight + 4);
+            if (item.bgColor && item.bgColor !== "transparent") {
+              offCtx.fillStyle = item.bgColor;
+              offCtx.fillRect(item.x, item.y, item.width, totalTextH);
+            }
             const fontStyle = `${item.italic ? "italic " : ""}${item.bold ? "700 " : "400 "}${item.fontSize}px ${item.fontFamily}`;
             offCtx.font = fontStyle;
             offCtx.fillStyle = item.color || "#000000";
             offCtx.textBaseline = "top";
-            const lines = (item.text || "").split("
-");
-            const lineHeight = item.fontSize * 1.25;
             lines.forEach((line, idx) => {
               const lx = item.x + 4;
               const ly = item.y + 2 + idx * lineHeight;
@@ -1292,7 +1386,7 @@
     a.download = "edited-document.pdf";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    showToast("সম্পাদিত PDF ডাউনলোড শুরু হয়েছে");
+    showToast("PDF exported");
   });
 </script>
 </body>
