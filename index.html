@@ -362,13 +362,13 @@
 
   .empty-state {
     text-align: center;
-    padding: 44px 24px;
+    padding: 36px 22px;
     color: var(--muted);
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
     max-width: 440px;
-    margin-top: 24px;
+    margin-top: 20px;
   }
 
   .empty-state h2 {
@@ -382,6 +382,24 @@
     font-size: 13px;
     line-height: 1.5;
   }
+
+  .picker-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Keep the file input in normal flow (non-display:none) offscreen for Android WebView/browser compatibility */
+  .sr-file-input {
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0.001;
+  }
 </style>
 </head>
 <body>
@@ -389,13 +407,14 @@
   <div class="topbar">
     <div class="brand"><span class="brand-dot"></span>PDF Studio</div>
     <div class="top-actions">
-      <button id="btnOpenPdf" type="button">Open PDF</button>
-      <input type="file" id="pdfFileInput" accept=".pdf,application/pdf,*/*" hidden>
-      <button id="btnAddImage" type="button">Add Image / Seal</button>
-      <input type="file" id="imgFileInput" accept="image/*" hidden>
+      <label for="pdfFileInput" id="btnOpenPdf" class="btn-label" style="display:inline-flex;align-items:center;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;">Open PDF</label>
+      <label for="imgFileInput" id="btnAddImage" style="display:inline-flex;align-items:center;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;">Add Image / Seal</label>
       <button id="btnExportPdf" type="button" class="primary">Save PDF</button>
     </div>
   </div>
+
+  <input type="file" id="pdfFileInput" class="sr-file-input" accept=".pdf,application/pdf,*/*">
+  <input type="file" id="imgFileInput" class="sr-file-input" accept="image/*">
 
   <div class="toolbar">
     <div class="tool-group">
@@ -466,7 +485,10 @@
     <div class="empty-state" id="emptyState">
       <h2>No PDF Loaded</h2>
       <p>Select a PDF file to start editing text, matching background colors, moving or copying elements, and erasing content.</p>
-      <button id="btnEmptyOpenPdf" type="button" class="active">Choose PDF File</button>
+      <div class="picker-row">
+        <label for="pdfFileInput" id="btnEmptyOpenPdf" style="display:inline-flex;align-items:center;background:var(--accent);color:#ffffff;border:1px solid var(--accent);border-radius:7px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;">Choose PDF File</label>
+        <button id="btnSamplePdf" type="button">Load Sample PDF</button>
+      </div>
     </div>
 
     <div class="zoom-wrapper" id="zoomWrapper" style="display:none;">
@@ -496,7 +518,6 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // Configure PDF.js worker with fallback CDN if primary CDN or worker fails
   const PRIMARY_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   const FALLBACK_WORKER = "https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
 
@@ -529,6 +550,7 @@
     imgFileInput: document.getElementById("imgFileInput"),
     btnOpenPdf: document.getElementById("btnOpenPdf"),
     btnEmptyOpenPdf: document.getElementById("btnEmptyOpenPdf"),
+    btnSamplePdf: document.getElementById("btnSamplePdf"),
     btnAddImage: document.getElementById("btnAddImage"),
     btnExportPdf: document.getElementById("btnExportPdf"),
     toolText: document.getElementById("toolText"),
@@ -630,31 +652,33 @@
     }
   }
 
-  function triggerPdfPicker() {
+  // Clear stale file selection before opening picker so selecting same file triggers change
+  els.btnOpenPdf.addEventListener("pointerdown", () => {
     els.pdfFileInput.value = "";
-    els.pdfFileInput.click();
-  }
-
-  els.btnOpenPdf.addEventListener("click", triggerPdfPicker);
-  els.btnEmptyOpenPdf.addEventListener("click", triggerPdfPicker);
+  });
+  els.btnEmptyOpenPdf.addEventListener("pointerdown", () => {
+    els.pdfFileInput.value = "";
+  });
+  els.btnAddImage.addEventListener("pointerdown", () => {
+    if (!state.pdfDoc) {
+      showToast("Open a PDF file first");
+      return;
+    }
+    els.imgFileInput.value = "";
+  });
 
   async function openPdfBytes(rawBytes) {
     if (!window.pdfjsLib) {
-      throw new Error("PDF.js library did not load (check network or script blocker)");
+      throw new Error("PDF.js script failed to load");
     }
 
-    // Try with worker first; if worker fails in restricted WebView/sandbox, retry with disableWorker: true
     let doc = null;
     try {
       ensurePdfJsWorker(false);
       doc = await pdfjsLib.getDocument({ data: rawBytes.slice() }).promise;
     } catch (workerErr) {
-      try {
-        ensurePdfJsWorker(true);
-        doc = await pdfjsLib.getDocument({ data: rawBytes.slice(), disableWorker: true }).promise;
-      } catch (fallbackErr) {
-        throw fallbackErr || workerErr;
-      }
+      ensurePdfJsWorker(true);
+      doc = await pdfjsLib.getDocument({ data: rawBytes.slice(), disableWorker: true }).promise;
     }
 
     state.pdfBytes = rawBytes.slice();
@@ -672,8 +696,7 @@
     showToast(`Loaded PDF (${state.totalPages} pages)`);
   }
 
-  els.pdfFileInput.addEventListener("change", async (e) => {
-    const file = e.target.files && e.target.files[0];
+  async function handlePickedFile(file) {
     if (!file) return;
     try {
       const arrayBuffer = await file.arrayBuffer();
@@ -685,7 +708,35 @@
       await openPdfBytes(rawBytes);
     } catch (err) {
       console.error("PDF load error:", err);
-      showToast("Error opening PDF: " + (err && err.message ? err.message : "Invalid or blocked PDF"));
+      showToast("Error: " + (err && err.message ? err.message : "Could not open PDF"));
+    }
+  }
+
+  els.pdfFileInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    handlePickedFile(file);
+  });
+
+  els.pdfFileInput.addEventListener("input", (e) => {
+    const file = e.target.files && e.target.files[0];
+    handlePickedFile(file);
+  });
+
+  // Generate a quick blank sample PDF with pdf-lib for instant testing
+  els.btnSamplePdf.addEventListener("click", async () => {
+    try {
+      if (!window.PDFLib) {
+        showToast("PDF-Lib failed to load");
+        return;
+      }
+      const doc = await PDFLib.PDFDocument.create();
+      const page = doc.addPage([595, 842]);
+      page.drawText("Sample Document Page 1", { x: 50, y: 780, size: 20 });
+      page.drawText("Tap anywhere to add text, match background, or erase.", { x: 50, y: 745, size: 13 });
+      const bytes = await doc.save();
+      await openPdfBytes(new Uint8Array(bytes));
+    } catch (err) {
+      showToast("Sample PDF error: " + err.message);
     }
   });
 
@@ -807,15 +858,6 @@
       }
     }, 10);
   }
-
-  els.btnAddImage.addEventListener("click", () => {
-    if (!state.pdfDoc) {
-      showToast("Open a PDF file first");
-      return;
-    }
-    els.imgFileInput.value = "";
-    els.imgFileInput.click();
-  });
 
   els.imgFileInput.addEventListener("change", (e) => {
     const file = e.target.files && e.target.files[0];
