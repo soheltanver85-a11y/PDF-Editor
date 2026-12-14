@@ -13,7 +13,7 @@
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <style>
 :root{
-  --bg:#f1f5f9;--panel:rgba(255,255,255,.94);--solid:#ffffff;--seg:rgba(15,23,42,.05);
+  --bg:#f1f5f9;--panel:rgba(255,255,255,.95);--solid:#ffffff;--seg:rgba(15,23,42,.05);
   --line:rgba(15,23,42,.09);--text:#0f172a;--muted:#64748b;
   --brand:#4f46e5;--brand2:#7c3aed;--soft:rgba(79,70,229,.11);--danger:#e11d48;--ok:#059669;
   --shadow:0 8px 30px rgba(15,23,42,.08);
@@ -21,7 +21,7 @@
   --ease:cubic-bezier(.2,.8,.2,1);
 }
 [data-theme=dark]{
-  --bg:#090d16;--panel:rgba(17,24,39,.94);--solid:#131c31;--seg:rgba(255,255,255,.06);
+  --bg:#090d16;--panel:rgba(17,24,39,.95);--solid:#131c31;--seg:rgba(255,255,255,.06);
   --line:rgba(255,255,255,.1);--text:#f8fafc;--muted:#94a3b8;
   --brand:#818cf8;--brand2:#a78bfa;--soft:rgba(129,140,248,.16);--danger:#fb7185;--ok:#10b981;
   --shadow:0 10px 32px rgba(0,0,0,.5);
@@ -84,7 +84,7 @@ svg{display:block;flex:none}
 /* Dropdown Menu */
 .dd-wrap{position:relative}
 .dd-menu{
-  position:absolute;top:calc(100% + 6px);left:0;min-width:168px;padding:5px;border-radius:12px;
+  position:absolute;top:calc(100% + 6px);left:0;min-width:176px;padding:5px;border-radius:12px;
   background:var(--solid);border:1px solid var(--line);box-shadow:var(--shadow);z-index:80;
   display:none;flex-direction:column;gap:2px;
 }
@@ -159,10 +159,22 @@ body.show-margins .margin-layer{display:block}
 .m-line.v{top:0;bottom:0;width:calc(14px*var(--iz));cursor:ew-resize}
 .m-line.v::after{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:calc(1.4px*var(--iz)) dashed rgba(79,70,229,.55)}
 
-/* Clickable PDF Text Runs */
+/* Clickable PDF Text Runs & Embedded Graphic Regions */
 .run{position:absolute;border-radius:calc(3px*var(--iz));pointer-events:auto;cursor:text;transition:background .12s}
 .run:hover{background:rgba(79,70,229,.1);box-shadow:0 0 0 calc(1.2px*var(--iz)) rgba(79,70,229,.5)}
 .run.gone{display:none}
+
+.gfx-hit{
+  position:absolute;z-index:4;pointer-events:auto;cursor:grab;
+  border-radius:calc(4px*var(--iz));border:calc(1.2px*var(--iz)) dashed transparent;
+  transition:border-color .15s,background .15s;
+}
+.gfx-hit:hover{
+  border-color:rgba(79,70,229,.65);
+  background:rgba(79,70,229,.07);
+}
+.gfx-hit:active{cursor:grabbing}
+.gfx-hit.gone{display:none}
 
 /* Editable Items */
 .cover{position:absolute;z-index:1}
@@ -179,10 +191,10 @@ body.show-margins .margin-layer{display:block}
 .dr{pointer-events:stroke;cursor:pointer;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .dr.sel{filter:drop-shadow(0 0 calc(2px*var(--iz)) var(--brand))}
 
-body[data-tool=draw] .it,body[data-tool=draw] .run{pointer-events:none!important}
-body[data-tool=hl] .it:not(.hl),body[data-tool=hl] .run{pointer-events:none!important}
-body[data-tool=erase] .it:not(.patch),body[data-tool=erase] .run{pointer-events:none!important}
-body[data-tool=snip] .it,body[data-tool=snip] .run{pointer-events:none!important}
+body[data-tool=draw] .it,body[data-tool=draw] .run,body[data-tool=draw] .gfx-hit{pointer-events:none!important}
+body[data-tool=hl] .it:not(.hl),body[data-tool=hl] .run,body[data-tool=hl] .gfx-hit{pointer-events:none!important}
+body[data-tool=erase] .it:not(.patch),body[data-tool=erase] .run,body[data-tool=erase] .gfx-hit{pointer-events:none!important}
+body[data-tool=snip] .it,body[data-tool=snip] .run,body[data-tool=snip] .gfx-hit{pointer-events:none!important}
 body[data-tool=draw] .sheet,body[data-tool=hl] .sheet,body[data-tool=erase] .sheet,body[data-tool=snip] .sheet{cursor:crosshair}
 
 .marquee{position:absolute;border:calc(1.5px*var(--iz)) dashed var(--brand);background:rgba(79,70,229,.12);pointer-events:none}
@@ -234,7 +246,7 @@ body.loaded #bottomBar{display:flex}
 .pg-pop-wrap{position:relative}
 .pg-pop{
   position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);
-  min-width:170px;padding:5px;border-radius:13px;background:var(--solid);border:1px solid var(--line);
+  min-width:176px;padding:5px;border-radius:13px;background:var(--solid);border:1px solid var(--line);
   box-shadow:var(--shadow);display:none;flex-direction:column;gap:2px;z-index:70;
 }
 .pg-pop.open{display:flex}
@@ -285,7 +297,7 @@ body.loaded #bottomBar{display:flex}
 
   <div class="top-mid">
     <div class="seg" id="tools">
-      <button class="tool on" data-tool="edit" title="Edit & Move text, logos, seals"><span data-ic="edit"></span><span class="lbl">Edit</span></button>
+      <button class="tool on" data-tool="edit" title="Edit, Move & Replace text, logos, seals"><span data-ic="edit"></span><span class="lbl">Edit</span></button>
       <button class="tool" data-tool="text" title="Add Text (Bangla & English)"><span data-ic="type"></span><span class="lbl">Text</span></button>
       <button class="tool" data-tool="erase" title="Smart Erase Area"><span data-ic="eraser"></span><span class="lbl">Erase</span></button>
       <button class="tool" data-tool="snip" title="Lift Seal or Logo from PDF"><span data-ic="crop"></span><span class="lbl">Lift Seal</span></button>
@@ -335,6 +347,7 @@ body.loaded #bottomBar{display:flex}
   </div>
 
   <div class="g" data-g="img">
+    <button class="chip" id="imgReplace" title="Replace Image / Logo / Seal"><span data-ic="replace" data-s="13"></span>Replace</button>
     <button class="chip" id="imgBlend" title="Remove white background cleanly">BG Remove</button>
     <div class="slider"><span>Opacity</span><input type="range" id="imgOp" min="0.1" max="1" step="0.05" value="1"></div>
     <div class="slider"><span>Rotate</span><input type="range" id="imgRot" min="-180" max="180" step="1" value="0"></div>
@@ -342,7 +355,6 @@ body.loaded #bottomBar{display:flex}
     <button class="ib" id="imgRotR" title="Rotate +90°" data-ic="cw"></button>
     <button class="ib" id="imgFlipH" title="Flip Horizontal" data-ic="flipH"></button>
     <button class="ib" id="imgFlipV" title="Flip Vertical" data-ic="flipV"></button>
-    <button class="ib" id="imgReplace" title="Replace Image" data-ic="image"></button>
   </div>
 
   <div class="g" data-g="patch">
@@ -353,7 +365,12 @@ body.loaded #bottomBar{display:flex}
   </div>
 
   <div class="g" data-g="margin">
-    <span style="font-size:11.5px;font-weight:600;color:var(--muted)">Drag dashed lines for margins</span>
+    <span style="font-size:11.5px;font-weight:600;color:var(--muted)">Margins (pt):</span>
+    <label class="slider">T<input type="number" id="mTop" min="0" max="300" step="2" style="width:46px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--solid);text-align:center;font-weight:700"></label>
+    <label class="slider">B<input type="number" id="mBot" min="0" max="300" step="2" style="width:46px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--solid);text-align:center;font-weight:700"></label>
+    <label class="slider">L<input type="number" id="mLeft" min="0" max="300" step="2" style="width:46px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--solid);text-align:center;font-weight:700"></label>
+    <label class="slider">R<input type="number" id="mRight" min="0" max="300" step="2" style="width:46px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--solid);text-align:center;font-weight:700"></label>
+    <button class="chip" id="marginApply">Apply to Page</button>
     <button class="chip" id="marginReset">Reset</button>
     <button class="chip" id="marginHide">Hide</button>
   </div>
@@ -410,7 +427,7 @@ body.loaded #bottomBar{display:flex}
     <div class="wc">
       <div class="wi"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 14.5l3-3 3 3"/></svg></div>
       <h1>PDF Studio Pro</h1>
-      <p>Edit existing PDF text, lift &amp; move seals or logos cleanly, merge pages, sign documents, and export crisp PDFs locally.</p>
+      <p>Edit PDF text, move or replace logos, seals &amp; images, adjust margins, and export PDFs locally.</p>
       <div class="wb">
         <button class="btn primary" id="wOpen"><span data-ic="open"></span>Open PDF or Image</button>
         <button class="btn" id="wBlank"><span data-ic="filePlus"></span>Blank Document</button>
@@ -422,7 +439,9 @@ body.loaded #bottomBar{display:flex}
   </div>
 </div>
 
-<input type="file" id="file" accept="application/pdf,.pdf,image/*" class="hide">
+<!-- File Picker Inputs (PDF-first for Open PDF) -->
+<input type="file" id="file" accept="application/pdf,.pdf" class="hide">
+<input type="file" id="mediaFile" accept="application/pdf,.pdf,image/*" class="hide">
 <input type="file" id="mergeFile" accept="application/pdf,.pdf" class="hide">
 <input type="file" id="imgFile" accept="image/*" class="hide">
 <input type="file" id="replaceImgFile" accept="image/*" class="hide">
@@ -508,8 +527,9 @@ const IC={
  hl:'<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>',
  pen:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
  check:'<polyline points="20 6 9 17 4 12"/>',
- cross:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+ cross:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" x1="6" y2="18" y2="6"/>',
  image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+ replace:'<path d="M17 2.1l4 4-4 4"/><path d="M3 12.2v-2a4 4 0 0 1 4-4h14"/><path d="M7 21.9l-4-4 4-4"/><path d="M21 11.8v2a4 4 0 0 1-4 4H3"/>',
  stamp:'<path d="M5 22h14"/><path d="M19.27 13.73A2.5 2.5 0 0 0 17.5 13h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5Z"/><path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-3-3c-1.66 0-3 1-3 3s1 2 1 3.5V13"/>',
  sign:'<path d="M3 17c3-6 5-9 6-9s0 5 2 5 3-4 4-4 1 3 3 3"/><path d="M3 21h18"/>',
  margin:'<rect width="18" height="18" x="3" y="3" rx="2" stroke-dasharray="4 3"/><path d="M7 3v18M17 3v18M3 7h18M3 17h18"/>',
@@ -560,7 +580,7 @@ const byId=id=>S.edits.find(e=>e.id==id);
 const clone=obj=>typeof structuredClone==='function'?structuredClone(obj):JSON.parse(JSON.stringify(obj));
 
 let toastT;
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
 function busy(on,txt){S.busy=on;$('busy').classList.toggle('on',on);if(txt)$('busyTxt').textContent=txt}
 
 /* ---------- IndexedDB Auto-Save & Session Recovery ---------- */
@@ -610,6 +630,66 @@ async function clearDraft(){
       }catch(e){toast('Could not restore')}
       busy(false);
     };
+  }
+})();
+
+/* ---------- Android / WebView / File Manager Incoming Intent Handler ---------- */
+function extractIncomingFileFromUrl(){
+  try{
+    const u=new URL(location.href);
+    const param=u.searchParams.get('file')||u.searchParams.get('url')||u.searchParams.get('src')||u.searchParams.get('pdf');
+    return param?decodeURIComponent(param):null;
+  }catch(e){return null}
+}
+async function handleIncomingUrl(rawUrl){
+  if(!rawUrl)return false;
+  try{
+    if(rawUrl.startsWith('data:')){
+      const res=await fetch(rawUrl);
+      const blob=await res.blob();
+      const f=new File([blob],'incoming.pdf',{type:blob.type||'application/pdf'});
+      await openFile(f);
+      return true;
+    }
+    const res=await fetch(rawUrl);
+    if(!res.ok)throw new Error('fetch failed');
+    const blob=await res.blob();
+    const ct=(blob.type||'').toLowerCase();
+    const ext=ct.includes('png')?'.png':ct.includes('jpeg')||ct.includes('jpg')?'.jpg':'.pdf';
+    const f=new File([blob],'document'+ext,{type:ct||'application/pdf'});
+    await openFile(f);
+    return true;
+  }catch(e){return false}
+}
+window.openPdfFromUrl=async url=>{await handleIncomingUrl(url)};
+window.receivePdfBase64=async(b64,filename='document.pdf')=>{
+  try{
+    const bin=atob(b64.includes(',')?b64.split(',')[1]:b64);
+    const arr=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+    const f=new File([arr],filename,{type:'application/pdf'});
+    await openFile(f);
+  }catch(e){toast('Could not load file')}
+};
+if('launchQueue' in window&&window.launchQueue){
+  window.launchQueue.setConsumer(async launchParams=>{
+    if(launchParams.files&&launchParams.files.length){
+      const file=await launchParams.files[0].getFile();
+      await openFile(file);
+    }
+  });
+}
+(async()=>{
+  const incoming=extractIncomingFileFromUrl();
+  if(incoming){
+    const ok=await handleIncomingUrl(incoming);
+    if(ok)return;
+  }
+  if(window.AndroidBridge&&typeof window.AndroidBridge.getPendingFile==='function'){
+    try{
+      const p=window.AndroidBridge.getPendingFile();
+      if(p)await handleIncomingUrl(p);
+    }catch(e){}
   }
 })();
 
@@ -702,6 +782,12 @@ $('btnCheckMark').onclick=()=>insertSymbol('✓','#059669');
 $('btnCrossMark').onclick=()=>insertSymbol('✗','#dc2626');
 
 /* ---------- Margins & Smart Snap Guides ---------- */
+function syncMarginInputs(){
+  $('mTop').value=S.margins.top;
+  $('mBot').value=S.margins.bottom;
+  $('mLeft').value=S.margins.left;
+  $('mRight').value=S.margins.right;
+}
 function syncMargins(pg){
   if(!pg||!pg.M)return;
   const m=S.margins;
@@ -709,6 +795,7 @@ function syncMargins(pg){
   pg.M.bottom.style.top=(pg.h-m.bottom)+'px';
   pg.M.left.style.left=m.left+'px';
   pg.M.right.style.left=(pg.w-m.right)+'px';
+  syncMarginInputs();
 }
 function syncAllMargins(){S.pages.forEach(syncMargins)}
 function toggleMargins(force){
@@ -722,6 +809,38 @@ function toggleMargins(force){
 $('btnMargin').onclick=()=>toggleMargins();
 $('marginHide').onclick=()=>toggleMargins(false);
 $('marginReset').onclick=()=>{S.margins={...DEF_MARGINS};syncAllMargins();toast('Margins reset')};
+
+['mTop','mBot','mLeft','mRight'].forEach(id=>{
+  $(id).addEventListener('change',()=>{
+    S.margins.top=clamp(parseInt($('mTop').value,10)||0,0,300);
+    S.margins.bottom=clamp(parseInt($('mBot').value,10)||0,0,300);
+    S.margins.left=clamp(parseInt($('mLeft').value,10)||0,0,300);
+    S.margins.right=clamp(parseInt($('mRight').value,10)||0,0,300);
+    syncAllMargins();
+  });
+});
+
+$('marginApply').onclick=async()=>{
+  if(!S.pdf||S.busy)return;
+  const c=curPage();if(!c)return;
+  deselect();busy(true,'Adjusting page margins…');
+  try{
+    const doc=await PDFDocument.load(S.bytes,{ignoreEncryption:true});
+    const p=doc.getPage(c.num-1);
+    const {width,height}=p.getSize();
+    const {top,bottom,left,right}=S.margins;
+    const nw=Math.max(120,width-left-right);
+    const nh=Math.max(120,height-top-bottom);
+    const embedded=await doc.embedPage(p);
+    p.drawRectangle({x:0,y:0,width,height,color:rgb(1,1,1),borderWidth:0});
+    p.drawPage(embedded,{x:left,y:bottom,width:nw,height:nh});
+    const nb=new Uint8Array(await doc.save());
+    S.edits=S.edits.filter(e=>e.page!==c.num);
+    await loadDoc(nb,false);
+    commit();toast('Margins applied to page');
+  }catch(e){toast('Could not apply margins')}
+  busy(false);
+};
 
 $('btnSnap').onclick=()=>{
   S.snap=!S.snap;
@@ -777,7 +896,7 @@ async function buildPages(fit){
   if(S.io)S.io.disconnect();
   host.innerHTML='';S.pages=[];S.dom.clear();S.cov.clear();
   const list=await Promise.all(Array.from({length:S.pdf.numPages},(_,i)=>S.pdf.getPage(i+1)));
-  list.forEach((page,i)=>{const vp=page.getViewport({scale:1});S.pages.push({num:i+1,page,vp,w:vp.width,h:vp.height,runs:null,rendered:false,visible:false,rt:0})});
+  list.forEach((page,i)=>{const vp=page.getViewport({scale:1});S.pages.push({num:i+1,page,vp,w:vp.width,h:vp.height,runs:null,gfxBoxes:null,rendered:false,visible:false,rt:0})});
   if(fit)S.zoom=fitZoom();
   S.io=new IntersectionObserver(es=>es.forEach(en=>{
     const pg=S.pages[+en.target.dataset.i];if(!pg)return;
@@ -786,9 +905,10 @@ async function buildPages(fit){
   }),{root:viewer,rootMargin:'110% 0px'});
   for(const pg of S.pages){
     const w=document.createElement('div');w.className='pg';w.dataset.i=pg.num-1;
-    w.innerHTML=`<div class="sheet"><canvas></canvas><div class="ov"><div class="layer runs"></div><div class="margin-layer"><div class="m-line h" data-m="top"></div><div class="m-line h" data-m="bottom"></div><div class="m-line v" data-m="left"></div><div class="m-line v" data-m="right"></div></div><div class="layer items"></div><svg class="layer dl" viewBox="0 0 ${pg.w} ${pg.h}"></svg><div class="snap-layer"><div class="snap-line x"></div><div class="snap-line y"></div></div><div class="layer top"></div></div></div>`;
+    w.innerHTML=`<div class="sheet"><canvas></canvas><div class="ov"><div class="layer runs"></div><div class="layer items" style="z-index:4;pointer-events:none" data-gfx="1"></div><div class="margin-layer"><div class="m-line h" data-m="top"></div><div class="m-line h" data-m="bottom"></div><div class="m-line v" data-m="left"></div><div class="m-line v" data-m="right"></div></div><div class="layer items"></div><svg class="layer dl" viewBox="0 0 ${pg.w} ${pg.h}"></svg><div class="snap-layer"><div class="snap-line x"></div><div class="snap-line y"></div></div><div class="layer top"></div></div></div>`;
     pg.el=w;pg.sheet=w.firstChild;pg.canvas=pg.sheet.querySelector('canvas');pg.ov=pg.sheet.querySelector('.ov');
-    pg.L={runs:pg.ov.querySelector('.runs'),items:pg.ov.querySelector('.items'),svg:pg.ov.querySelector('.dl'),top:pg.ov.querySelector('.top')};
+    const itemLayers=pg.ov.querySelectorAll('.layer.items');
+    pg.L={runs:pg.ov.querySelector('.runs'),gfx:itemLayers[0],items:itemLayers[1],svg:pg.ov.querySelector('.dl'),top:pg.ov.querySelector('.top')};
     pg.M={top:pg.ov.querySelector('.m-line[data-m=top]'),bottom:pg.ov.querySelector('.m-line[data-m=bottom]'),left:pg.ov.querySelector('.m-line[data-m=left]'),right:pg.ov.querySelector('.m-line[data-m=right]')};
     pg.snap={lx:pg.ov.querySelector('.snap-line.x'),ly:pg.ov.querySelector('.snap-line.y')};
     pg.ov.style.width=pg.w+'px';pg.ov.style.height=pg.h+'px';
@@ -861,10 +981,129 @@ async function renderPage(pg){
   const cv=pg.canvas;cv.width=tmp.width;cv.height=tmp.height;cv.getContext('2d').drawImage(tmp,0,0);
   pg.rendered=true;
   if(!pg.runs)loadRuns(pg);
+  if(!pg.gfxBoxes)detectGraphics(pg);
 }
 function release(pg){
   pg.rt++;if(pg.task){try{pg.task.cancel()}catch(e){}pg.task=null}
   pg.canvas.width=pg.canvas.height=0;pg.rendered=false;
+}
+
+/* ---------- Automatic Logo / Seal / Image Detection on PDF Page ---------- */
+async function detectGraphics(pg){
+  if(pg.gfxBusy||!pg.rendered||!pg.canvas.width)return;
+  pg.gfxBusy=true;
+  const opsList=[];
+  try{
+    const op=await pg.page.getOperatorList();
+    const OPS=pdfjsLib.OPS;
+    let ctm=[1,0,0,1,0,0];const stack=[];
+    const mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+    for(let i=0;i<op.fnArray.length;i++){
+      const fn=op.fnArray[i],args=op.argsArray[i];
+      if(fn===OPS.save)stack.push(ctm.slice());
+      else if(fn===OPS.restore&&stack.length)ctm=stack.pop();
+      else if(fn===OPS.transform)ctm=mul(ctm,args);
+      else if(fn===OPS.paintImageXObject||fn===OPS.paintInlineImageXObject||fn===OPS.paintImageMaskXObject){
+        const m=pdfjsLib.Util.transform(pg.vp.transform,ctm);
+        const w=Math.hypot(m[0],m[1]),h=Math.hypot(m[2],m[3]);
+        const x=Math.min(m[4],m[4]+m[0],m[4]+m[2],m[4]+m[0]+m[2]);
+        const y=Math.min(m[5],m[5]+m[1],m[5]+m[3],m[5]+m[1]+m[3]);
+        const maxW=Math.max(m[4],m[4]+m[0],m[4]+m[2],m[4]+m[0]+m[2]);
+        const maxY=Math.max(m[5],m[5]+m[1],m[5]+m[3],m[5]+m[1]+m[3]);
+        const bw=maxW-x,bh=maxY-y;
+        if(bw>14&&bh>14&&bw<pg.w*.95&&bh<pg.h*.95)opsList.push({x,y,w:bw,h:bh});
+      }
+    }
+  }catch(e){}
+
+  if(!opsList.length&&pg.canvas.width){
+    try{
+      const k=pg.canvas.width/pg.w;
+      const sampleW=360,sampleH=Math.max(120,Math.round(sampleW*(pg.h/pg.w)));
+      const scv=document.createElement('canvas');scv.width=sampleW;scv.height=sampleH;
+      const sctx=scv.getContext('2d');sctx.drawImage(pg.canvas,0,0,sampleW,sampleH);
+      const id=sctx.getImageData(0,0,sampleW,sampleH).data;
+      const textMask=new Uint8Array(sampleW*sampleH);
+      if(pg.runs){
+        const rx=sampleW/pg.w,ry=sampleH/pg.h;
+        for(const r of pg.runs){
+          const x0=Math.max(0,Math.floor((r.x-2)*rx)),x1=Math.min(sampleW-1,Math.ceil((r.end+2)*rx));
+          const y0=Math.max(0,Math.floor((r.by-r.fs)*ry)),y1=Math.min(sampleH-1,Math.ceil((r.by+r.fs*.35)*ry));
+          for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++)textMask[yy*sampleW+xx]=1;
+        }
+      }
+      const nonBg=new Uint8Array(sampleW*sampleH);
+      for(let yy=2;yy<sampleH-2;yy++){
+        for(let xx=2;xx<sampleW-2;xx++){
+          const idx=yy*sampleW+xx;
+          if(textMask[idx])continue;
+          const o=idx*4;
+          if(id[o]<232||id[o+1]<232||id[o+2]<232)nonBg[idx]=1;
+        }
+      }
+      const vis=new Uint8Array(sampleW*sampleH);
+      for(let yy=0;yy<sampleH;yy++){
+        for(let xx=0;xx<sampleW;xx++){
+          const start=yy*sampleW+xx;
+          if(!nonBg[start]||vis[start])continue;
+          let minX=xx,maxX=xx,minY=yy,maxY=yy,cnt=0;
+          const q=[start];vis[start]=1;
+          while(q.length){
+            const cur=q.pop();cnt++;
+            const cx=cur%sampleW,cy=(cur-cx)/sampleW;
+            if(cx<minX)minX=cx;if(cx>maxX)maxX=cx;
+            if(cy<minY)minY=cy;if(cy>maxY)maxY=cy;
+            const nbs=[cur-1,cur+1,cur-sampleW,cur+sampleW];
+            for(const nb of nbs){
+              if(nb>=0&&nb<sampleW*sampleH&&!vis[nb]&&nonBg[nb]){vis[nb]=1;q.push(nb)}
+            }
+          }
+          const bw=(maxX-minX+1)*(pg.w/sampleW),bh=(maxY-minY+1)*(pg.h/sampleH);
+          if(cnt>18&&bw>18&&bh>18&&bw<pg.w*.75&&bh<pg.h*.75){
+            opsList.push({x:minX*(pg.w/sampleW),y:minY*(pg.h/sampleH),w:bw,h:bh});
+          }
+        }
+      }
+    }catch(e){}
+  }
+
+  const merged=[];
+  for(const b of opsList){
+    let hit=false;
+    for(const m of merged){
+      const overlapX=Math.min(m.x+m.w,b.x+b.w)-Math.max(m.x,b.x);
+      const overlapY=Math.min(m.y+m.h,b.y+b.h)-Math.max(m.y,b.y);
+      if(overlapX>-6&&overlapY>-6){
+        const nx=Math.min(m.x,b.x),ny=Math.min(m.y,b.y);
+        m.w=Math.max(m.x+m.w,b.x+b.w)-nx;m.h=Math.max(m.y+m.h,b.y+b.h)-ny;
+        m.x=nx;m.y=ny;hit=true;break;
+      }
+    }
+    if(!hit)merged.push({...b});
+  }
+  pg.gfxBoxes=merged.map((b,i)=>({...b,id:i,pad:3}));
+  pg.gfxBusy=false;
+  renderGfxBoxes(pg);
+}
+function renderGfxBoxes(pg){
+  if(!pg||!pg.gfxBoxes)return;
+  const L=pg.L.gfx;L.innerHTML='';
+  const gone=new Set(S.edits.filter(e=>e.page===pg.num&&e.gfxId!=null).map(e=>e.gfxId));
+  const f=document.createDocumentFragment();
+  for(const g of pg.gfxBoxes){
+    const d=document.createElement('div');
+    d.className='gfx-hit'+(gone.has(g.id)?' gone':'');
+    d.dataset.g=g.id;
+    d.title='Drag to move or click to replace/edit';
+    d.style.cssText=`left:${g.x-g.pad}px;top:${g.y-g.pad}px;width:${g.w+g.pad*2}px;height:${g.h+g.pad*2}px`;
+    f.appendChild(d);
+  }
+  L.appendChild(f);
+}
+function refreshGfxBoxes(pg){
+  if(!pg||!pg.gfxBoxes)return;
+  const gone=new Set(S.edits.filter(e=>e.page===pg.num&&e.gfxId!=null).map(e=>e.gfxId));
+  pg.L.gfx.childNodes.forEach(d=>d.classList.toggle('gone',gone.has(+d.dataset.g)));
 }
 
 /* ---------- Existing PDF Text Runs ---------- */
@@ -1008,6 +1247,8 @@ function mount(it){
   }else if(it.type==='highlight'){
     el=document.createElement('div');el.className='it hl';el.dataset.id=it.id;el.style.background=it.color;applyRect(el,it);pg.L.items.appendChild(el);
   }else if(it.type==='image'){
+    if(it.cover){const c=document.createElement('div');c.className='cover';const v=it.cover;
+      c.style.cssText=`left:${v.x}px;top:${v.y}px;width:${v.w}px;height:${v.h}px;background:${v.c}`;pg.L.items.appendChild(c);S.cov.set(it.id,c)}
     el=document.createElement('div');el.className='it img';el.dataset.id=it.id;el.innerHTML='<img alt="" draggable="false">';el.firstChild.src=it.src;applyImgStyle(el,it);pg.L.items.appendChild(el);
   }else if(it.type==='draw'){
     el=document.createElementNS(NS,'path');el.setAttribute('class','it dr');el.dataset.id=it.id;
@@ -1098,7 +1339,8 @@ function removeItem(it,silent){
   const i=S.edits.indexOf(it);if(i>=0)S.edits.splice(i,1);
   if(S.sel===it){S.sel=null;syncBox();updateProps()}
   if(S.editing===it)S.editing=null;
-  refreshRuns(S.pages[it.page-1]);
+  const pg=S.pages[it.page-1];
+  refreshRuns(pg);refreshGfxBoxes(pg);
   if(!silent)commit();
 }
 function removeSel(){const it=S.sel;if(!it)return;S.editing=null;removeItem(it);toast('Removed')}
@@ -1107,7 +1349,7 @@ function duplicateSel(){
   const c=clone(it);c.id=uid++;c.x+=16;
   if(c.y!=null)c.y+=16;
   if(c.by!=null)c.by+=16;
-  c.cover=null;
+  c.cover=null;c.gfxId=null;c.runId=null;
   S.edits.push(c);mount(c);select(c);commit();toast('Duplicated');
 }
 function reorderLayer(dir){
@@ -1150,7 +1392,7 @@ async function restore(s){
   S.sel=null;S.editing=null;
   S.edits=clone(s.edits);
   if(s.bytes!==S.bytes){busy(true,'Restoring…');try{await loadDoc(s.bytes)}finally{busy(false)}}
-  else{S.pages.forEach(pg=>{pg.L.items.innerHTML='';pg.L.svg.innerHTML=''});S.dom.clear();S.cov.clear();S.edits.forEach(mount);S.pages.forEach(refreshRuns)}
+  else{S.pages.forEach(pg=>{pg.L.items.innerHTML='';pg.L.svg.innerHTML=''});S.dom.clear();S.cov.clear();S.edits.forEach(mount);S.pages.forEach(pg=>{refreshRuns(pg);refreshGfxBoxes(pg)})}
   syncBox();updateProps();refreshUndo();saveDraft();
 }
 async function undo(){if(S.busy)return;deselect();if(S.hi<=0)return;S.hi--;await restore(S.hist[S.hi])}
@@ -1253,7 +1495,12 @@ $('imgReplace').onclick=()=>{if(S.sel&&S.sel.type==='image')$('replaceImgFile').
 $('replaceImgFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   const it=S.sel;if(!it||it.type!=='image')return;
-  try{const r=await rasterize(f);it.src=r.url;it.h=it.w*r.h/r.w;applyImgStyle(S.dom.get(it.id),it);syncBox();commit();toast('Replaced')}catch(err){toast('Error')}
+  try{
+    const r=await rasterize(f);
+    it.src=r.url;
+    it.h=it.w*r.h/r.w;
+    applyImgStyle(S.dom.get(it.id),it);syncBox();commit();toast('Replaced successfully');
+  }catch(err){toast('Could not replace image')}
 };
 
 $('patchColor').oninput=e=>{const it=S.sel;if(!it||it.type!=='patch')return;it.color=e.target.value;$('patchColSw').style.background=it.color;S.dom.get(it.id).style.background=it.color;commitSoon()};
@@ -1281,19 +1528,19 @@ function findRun(pg,p){
   return null;
 }
 
-function smartLiftGraphic(pg,x,y,w,h,offsetX=8,offsetY=8){
-  if(!pg.rendered||!pg.canvas.width){toast('Page rendering, try again');return}
+function liftGraphicObject(pg,x,y,w,h,gfxId=null){
+  if(!pg.rendered||!pg.canvas.width){toast('Page rendering, try again');return null}
   const k=pg.canvas.width/pg.w;
   const sx=Math.max(0,Math.floor(x*k)),sy=Math.max(0,Math.floor(y*k));
   const sw=Math.min(pg.canvas.width-sx,Math.ceil(w*k)),sh=Math.min(pg.canvas.height-sy,Math.ceil(h*k));
-  if(sw<4||sh<4)return;
+  if(sw<4||sh<4)return null;
 
   const raw=document.createElement('canvas');raw.width=sw;raw.height=sh;
   const rctx=raw.getContext('2d');
   rctx.drawImage(pg.canvas,sx,sy,sw,sh,0,0,sw,sh);
 
   let imgData;try{imgData=rctx.getImageData(0,0,sw,sh)}catch(err){imgData=null}
-  let outCanvas=raw,outW=w,outH=h,outX=x+offsetX,outY=y+offsetY;
+  let outCanvas=raw,outW=w,outH=h,outX=x,outY=y;
   const patchBg=sampleArea(pg,x,y,w,h);
 
   if(imgData){
@@ -1348,14 +1595,17 @@ function smartLiftGraphic(pg,x,y,w,h,offsetX=8,offsetY=8){
       const trimmed=document.createElement('canvas');trimmed.width=tw;trimmed.height=th;
       trimmed.getContext('2d').drawImage(raw,minX,minY,tw,th,0,0,tw,th);
       outCanvas=trimmed;outW=tw/k;outH=th/k;
-      outX=x+(minX/k)+offsetX;outY=y+(minY/k)+offsetY;
+      outX=x+(minX/k);outY=y+(minY/k);
     }
   }
 
-  const patch={id:uid++,type:'patch',page:pg.num,x,y,w,h,color:patchBg};
-  const img={id:uid++,type:'image',page:pg.num,x:outX,y:outY,w:outW,h:outH,src:outCanvas.toDataURL('image/png'),op:1,rot:0,fx:false,fy:false,blend:false};
-  S.edits.push(patch,img);mount(patch);mount(img);setTool('edit');select(img);commit();
-  toast('Seal/Logo lifted cleanly');
+  const img={
+    id:uid++,type:'image',page:pg.num,x:outX,y:outY,w:outW,h:outH,
+    src:outCanvas.toDataURL('image/png'),op:1,rot:0,fx:false,fy:false,blend:false,
+    cover:{x,y,w,h,c:patchBg},gfxId
+  };
+  S.edits.push(img);mount(img);refreshGfxBoxes(pg);select(img);
+  return img;
 }
 
 viewer.addEventListener('pointerdown',e=>{
@@ -1420,6 +1670,19 @@ viewer.addEventListener('pointerdown',e=>{
     return;
   }
 
+  const gfxEl=t.closest('.gfx-hit');
+  if(gfxEl&&pg.gfxBoxes){
+    e.preventDefault();
+    const g=pg.gfxBoxes[+gfxEl.dataset.g];
+    if(g){
+      const lifted=liftGraphicObject(pg,g.x,g.y,g.w,g.h,g.id);
+      if(lifted){
+        drag={...base,mode:'move',item:lifted,ox:lifted.x,oy:lifted.y};
+      }
+    }
+    return;
+  }
+
   const runEl=t.closest('.run');
   if(runEl){
     if(S.tool!=='edit')setTool('edit');
@@ -1438,10 +1701,10 @@ addEventListener('pointermove',e=>{
   const p=pt(d.pg,e);
   if(d.mode==='margin'){
     const pg=d.pg;
-    if(d.edge==='top')S.margins.top=Math.round(clamp(p.y,8,pg.h*.4));
-    else if(d.edge==='bottom')S.margins.bottom=Math.round(clamp(pg.h-p.y,8,pg.h*.4));
-    else if(d.edge==='left')S.margins.left=Math.round(clamp(p.x,8,pg.w*.4));
-    else if(d.edge==='right')S.margins.right=Math.round(clamp(pg.w-p.x,8,pg.w*.4));
+    if(d.edge==='top')S.margins.top=Math.round(clamp(p.y,0,pg.h*.4));
+    else if(d.edge==='bottom')S.margins.bottom=Math.round(clamp(pg.h-p.y,0,pg.h*.4));
+    else if(d.edge==='left')S.margins.left=Math.round(clamp(p.x,0,pg.w*.4));
+    else if(d.edge==='right')S.margins.right=Math.round(clamp(pg.w-p.x,0,pg.w*.4));
     syncAllMargins();
   }else if(d.mode==='rotate'&&d.moved){
     const it=d.item;
@@ -1492,6 +1755,7 @@ addEventListener('pointerup',e=>{
   else if(d.mode==='move'){
     if(d.moved)commit();
     else if(d.item.type==='text'&&S.sel===d.item)setTimeout(()=>startEdit(d.item,e),0);
+    else if(d.item.type==='image'&&!d.moved)toast('Selected logo/seal — use Replace, Rotate, or Resize');
   }else if(d.mode==='resize')commit();
   else if(d.mode==='run'){if(!d.moved)openRun(d.pg,d.run,e)}
   else if(d.mode==='newtext'){if(!d.moved)createText(d.pg,d.p0)}
@@ -1521,7 +1785,10 @@ addEventListener('pointerup',e=>{
     d.live.remove();
     if(d.moved){
       const x=Math.min(p.x,d.p0.x),y=Math.min(p.y,d.p0.y),w=Math.abs(p.x-d.p0.x),h=Math.abs(p.y-d.p0.y);
-      if(w>5&&h>5)smartLiftGraphic(d.pg,x,y,w,h);
+      if(w>5&&h>5){
+        const lifted=liftGraphicObject(d.pg,x,y,w,h);
+        if(lifted){lifted.x+=8;lifted.y+=8;applyImgStyle(S.dom.get(lifted.id),lifted);syncBox();setTool('edit');commit();toast('Seal/Logo lifted')}
+      }
     }
   }
 });
@@ -1736,6 +2003,7 @@ async function newBlank(){const d=await PDFDocument.create();d.addPage([595.28,8
 $('btnOpen').onclick=$('wOpen').onclick=()=>$('file').click();
 $('wBlank').onclick=newBlank;
 $('file').onchange=e=>{const f=e.target.files[0];e.target.value='';openFile(f)};
+$('mediaFile').onchange=e=>{const f=e.target.files[0];e.target.value='';openFile(f)};
 
 function stdFont(f,b,i){
   const m={Helvetica:['Helvetica','HelveticaBold','HelveticaOblique','HelveticaBoldOblique'],Times:['TimesRoman','TimesRomanBold','TimesRomanItalic','TimesRomanBoldItalic'],Courier:['Courier','CourierBold','CourierOblique','CourierBoldOblique']}[FAMS[f].std];
@@ -1800,6 +2068,7 @@ async function buildPdf(){
     }else if(e.type==='highlight'){
       g.p.drawRectangle({...rect(g,e.x,e.y,e.w,e.h),color:hex(e.color),opacity:.78,blendMode:BlendMode.Multiply,borderWidth:0});
     }else if(e.type==='image'){
+      if(e.cover)g.p.drawRectangle({...rect(g,e.cover.x,e.cover.y,e.cover.w,e.cover.h),color:hex(e.cover.c),borderWidth:0});
       const src=await prepareImageForPdf(e);
       const img=src.startsWith('data:image/jpeg')?await doc.embedJpg(src):await doc.embedPng(src);
       const cx=e.x+e.w/2,cy=e.y+e.h/2;
