@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=4.0, user-scalable=yes">
 <title>PDF Studio — Single-File Editor</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" onerror="window.__pdfjsFailed=true"></script>
+<script src="https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js" onerror="window.__pdfjsUnpkgFailed=true"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" onerror="window.__pdflibFailed=true"></script>
 <style>
   :root {
     --bg: #eef2f6;
@@ -14,7 +15,6 @@
     --text: #0f172a;
     --muted: #64748b;
     --accent: #2563eb;
-    --accent-soft: #eff6ff;
     --danger: #dc2626;
     --danger-soft: #fef2f2;
     --success: #16a34a;
@@ -44,7 +44,6 @@
     width: 100%;
   }
 
-  /* Header */
   .topbar {
     display: flex;
     align-items: center;
@@ -122,7 +121,6 @@
     border-color: #fca5a5;
   }
 
-  /* Tool Bar */
   .toolbar {
     display: flex;
     align-items: center;
@@ -147,7 +145,6 @@
     border-right: none;
   }
 
-  /* Property Bar */
   .propbar {
     display: flex;
     align-items: center;
@@ -180,7 +177,6 @@
     padding: 2px;
   }
 
-  /* Workspace */
   .workspace {
     position: relative;
     flex: 1;
@@ -237,7 +233,6 @@
     display: none;
   }
 
-  /* Editable / Movable / Resizable Items */
   .pdf-item {
     position: absolute;
     pointer-events: auto;
@@ -276,7 +271,7 @@
 
   .text-box-content.editing {
     cursor: text;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.92);
   }
 
   .image-box-content {
@@ -331,7 +326,6 @@
     border-radius: 5px;
   }
 
-  /* Footer */
   .footer-bar {
     display: flex;
     align-items: center;
@@ -358,6 +352,8 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease;
+    max-width: 92vw;
+    text-align: center;
   }
 
   .toast.show {
@@ -390,19 +386,17 @@
 </head>
 <body>
 <div class="app">
-  <!-- Top Header -->
   <div class="topbar">
     <div class="brand"><span class="brand-dot"></span>PDF Studio</div>
     <div class="top-actions">
       <button id="btnOpenPdf" type="button">Open PDF</button>
-      <input type="file" id="pdfFileInput" accept=".pdf,application/pdf" hidden>
+      <input type="file" id="pdfFileInput" accept=".pdf,application/pdf,*/*" hidden>
       <button id="btnAddImage" type="button">Add Image / Seal</button>
       <input type="file" id="imgFileInput" accept="image/*" hidden>
       <button id="btnExportPdf" type="button" class="primary">Save PDF</button>
     </div>
   </div>
 
-  <!-- Tool Ribbon -->
   <div class="toolbar">
     <div class="tool-group">
       <button id="toolText" type="button" class="active">Add Text</button>
@@ -417,7 +411,6 @@
     </div>
   </div>
 
-  <!-- Properties Bar -->
   <div class="propbar">
     <div class="prop-item">
       <span>Font:</span>
@@ -469,7 +462,6 @@
     </div>
   </div>
 
-  <!-- Main Workspace -->
   <div class="workspace" id="workspace">
     <div class="empty-state" id="emptyState">
       <h2>No PDF Loaded</h2>
@@ -486,7 +478,6 @@
     </div>
   </div>
 
-  <!-- Footer -->
   <div class="footer-bar">
     <div>
       <button id="prevPage" type="button">Prev</button>
@@ -505,10 +496,17 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  if (window.pdfjsLib) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  // Configure PDF.js worker with fallback CDN if primary CDN or worker fails
+  const PRIMARY_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const FALLBACK_WORKER = "https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+
+  function ensurePdfJsWorker(useFallback) {
+    if (!window.pdfjsLib) return false;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = useFallback ? FALLBACK_WORKER : PRIMARY_WORKER;
+    return true;
   }
+
+  ensurePdfJsWorker(false);
 
   const state = {
     pdfDoc: null,
@@ -573,7 +571,7 @@
     els.toast.textContent = msg;
     els.toast.classList.add("show");
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2000);
+    showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2600);
   }
 
   function ensurePageState(pageNum) {
@@ -640,37 +638,54 @@
   els.btnOpenPdf.addEventListener("click", triggerPdfPicker);
   els.btnEmptyOpenPdf.addEventListener("click", triggerPdfPicker);
 
+  async function openPdfBytes(rawBytes) {
+    if (!window.pdfjsLib) {
+      throw new Error("PDF.js library did not load (check network or script blocker)");
+    }
+
+    // Try with worker first; if worker fails in restricted WebView/sandbox, retry with disableWorker: true
+    let doc = null;
+    try {
+      ensurePdfJsWorker(false);
+      doc = await pdfjsLib.getDocument({ data: rawBytes.slice() }).promise;
+    } catch (workerErr) {
+      try {
+        ensurePdfJsWorker(true);
+        doc = await pdfjsLib.getDocument({ data: rawBytes.slice(), disableWorker: true }).promise;
+      } catch (fallbackErr) {
+        throw fallbackErr || workerErr;
+      }
+    }
+
+    state.pdfBytes = rawBytes.slice();
+    state.pdfDoc = doc;
+    state.totalPages = doc.numPages;
+    state.currentPage = 1;
+    state.pages = {};
+    state.history = [];
+    state.selectedId = null;
+
+    els.emptyState.style.display = "none";
+    els.zoomWrapper.style.display = "block";
+    await renderCurrentPage(false);
+    setTool("text");
+    showToast(`Loaded PDF (${state.totalPages} pages)`);
+  }
+
   els.pdfFileInput.addEventListener("change", async (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     try {
       const arrayBuffer = await file.arrayBuffer();
       const rawBytes = new Uint8Array(arrayBuffer);
-      state.pdfBytes = rawBytes.slice();
-
-      if (!window.pdfjsLib) {
-        showToast("PDF.js library failed to load");
+      if (!rawBytes.length) {
+        showToast("Selected file is empty");
         return;
       }
-
-      const loadingTask = pdfjsLib.getDocument({ data: rawBytes.slice() });
-      const doc = await loadingTask.promise;
-
-      state.pdfDoc = doc;
-      state.totalPages = doc.numPages;
-      state.currentPage = 1;
-      state.pages = {};
-      state.history = [];
-      state.selectedId = null;
-
-      els.emptyState.style.display = "none";
-      els.zoomWrapper.style.display = "block";
-      await renderCurrentPage(false);
-      setTool("text");
-      showToast(`Loaded PDF (${state.totalPages} pages)`);
+      await openPdfBytes(rawBytes);
     } catch (err) {
       console.error("PDF load error:", err);
-      showToast("Could not open PDF file");
+      showToast("Error opening PDF: " + (err && err.message ? err.message : "Invalid or blocked PDF"));
     }
   });
 
@@ -740,7 +755,6 @@
       const ctx = els.pdfCanvas.getContext("2d");
       const px = Math.max(0, Math.min(els.pdfCanvas.width - 1, Math.round(x)));
       const py = Math.max(0, Math.min(els.pdfCanvas.height - 1, Math.round(y)));
-      // Sample a small 5x5 neighborhood and average for clean background matching
       let rSum = 0, gSum = 0, bSum = 0, count = 0;
       for (let dy = -2; dy <= 2; dy++) {
         for (let dx = -2; dx <= 2; dx++) {
@@ -1074,7 +1088,6 @@
     }
   });
 
-  // Strong Eraser
   let isErasing = false;
   let lastErasePt = null;
 
@@ -1156,7 +1169,6 @@
     els.eraserCursor.style.display = "none";
   });
 
-  // Properties
   function applyToSelectedText(mutator) {
     const pState = ensurePageState(state.currentPage);
     const sel = pState.items.find((i) => i.id === state.selectedId && i.type === "text");
@@ -1295,6 +1307,10 @@
   els.btnExportPdf.addEventListener("click", async () => {
     if (!state.pdfDoc || !state.pdfBytes) {
       showToast("Open a PDF file first");
+      return;
+    }
+    if (!window.PDFLib) {
+      showToast("PDF-Lib failed to load");
       return;
     }
     showToast("Exporting PDF...");
