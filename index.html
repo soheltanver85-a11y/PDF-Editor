@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>PDF Studio — Text, Layers & Region Move/Copy</title>
+<title>PDF Studio</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -43,7 +43,7 @@
     height: 100%;
   }
 
-  /* Top Bar */
+  /* Single Clean Top Bar */
   .topbar {
     display: flex;
     align-items: center;
@@ -112,58 +112,6 @@
     height: 22px;
     background: var(--border);
     flex-shrink: 0;
-  }
-
-  /* Context / Tool Sub-bar */
-  .subbar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
-    background: #162032;
-    border-bottom: 1px solid var(--border);
-    overflow-x: auto;
-    scrollbar-width: none;
-    font-size: 12px;
-    z-index: 25;
-    flex-shrink: 0;
-  }
-  .subbar::-webkit-scrollbar { display: none; }
-
-  .subbar label {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  .subbar input[type="number"],
-  .subbar input[type="text"],
-  .subbar select {
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 7px;
-    font-size: 12px;
-  }
-  .subbar input[type="color"] {
-    width: 28px;
-    height: 24px;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: transparent;
-    cursor: pointer;
-  }
-
-  .hint-pill {
-    margin-left: auto;
-    color: var(--accent);
-    font-size: 11.5px;
-    white-space: nowrap;
-    padding-left: 8px;
   }
 
   /* Viewport / Canvas Stage */
@@ -254,9 +202,6 @@
     background: rgba(56, 189, 248, 0.18);
     outline: 1px dashed rgba(56, 189, 248, 0.8);
   }
-  .pdf-text-item.modified {
-    color: transparent;
-  }
 
   .custom-text-node {
     position: absolute;
@@ -269,6 +214,7 @@
     touch-action: none;
     white-space: pre-wrap;
     line-height: 1.2;
+    color: #111827;
   }
   .custom-text-node:hover,
   .custom-text-node.selected {
@@ -311,7 +257,7 @@
     gap: 6px;
   }
 
-  /* Whiteout / Erase patches (used when moving regions or covering old content) */
+  /* Whiteout / Erase patches (used when moving regions or replacing text) */
   .patch-layer {
     position: absolute;
     inset: 0;
@@ -320,7 +266,6 @@
   }
   .whiteout-patch {
     position: absolute;
-    background: #ffffff;
     pointer-events: none;
   }
 
@@ -442,7 +387,7 @@
   /* Toast / Status banner */
   .toast {
     position: fixed;
-    top: 96px;
+    top: 60px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 70;
@@ -485,14 +430,17 @@
 
     <div class="sep"></div>
 
-    <button class="btn active" id="modeTextBtn" type="button" title="Default Text Editing Mode">Edit Text</button>
-    <button class="btn" id="addTextBtn" type="button" title="Add a new movable text block">+ Text</button>
-    <button class="btn" id="modeRegionBtn" type="button" title="Select any region of the PDF to Copy, Move, or Crop">Select / Move / Copy Area</button>
+    <button class="btn active" id="modeTextBtn" type="button">Edit Text</button>
+    <button class="btn" id="addTextBtn" type="button">+ Text</button>
+    <button class="btn" id="modeRegionBtn" type="button">Select / Move / Copy Area</button>
+    <button class="btn" id="addImageBtn" type="button">Add Image / Logo / Seal</button>
+    <input type="file" id="imageInput" accept="image/*" hidden />
+    <button class="btn active" id="bgMatchBtn" type="button" title="Match seal/logo/region background to target area color">BG Match</button>
 
     <div class="sep"></div>
 
-    <button class="btn" id="addImageBtn" type="button" title="Insert Image, Logo, or Seal">Add Image / Logo / Seal</button>
-    <input type="file" id="imageInput" accept="image/*" hidden />
+    <button class="btn" id="undoBtn" type="button" disabled>Undo</button>
+    <button class="btn danger" id="deleteSelectedBtn" type="button" disabled>Delete</button>
 
     <div class="sep"></div>
 
@@ -509,26 +457,7 @@
 
     <div class="sep"></div>
 
-    <button class="btn danger" id="deleteSelectedBtn" type="button" disabled>Delete</button>
     <button class="btn primary" id="exportPdfBtn" type="button" disabled>Save PDF</button>
-  </div>
-
-  <!-- Sub-toolbar for Style & Controls -->
-  <div class="subbar" id="subbar">
-    <label>Size
-      <input type="number" id="fontSizeInput" min="8" max="120" value="16" style="width:58px;" />
-    </label>
-    <label>Color
-      <input type="color" id="colorInput" value="#111827" />
-    </label>
-    <button class="btn" id="boldBtn" type="button" style="padding:4px 8px;"><b>B</b></button>
-    <button class="btn" id="italicBtn" type="button" style="padding:4px 8px;"><i>I</i></button>
-    <label>Opacity
-      <input type="range" id="opacityInput" min="15" max="100" value="100" style="width:68px;" />
-    </label>
-    <button class="btn" id="bringFrontBtn" type="button" style="padding:4px 8px;">Front</button>
-    <button class="btn" id="sendBackBtn" type="button" style="padding:4px 8px;">Back</button>
-    <span class="hint-pill" id="modeHint">Text Mode: Tap any text to edit, or drag placed text/layers. Two fingers to pinch-zoom.</span>
   </div>
 
   <!-- Main Viewport -->
@@ -536,9 +465,9 @@
     <div class="empty-state" id="emptyState">
       <h2>Open a PDF to Start Editing</h2>
       <p>
-        Text editing is active by default. You can also add draggable &amp; rotatable images, logos, and seals,
-        select any specific region of the PDF to <strong>Copy</strong>, <strong>Move</strong>, or <strong>Crop</strong>,
-        and pinch with two fingers to zoom smoothly.
+        Edit text directly, add seals/logos with automatic background matching,
+        select any region to <strong>Copy</strong> or <strong>Move</strong>, undo changes anytime,
+        and pinch with two fingers to zoom.
       </p>
       <button class="btn active" id="emptyOpenBtn" type="button" style="padding:10px 18px; font-size:14px;">
         Choose PDF File
@@ -561,7 +490,7 @@
 
   <!-- Action bar when a region rectangle is selected -->
   <div class="region-action-bar" id="regionActionBar">
-    <span style="font-size:12px; color:var(--muted);">Selected Region:</span>
+    <span style="font-size:12px; color:var(--muted);">Region:</span>
     <button class="btn active" id="copyRegionBtn" type="button">Copy &amp; Place</button>
     <button class="btn" id="moveRegionBtn" type="button" style="background:#d97706; border-color:#f59e0b; color:#fff;">Move Region</button>
     <button class="btn" id="clipboardRegionBtn" type="button">Copy to Clipboard</button>
@@ -582,7 +511,6 @@
   <div class="toast" id="toast"></div>
 </div>
 
-<!-- Load PDF.js and pdf-lib with fallback -->
 <script id="pdfjs-script" src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script id="pdflib-script" src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 
@@ -631,7 +559,7 @@
     }
 
     if (!window.pdfjsLib || !window.PDFLib) {
-      throw new Error("Could not load PDF libraries. Please check your internet connection.");
+      throw new Error("Could not load PDF libraries.");
     }
   }
 
@@ -645,6 +573,9 @@
   const modeRegionBtn = document.getElementById("modeRegionBtn");
   const addImageBtn = document.getElementById("addImageBtn");
   const imageInput = document.getElementById("imageInput");
+  const bgMatchBtn = document.getElementById("bgMatchBtn");
+  const undoBtn = document.getElementById("undoBtn");
+  const deleteSelectedBtn = document.getElementById("deleteSelectedBtn");
   const prevPageBtn = document.getElementById("prevPageBtn");
   const nextPageBtn = document.getElementById("nextPageBtn");
   const pageIndicator = document.getElementById("pageIndicator");
@@ -652,17 +583,7 @@
   const zoomInBtn = document.getElementById("zoomInBtn");
   const resetZoomBtn = document.getElementById("resetZoomBtn");
   const zoomLabel = document.getElementById("zoomLabel");
-  const deleteSelectedBtn = document.getElementById("deleteSelectedBtn");
   const exportPdfBtn = document.getElementById("exportPdfBtn");
-
-  const fontSizeInput = document.getElementById("fontSizeInput");
-  const colorInput = document.getElementById("colorInput");
-  const boldBtn = document.getElementById("boldBtn");
-  const italicBtn = document.getElementById("italicBtn");
-  const opacityInput = document.getElementById("opacityInput");
-  const bringFrontBtn = document.getElementById("bringFrontBtn");
-  const sendBackBtn = document.getElementById("sendBackBtn");
-  const modeHint = document.getElementById("modeHint");
 
   const viewport = document.getElementById("viewport");
   const emptyState = document.getElementById("emptyState");
@@ -690,7 +611,7 @@
   const popoverApplyBtn = document.getElementById("popoverApplyBtn");
   const toastEl = document.getElementById("toast");
 
-  // Application State
+  // State
   let pdfBytes = null;
   let pdfDoc = null;
   let totalPages = 0;
@@ -700,26 +621,25 @@
   let pageWidthPx = 800;
   let pageHeightPx = 1100;
 
-  // Mode: "text" (default) | "region"
-  let currentMode = "text";
+  let currentMode = "text"; // "text" | "region"
+  let bgMatchEnabled = true;
 
-  // Per-page state store: pageNum -> { patches: [], textEdits: {}, customTexts: [], objects: [], zCounter: 20 }
+  // Per-page state: pageNum -> { patches, textEdits, customTexts, objects, zCounter }
   const pageStateMap = new Map();
 
-  // Currently selected item: { type: "customText" | "object", id: string } | null
-  let selectedItem = null;
+  // Undo history stack (stores deep snapshots of pageStateMap + currentPage)
+  const undoStack = [];
+  const MAX_UNDO = 40;
 
-  // Active editing target inside popover
+  let selectedItem = null; // { type: "customText" | "object", id: string } | null
   let activeEditTarget = null;
-  // { kind: "pdfText", itemKey, x, y, width, height, fontSize, initialText }
-  // { kind: "customText", id }
-
-  // Region selection box in unzoomed stage coordinates
   let selectedRect = null; // { x, y, w, h }
 
-  // Toast helper
+  // Cache of matched dataUrls keyed by `${objId}_${bgMatchEnabled}_${roundedPos}`
+  const matchedImageCache = new Map();
+
   let toastTimer = null;
-  function showToast(msg, duration = 2400) {
+  function showToast(msg, duration = 2200) {
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
@@ -734,10 +654,10 @@
   function getPageState(pageNum = currentPage) {
     if (!pageStateMap.has(pageNum)) {
       pageStateMap.set(pageNum, {
-        patches: [],       // { id, x, y, w, h }
-        textEdits: {},     // key -> { text, x, y, w, h, fontSize, color, bold, italic }
-        customTexts: [],   // { id, text, x, y, fontSize, color, bold, italic, opacity, rotation, zIndex }
-        objects: [],       // { id, kind: "image"|"regionCopy", dataUrl, x, y, w, h, opacity, rotation, zIndex }
+        patches: [],
+        textEdits: {},
+        customTexts: [],
+        objects: [],
         zCounter: 20
       });
     }
@@ -749,18 +669,65 @@
     return st.zCounter;
   }
 
+  function pushUndoSnapshot() {
+    const serialized = {};
+    pageStateMap.forEach((val, key) => {
+      serialized[key] = JSON.parse(JSON.stringify(val));
+    });
+    undoStack.push({
+      page: currentPage,
+      states: serialized
+    });
+    if (undoStack.length > MAX_UNDO) {
+      undoStack.shift();
+    }
+    updateUndoButtonState();
+  }
+
+  function updateUndoButtonState() {
+    undoBtn.disabled = undoStack.length === 0;
+  }
+
+  undoBtn.addEventListener("click", () => {
+    if (undoStack.length === 0) return;
+    const snap = undoStack.pop();
+    pageStateMap.clear();
+    Object.entries(snap.states).forEach(([k, v]) => {
+      pageStateMap.set(parseInt(k, 10), v);
+    });
+    selectedItem = null;
+    closeTextPopover();
+    clearRegionSelection();
+    matchedImageCache.clear();
+    updateUndoButtonState();
+
+    if (snap.page !== currentPage) {
+      currentPage = snap.page;
+      updateNavButtons();
+      renderPage(currentPage, false);
+    } else {
+      renderOverlaysForPage(currentPage);
+    }
+    showToast("Reverted to previous state");
+  });
+
+  bgMatchBtn.addEventListener("click", () => {
+    bgMatchEnabled = !bgMatchEnabled;
+    bgMatchBtn.classList.toggle("active", bgMatchEnabled);
+    matchedImageCache.clear();
+    renderOverlaysForPage(currentPage);
+    showToast(bgMatchEnabled ? "Background matching ON" : "Background matching OFF");
+  });
+
   function setMode(mode) {
     currentMode = mode;
     appEl.setAttribute("data-mode", mode);
     modeTextBtn.classList.toggle("active", mode === "text");
     modeRegionBtn.classList.toggle("active", mode === "region");
-
     if (mode === "text") {
       clearRegionSelection();
-      modeHint.textContent = "Text Mode: Tap any PDF text to edit, drag placed items, or pinch with 2 fingers to zoom.";
     } else {
       closeTextPopover();
-      modeHint.textContent = "Region Mode: Drag a box over any part of the PDF to Copy, Move, or Crop it.";
     }
   }
 
@@ -786,9 +753,7 @@
     zoomFactor = Math.max(0.4, +(zoomFactor - 0.15).toFixed(2));
     updateZoomUI();
   });
-  resetZoomBtn.addEventListener("click", () => {
-    fitToViewport();
-  });
+  resetZoomBtn.addEventListener("click", () => fitToViewport());
 
   function fitToViewport() {
     if (!pdfDoc) return;
@@ -797,15 +762,13 @@
     updateZoomUI();
   }
 
-  // Two-finger pinch-to-zoom on viewport
+  // Two-finger pinch-to-zoom
   let pinchStartDist = 0;
   let pinchStartZoom = 1;
   let isPinching = false;
 
   function getTouchDist(t1, t2) {
-    const dx = t1.clientX - t2.clientX;
-    const dy = t1.clientY - t2.clientY;
-    return Math.hypot(dx, dy);
+    return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
   }
 
   viewport.addEventListener("touchstart", (e) => {
@@ -821,20 +784,17 @@
       e.preventDefault();
       const dist = getTouchDist(e.touches[0], e.touches[1]);
       if (pinchStartDist > 0) {
-        const ratio = dist / pinchStartDist;
-        zoomFactor = Math.max(0.4, Math.min(3.5, +(pinchStartZoom * ratio).toFixed(2)));
+        zoomFactor = Math.max(0.4, Math.min(3.5, +(pinchStartZoom * (dist / pinchStartDist)).toFixed(2)));
         updateZoomUI();
       }
     }
   }, { passive: false });
 
   viewport.addEventListener("touchend", (e) => {
-    if (e.touches.length < 2) {
-      isPinching = false;
-    }
+    if (e.touches.length < 2) isPinching = false;
   }, { passive: true });
 
-  // Open PDF handlers
+  // Open PDF
   openPdfBtn.addEventListener("click", () => pdfInput.click());
   emptyOpenBtn.addEventListener("click", () => pdfInput.click());
 
@@ -849,13 +809,14 @@
       const arrayBuf = await file.arrayBuffer();
       pdfBytes = new Uint8Array(arrayBuf);
 
-      // Clone bytes for pdf.js so pdf-lib retains untouched original bytes
-      const jsBytes = pdfBytes.slice(0);
-      const loadingTask = window.pdfjsLib.getDocument({ data: jsBytes });
+      const loadingTask = window.pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
       pdfDoc = await loadingTask.promise;
       totalPages = pdfDoc.numPages;
       currentPage = 1;
       pageStateMap.clear();
+      undoStack.length = 0;
+      matchedImageCache.clear();
+      updateUndoButtonState();
       selectedItem = null;
       closeTextPopover();
       clearRegionSelection();
@@ -867,7 +828,7 @@
 
       await renderPage(currentPage, true);
       setMode("text");
-      showToast("PDF loaded. Text editing mode is active.");
+      showToast("PDF loaded");
     } catch (err) {
       console.error(err);
       emptyState.style.display = "block";
@@ -905,7 +866,143 @@
     }
   });
 
-  // Render PDF page + text layer + patches + custom texts + floating layers
+  // Sample average/dominant background color of the PDF canvas at a given box (x, y, w, h)
+  function sampleTargetBackgroundColor(x, y, w, h) {
+    try {
+      const ctx = pdfCanvas.getContext("2d");
+      const sx = Math.max(0, Math.min(pageWidthPx - 1, Math.round(x)));
+      const sy = Math.max(0, Math.min(pageHeightPx - 1, Math.round(y)));
+      const sw = Math.max(1, Math.min(pageWidthPx - sx, Math.round(w)));
+      const sh = Math.max(1, Math.min(pageHeightPx - sy, Math.round(h)));
+
+      // Sample points around perimeter & interior so we get the underlying photo/surface tone
+      const imgData = ctx.getImageData(sx, sy, sw, sh).data;
+      const buckets = new Map();
+
+      for (let i = 0; i < imgData.length; i += 16) {
+        const r = imgData[i];
+        const g = imgData[i + 1];
+        const b = imgData[i + 2];
+        const a = imgData[i + 3];
+        if (a < 30) continue;
+        // Quantize to 16-step buckets to find dominant background color
+        const qr = Math.round(r / 16) * 16;
+        const qg = Math.round(g / 16) * 16;
+        const qb = Math.round(b / 16) * 16;
+        const key = `${qr},${qg},${qb}`;
+        const prev = buckets.get(key);
+        if (!prev) {
+          buckets.set(key, { count: 1, r, g, b });
+        } else {
+          prev.count += 1;
+          prev.r += r;
+          prev.g += g;
+          prev.b += b;
+        }
+      }
+
+      let best = null;
+      buckets.forEach((v) => {
+        if (!best || v.count > best.count) best = v;
+      });
+
+      if (!best || best.count === 0) {
+        return { r: 255, g: 255, b: 255, css: "#ffffff" };
+      }
+
+      const r = Math.round(best.r / best.count);
+      const g = Math.round(best.g / best.count);
+      const b = Math.round(best.b / best.count);
+      return {
+        r,
+        g,
+        b,
+        css: `rgb(${r}, ${g}, ${b})`
+      };
+    } catch (_) {
+      return { r: 255, g: 255, b: 255, css: "#ffffff" };
+    }
+  }
+
+  // Process a seal/logo/image/region so its light/paper background becomes transparent or matches the target background color
+  function buildBgMatchedDataUrl(baseDataUrl, targetBg, cacheKey) {
+    if (!bgMatchEnabled) return Promise.resolve(baseDataUrl);
+    if (matchedImageCache.has(cacheKey)) {
+      return Promise.resolve(matchedImageCache.get(cacheKey));
+    }
+
+    return loadImageElement(baseDataUrl).then((img) => {
+      const c = document.createElement("canvas");
+      const w = Math.max(1, img.naturalWidth || img.width || 100);
+      const h = Math.max(1, img.naturalHeight || img.height || 100);
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      // Detect corner background tone of the uploaded seal/logo/region
+      const corners = [
+        0,
+        (w - 1) * 4,
+        (h - 1) * w * 4,
+        ((h - 1) * w + (w - 1)) * 4
+      ];
+      let srcBgR = 255, srcBgG = 255, srcBgB = 255, validCorners = 0;
+      let accR = 0, accG = 0, accB = 0;
+      corners.forEach((idx) => {
+        if (idx >= 0 && idx + 3 < data.length && data[idx + 3] > 20) {
+          accR += data[idx];
+          accG += data[idx + 1];
+          accB += data[idx + 2];
+          validCorners++;
+        }
+      });
+      if (validCorners > 0) {
+        srcBgR = accR / validCorners;
+        srcBgG = accG / validCorners;
+        srcBgB = accB / validCorners;
+      }
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        const a = data[i + 3];
+        if (a === 0) continue;
+
+        // Distance from detected source background color (white/paper/light background)
+        const distFromBg = Math.hypot(r - srcBgR, g - srcBgG, b - srcBgB);
+        const brightness = (r + g + b) / 3;
+
+        // If pixel is near background or very bright white paper, key out / blend with target background
+        if (distFromBg < 42 || (srcBgR > 215 && srcBgG > 215 && srcBgB > 215 && brightness > 232)) {
+          const softFactor = Math.min(1, Math.max(0, distFromBg / 42));
+          // Feather alpha smoothly for clean anti-aliased edges on seals/logos
+          data[i + 3] = Math.round(a * softFactor * 0.25);
+        } else if (distFromBg < 72) {
+          const t = (distFromBg - 42) / 30;
+          data[i + 3] = Math.round(a * (0.25 + 0.75 * t));
+        }
+
+        // Subtle color harmony tint toward target background on semi-transparent / light edges
+        if (data[i + 3] > 0) {
+          const blendWeight = 0.14 * (1 - Math.min(1, distFromBg / 160));
+          data[i] = Math.min(255, Math.max(0, Math.round(r * (1 - blendWeight) + targetBg.r * blendWeight)));
+          data[i + 1] = Math.min(255, Math.max(0, Math.round(g * (1 - blendWeight) + targetBg.g * blendWeight)));
+          data[i + 2] = Math.min(255, Math.max(0, Math.round(b * (1 - blendWeight) + targetBg.b * blendWeight)));
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      const outUrl = c.toDataURL("image/png");
+      matchedImageCache.set(cacheKey, outUrl);
+      return outUrl;
+    }).catch(() => baseDataUrl);
+  }
+
   async function renderPage(pageNum, shouldFit) {
     if (!pdfDoc) return;
     const page = await pdfDoc.getPage(pageNum);
@@ -925,7 +1022,6 @@
       viewport: viewportUnscaled
     }).promise;
 
-    // Build clickable text layer from PDF text content
     textLayer.innerHTML = "";
     const textContent = await page.getTextContent();
     const st = getPageState(pageNum);
@@ -962,9 +1058,6 @@
           w: Math.max(width, 60),
           h: height,
           fontSize: existingEdit ? existingEdit.fontSize : Math.round(fontHeight),
-          color: existingEdit ? existingEdit.color : colorInput.value,
-          bold: existingEdit ? existingEdit.bold : false,
-          italic: existingEdit ? existingEdit.italic : false,
           initialText: existingEdit ? existingEdit.text : item.str,
           clientX: ev.clientX,
           clientY: ev.clientY
@@ -974,7 +1067,7 @@
       textLayer.appendChild(span);
     });
 
-    renderOverlaysForPage(pageNum);
+    await renderOverlaysForPage(pageNum);
     if (shouldFit) {
       fitToViewport();
     } else {
@@ -982,10 +1075,10 @@
     }
   }
 
-  function renderOverlaysForPage(pageNum) {
+  async function renderOverlaysForPage(pageNum) {
     const st = getPageState(pageNum);
 
-    // 1. Patches (whiteout blocks from moving regions or replacing text)
+    // 1. Patches (whiteout or background-matched patches)
     patchLayer.innerHTML = "";
     st.patches.forEach((p) => {
       const div = document.createElement("div");
@@ -994,21 +1087,29 @@
       div.style.top = p.y + "px";
       div.style.width = p.w + "px";
       div.style.height = p.h + "px";
+      if (bgMatchEnabled) {
+        const bgSample = sampleTargetBackgroundColor(p.x, p.y, p.w, p.h);
+        div.style.background = bgSample.css;
+      } else {
+        div.style.background = "#ffffff";
+      }
       patchLayer.appendChild(div);
     });
 
-    // 2. Object layer: edited PDF text overlays, custom text nodes, and image/logo/seal/region layers
+    // 2. Object layer
     objectLayer.innerHTML = "";
 
     // Edited PDF texts
     Object.entries(st.textEdits).forEach(([key, ed]) => {
-      // Cover original text slightly with white patch if text changed
       const cover = document.createElement("div");
       cover.className = "whiteout-patch";
       cover.style.left = (ed.x - 1) + "px";
       cover.style.top = (ed.y - 1) + "px";
       cover.style.width = (ed.w + 4) + "px";
       cover.style.height = (ed.h + 3) + "px";
+      cover.style.background = bgMatchEnabled
+        ? sampleTargetBackgroundColor(ed.x, ed.y, ed.w, ed.h).css
+        : "#ffffff";
       objectLayer.appendChild(cover);
 
       const node = document.createElement("div");
@@ -1016,9 +1117,6 @@
       node.style.left = ed.x + "px";
       node.style.top = ed.y + "px";
       node.style.fontSize = ed.fontSize + "px";
-      node.style.color = ed.color;
-      node.style.fontWeight = ed.bold ? "700" : "400";
-      node.style.fontStyle = ed.italic ? "italic" : "normal";
       node.style.zIndex = ed.zIndex || 12;
       node.textContent = ed.text;
 
@@ -1036,14 +1134,11 @@
           w: ed.w,
           h: ed.h,
           fontSize: ed.fontSize,
-          color: ed.color,
-          bold: ed.bold,
-          italic: ed.italic,
           initialText: ed.text,
           clientX: 120,
           clientY: 140
         });
-      });
+      }, true);
 
       objectLayer.appendChild(node);
     });
@@ -1055,15 +1150,10 @@
       node.style.left = ct.x + "px";
       node.style.top = ct.y + "px";
       node.style.fontSize = ct.fontSize + "px";
-      node.style.color = ct.color;
-      node.style.opacity = (ct.opacity ?? 100) / 100;
-      node.style.fontWeight = ct.bold ? "700" : "400";
-      node.style.fontStyle = ct.italic ? "italic" : "normal";
       node.style.transform = `rotate(${ct.rotation || 0}deg)`;
       node.style.zIndex = ct.zIndex || 15;
       node.textContent = ct.text;
 
-      // Resize handle adjusts font size smoothly
       const rh = document.createElement("div");
       rh.className = "resize-handle";
       attachResizeFontHandle(rh, ct, node);
@@ -1074,7 +1164,6 @@
         if (e.target === rh) return;
         e.stopPropagation();
         selectItem({ type: "customText", id: ct.id });
-        syncToolbarWithSelection();
       });
 
       node.addEventListener("dblclick", (e) => {
@@ -1093,13 +1182,13 @@
         ct.y += dy;
         node.style.left = ct.x + "px";
         node.style.top = ct.y + "px";
-      }, null);
+      }, null, true);
 
       objectLayer.appendChild(node);
     });
 
-    // Floating Images / Logos / Seals / Moved & Copied Regions
-    st.objects.forEach((obj) => {
+    // Floating Images / Logos / Seals / Moved & Copied Regions with Background Matching
+    for (const obj of st.objects) {
       const isSel = selectedItem && selectedItem.type === "object" && selectedItem.id === obj.id;
       const box = document.createElement("div");
       box.className = "float-item" + (isSel ? " selected" : "");
@@ -1107,24 +1196,27 @@
       box.style.top = obj.y + "px";
       box.style.width = obj.w + "px";
       box.style.height = obj.h + "px";
-      box.style.opacity = (obj.opacity ?? 100) / 100;
       box.style.transform = `rotate(${obj.rotation || 0}deg)`;
       box.style.zIndex = obj.zIndex || 15;
 
+      const targetBg = sampleTargetBackgroundColor(obj.x, obj.y, obj.w, obj.h);
+      const qx = Math.round(obj.x / 12) * 12;
+      const qy = Math.round(obj.y / 12) * 12;
+      const cacheKey = `${obj.id}_${bgMatchEnabled}_${qx}_${qy}`;
+      const displaySrc = await buildBgMatchedDataUrl(obj.dataUrl, targetBg, cacheKey);
+
       const img = document.createElement("img");
-      img.src = obj.dataUrl;
+      img.src = displaySrc;
       img.draggable = false;
       box.appendChild(img);
 
       const rotHandle = document.createElement("div");
       rotHandle.className = "rotate-handle";
-      rotHandle.title = "Rotate";
       attachRotateHandle(rotHandle, obj, box);
       box.appendChild(rotHandle);
 
       const resHandle = document.createElement("div");
       resHandle.className = "resize-handle";
-      resHandle.title = "Resize";
       attachResizeBoxHandle(resHandle, obj, box);
       box.appendChild(resHandle);
 
@@ -1132,8 +1224,8 @@
         if (currentMode === "region") return;
         if (e.target === resHandle || e.target === rotHandle) return;
         e.stopPropagation();
+        pushUndoSnapshot();
         selectItem({ type: "object", id: obj.id });
-        syncToolbarWithSelection();
 
         const startX = e.clientX;
         const startY = e.clientY;
@@ -1148,21 +1240,28 @@
           box.style.left = obj.x + "px";
           box.style.top = obj.y + "px";
         };
-        const onUp = () => {
+        const onUp = async () => {
           window.removeEventListener("pointermove", onMove);
           window.removeEventListener("pointerup", onUp);
+          if (bgMatchEnabled) {
+            const newBg = sampleTargetBackgroundColor(obj.x, obj.y, obj.w, obj.h);
+            const nqx = Math.round(obj.x / 12) * 12;
+            const nqy = Math.round(obj.y / 12) * 12;
+            const nKey = `${obj.id}_true_${nqx}_${nqy}`;
+            img.src = await buildBgMatchedDataUrl(obj.dataUrl, newBg, nKey);
+          }
         };
         window.addEventListener("pointermove", onMove);
         window.addEventListener("pointerup", onUp);
       });
 
       objectLayer.appendChild(box);
-    });
+    }
 
     updateDeleteButtonState();
   }
 
-  function makeDraggableText(el, onDelta, onTapWhenNoDrag) {
+  function makeDraggableText(el, onDelta, onTapWhenNoDrag, recordUndoOnDrag = false) {
     el.addEventListener("pointerdown", (e) => {
       if (currentMode !== "text") return;
       if (e.target.classList && e.target.classList.contains("resize-handle")) return;
@@ -1171,12 +1270,19 @@
       const startX = e.clientX;
       const startY = e.clientY;
       let moved = false;
+      let undoSaved = false;
       let lastX = startX;
       let lastY = startY;
 
       const onMove = (ev) => {
         const totalDist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
-        if (totalDist > 4) moved = true;
+        if (totalDist > 4) {
+          moved = true;
+          if (recordUndoOnDrag && !undoSaved) {
+            pushUndoSnapshot();
+            undoSaved = true;
+          }
+        }
         if (!moved) return;
         const dx = (ev.clientX - lastX) / zoomFactor;
         const dy = (ev.clientY - lastY) / zoomFactor;
@@ -1201,6 +1307,7 @@
   function attachResizeBoxHandle(handle, obj, box) {
     handle.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
+      pushUndoSnapshot();
       const startX = e.clientX;
       const startY = e.clientY;
       const origW = obj.w;
@@ -1229,6 +1336,7 @@
   function attachResizeFontHandle(handle, ct, node) {
     handle.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
+      pushUndoSnapshot();
       const startY = e.clientY;
       const origSize = ct.fontSize;
 
@@ -1236,7 +1344,6 @@
         const dy = (ev.clientY - startY) / zoomFactor;
         ct.fontSize = Math.max(8, Math.min(140, Math.round(origSize + dy * 0.4)));
         node.style.fontSize = ct.fontSize + "px";
-        fontSizeInput.value = ct.fontSize;
       };
 
       const onUp = () => {
@@ -1251,6 +1358,7 @@
   function attachRotateHandle(handle, obj, box) {
     handle.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
+      pushUndoSnapshot();
       const rect = box.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
@@ -1280,106 +1388,9 @@
     deleteSelectedBtn.disabled = !selectedItem;
   }
 
-  function syncToolbarWithSelection() {
-    if (!selectedItem) return;
-    const st = getPageState(currentPage);
-    if (selectedItem.type === "customText") {
-      const ct = st.customTexts.find((x) => x.id === selectedItem.id);
-      if (ct) {
-        fontSizeInput.value = ct.fontSize;
-        colorInput.value = ct.color;
-        opacityInput.value = ct.opacity ?? 100;
-        boldBtn.classList.toggle("active", !!ct.bold);
-        italicBtn.classList.toggle("active", !!ct.italic);
-      }
-    } else if (selectedItem.type === "object") {
-      const obj = st.objects.find((x) => x.id === selectedItem.id);
-      if (obj) {
-        opacityInput.value = obj.opacity ?? 100;
-      }
-    }
-  }
-
-  // Style controls
-  fontSizeInput.addEventListener("change", () => {
-    const val = Math.max(8, Math.min(140, parseInt(fontSizeInput.value, 10) || 16));
-    fontSizeInput.value = val;
-    if (!selectedItem) return;
-    const st = getPageState(currentPage);
-    if (selectedItem.type === "customText") {
-      const ct = st.customTexts.find((x) => x.id === selectedItem.id);
-      if (ct) { ct.fontSize = val; renderOverlaysForPage(currentPage); }
-    }
-  });
-
-  colorInput.addEventListener("input", () => {
-    if (!selectedItem) return;
-    const st = getPageState(currentPage);
-    if (selectedItem.type === "customText") {
-      const ct = st.customTexts.find((x) => x.id === selectedItem.id);
-      if (ct) { ct.color = colorInput.value; renderOverlaysForPage(currentPage); }
-    }
-  });
-
-  boldBtn.addEventListener("click", () => {
-    boldBtn.classList.toggle("active");
-    if (!selectedItem) return;
-    const st = getPageState(currentPage);
-    if (selectedItem.type === "customText") {
-      const ct = st.customTexts.find((x) => x.id === selectedItem.id);
-      if (ct) { ct.bold = boldBtn.classList.contains("active"); renderOverlaysForPage(currentPage); }
-    }
-  });
-
-  italicBtn.addEventListener("click", () => {
-    italicBtn.classList.toggle("active");
-    if (!selectedItem) return;
-    const st = getPageState(currentPage);
-    if (selectedItem.type === "customText") {
-      const ct = st.customTexts.find((x) => x.id === selectedItem.id);
-      if (ct) { ct.italic = italicBtn.classList.contains("active"); renderOverlaysForPage(currentPage); }
-    }
-  });
-
-  opacityInput.addEventListener("input", () => {
-    const op = parseInt(opacityInput.value, 10);
-    if (!selectedItem) return;
-    const st = getPageState(currentPage);
-    if (selectedItem.type === "customText") {
-      const ct = st.customTexts.find((x) => x.id === selectedItem.id);
-      if (ct) { ct.opacity = op; renderOverlaysForPage(currentPage); }
-    } else if (selectedItem.type === "object") {
-      const obj = st.objects.find((x) => x.id === selectedItem.id);
-      if (obj) { obj.opacity = op; renderOverlaysForPage(currentPage); }
-    }
-  });
-
-  bringFrontBtn.addEventListener("click", () => {
-    if (!selectedItem) return;
-    const st = getPageState(currentPage);
-    if (selectedItem.type === "customText") {
-      const ct = st.customTexts.find((x) => x.id === selectedItem.id);
-      if (ct) { ct.zIndex = nextZ(st); renderOverlaysForPage(currentPage); }
-    } else if (selectedItem.type === "object") {
-      const obj = st.objects.find((x) => x.id === selectedItem.id);
-      if (obj) { obj.zIndex = nextZ(st); renderOverlaysForPage(currentPage); }
-    }
-  });
-
-  sendBackBtn.addEventListener("click", () => {
-    if (!selectedItem) return;
-    const st = getPageState(currentPage);
-    if (selectedItem.type === "customText") {
-      const ct = st.customTexts.find((x) => x.id === selectedItem.id);
-      if (ct) { ct.zIndex = 8; renderOverlaysForPage(currentPage); }
-    } else if (selectedItem.type === "object") {
-      const obj = st.objects.find((x) => x.id === selectedItem.id);
-      if (obj) { obj.zIndex = 8; renderOverlaysForPage(currentPage); }
-    }
-  });
-
   deleteSelectedBtn.addEventListener("click", () => {
     if (!selectedItem) return;
+    pushUndoSnapshot();
     const st = getPageState(currentPage);
     if (selectedItem.type === "customText") {
       st.customTexts = st.customTexts.filter((x) => x.id !== selectedItem.id);
@@ -1388,15 +1399,16 @@
     }
     selectedItem = null;
     renderOverlaysForPage(currentPage);
-    showToast("Selected item removed");
+    showToast("Deleted");
   });
 
   // Add new text block
   addTextBtn.addEventListener("click", () => {
     if (!pdfDoc) {
-      showToast("Please open a PDF first");
+      showToast("Open a PDF first");
       return;
     }
+    pushUndoSnapshot();
     setMode("text");
     const st = getPageState(currentPage);
     const id = "ct_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
@@ -1405,11 +1417,7 @@
       text: "New Text",
       x: Math.round(pageWidthPx * 0.15),
       y: Math.round(pageHeightPx * 0.15),
-      fontSize: parseInt(fontSizeInput.value, 10) || 18,
-      color: colorInput.value,
-      bold: boldBtn.classList.contains("active"),
-      italic: italicBtn.classList.contains("active"),
-      opacity: 100,
+      fontSize: 18,
       rotation: 0,
       zIndex: nextZ(st)
     };
@@ -1428,7 +1436,7 @@
   // Add image / logo / seal
   addImageBtn.addEventListener("click", () => {
     if (!pdfDoc) {
-      showToast("Please open a PDF first");
+      showToast("Open a PDF first");
       return;
     }
     imageInput.click();
@@ -1442,6 +1450,7 @@
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
+        pushUndoSnapshot();
         setMode("text");
         const st = getPageState(currentPage);
         const maxW = Math.min(220, pageWidthPx * 0.35);
@@ -1457,24 +1466,23 @@
           y: Math.round((pageHeightPx - h) / 2),
           w,
           h,
-          opacity: parseInt(opacityInput.value, 10) || 100,
           rotation: 0,
           zIndex: nextZ(st)
         };
         st.objects.push(obj);
         selectedItem = { type: "object", id };
         renderOverlaysForPage(currentPage);
-        showToast("Image / Logo / Seal placed. Drag or resize it freely.");
+        showToast("Seal/Logo/Image added with background matching");
       };
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
   });
 
-  // Text Editor Popover logic
+  // Text Editor Popover
   function openTextPopover(cfg) {
     activeEditTarget = cfg;
-    popoverTitle.textContent = cfg.kind === "pdfText" ? "Edit PDF Text" : "Edit Text Layer";
+    popoverTitle.textContent = cfg.kind === "pdfText" ? "Edit PDF Text" : "Edit Text";
     popoverTextarea.value = cfg.initialText || "";
     const left = Math.min(window.innerWidth - 332, Math.max(12, (cfg.clientX || 120) - 40));
     const top = Math.min(window.innerHeight - 170, Math.max(60, (cfg.clientY || 140) + 12));
@@ -1493,6 +1501,7 @@
 
   popoverApplyBtn.addEventListener("click", () => {
     if (!activeEditTarget) return;
+    pushUndoSnapshot();
     const val = popoverTextarea.value;
     const st = getPageState(currentPage);
 
@@ -1503,29 +1512,20 @@
         y: activeEditTarget.y,
         w: activeEditTarget.w,
         h: activeEditTarget.h,
-        fontSize: parseInt(fontSizeInput.value, 10) || activeEditTarget.fontSize || 14,
-        color: colorInput.value,
-        bold: boldBtn.classList.contains("active"),
-        italic: italicBtn.classList.contains("active"),
+        fontSize: activeEditTarget.fontSize || 14,
         zIndex: nextZ(st)
       };
     } else if (activeEditTarget.kind === "customText") {
       const ct = st.customTexts.find((x) => x.id === activeEditTarget.id);
-      if (ct) {
-        ct.text = val;
-        ct.fontSize = parseInt(fontSizeInput.value, 10) || ct.fontSize;
-        ct.color = colorInput.value;
-        ct.bold = boldBtn.classList.contains("active");
-        ct.italic = italicBtn.classList.contains("active");
-      }
+      if (ct) ct.text = val;
     }
 
     closeTextPopover();
     renderOverlaysForPage(currentPage);
-    showToast("Text updated");
+    showToast("Text saved");
   });
 
-  // Region Selection ("Select / Copy / Move / Crop Area")
+  // Region Selection
   let isDrawingRegion = false;
   let regStartX = 0;
   let regStartY = 0;
@@ -1590,7 +1590,6 @@
     window.addEventListener("pointerup", onUp);
   });
 
-  // Capture a snapshot data URL from the current rendered page + patches for selectedRect
   function captureSelectedRegionDataUrl() {
     if (!selectedRect) return null;
     const { x, y, w, h } = selectedRect;
@@ -1599,10 +1598,8 @@
     tempCanvas.height = Math.max(1, h);
     const tctx = tempCanvas.getContext("2d");
 
-    // Draw base PDF canvas portion
     tctx.drawImage(pdfCanvas, x, y, w, h, 0, 0, w, h);
 
-    // Draw any existing whiteout patches overlapping this region
     const st = getPageState(currentPage);
     st.patches.forEach((p) => {
       const ix1 = Math.max(x, p.x);
@@ -1610,7 +1607,7 @@
       const ix2 = Math.min(x + w, p.x + p.w);
       const iy2 = Math.min(y + h, p.y + p.h);
       if (ix2 > ix1 && iy2 > iy1) {
-        tctx.fillStyle = "#ffffff";
+        tctx.fillStyle = bgMatchEnabled ? sampleTargetBackgroundColor(p.x, p.y, p.w, p.h).css : "#ffffff";
         tctx.fillRect(ix1 - x, iy1 - y, ix2 - ix1, iy2 - iy1);
       }
     });
@@ -1622,36 +1619,34 @@
     if (!selectedRect) return;
     const dataUrl = captureSelectedRegionDataUrl();
     if (!dataUrl) return;
+    pushUndoSnapshot();
     const st = getPageState(currentPage);
     const id = "reg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-    const offset = 18;
-    const newObj = {
+    st.objects.push({
       id,
       kind: "regionCopy",
       dataUrl,
-      x: Math.min(pageWidthPx - selectedRect.w, selectedRect.x + offset),
-      y: Math.min(pageHeightPx - selectedRect.h, selectedRect.y + offset),
+      x: Math.min(pageWidthPx - selectedRect.w, selectedRect.x + 18),
+      y: Math.min(pageHeightPx - selectedRect.h, selectedRect.y + 18),
       w: selectedRect.w,
       h: selectedRect.h,
-      opacity: 100,
       rotation: 0,
       zIndex: nextZ(st)
-    };
-    st.objects.push(newObj);
+    });
     selectedItem = { type: "object", id };
     clearRegionSelection();
     setMode("text");
     renderOverlaysForPage(currentPage);
-    showToast("Region copied! Drag or resize it anywhere on the page.");
+    showToast("Region copied");
   });
 
   moveRegionBtn.addEventListener("click", () => {
     if (!selectedRect) return;
     const dataUrl = captureSelectedRegionDataUrl();
     if (!dataUrl) return;
+    pushUndoSnapshot();
     const st = getPageState(currentPage);
 
-    // Mask out original location so the selected part moves cleanly
     st.patches.push({
       id: "patch_" + Date.now(),
       x: selectedRect.x,
@@ -1661,7 +1656,7 @@
     });
 
     const id = "reg_move_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-    const newObj = {
+    st.objects.push({
       id,
       kind: "regionCopy",
       dataUrl,
@@ -1669,16 +1664,14 @@
       y: Math.min(pageHeightPx - selectedRect.h, selectedRect.y + 24),
       w: selectedRect.w,
       h: selectedRect.h,
-      opacity: 100,
       rotation: 0,
       zIndex: nextZ(st)
-    };
-    st.objects.push(newObj);
+    });
     selectedItem = { type: "object", id };
     clearRegionSelection();
     setMode("text");
     renderOverlaysForPage(currentPage);
-    showToast("Region cut from original spot. Drag it to its new position!");
+    showToast("Region moved — drag to place");
   });
 
   clipboardRegionBtn.addEventListener("click", async () => {
@@ -1690,12 +1683,12 @@
         const res = await fetch(dataUrl);
         const blob = await res.blob();
         await navigator.clipboard.write([new window.ClipboardItem({ "image/png": blob })]);
-        showToast("Selected region copied to clipboard!");
+        showToast("Copied to clipboard");
       } else {
-        showToast("Clipboard image API not supported here; use Download PNG or Copy & Place.");
+        showToast("Use Copy & Place or Download PNG");
       }
-    } catch (err) {
-      showToast("Could not copy to clipboard directly; use Copy & Place or Download PNG.");
+    } catch (_) {
+      showToast("Use Copy & Place or Download PNG");
     }
   });
 
@@ -1709,12 +1702,11 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-    showToast("Cropped region downloaded as PNG");
+    showToast("PNG downloaded");
   });
 
   clearRegionBtn.addEventListener("click", clearRegionSelection);
 
-  // Deselect when tapping empty stage
   pageStage.addEventListener("pointerdown", (e) => {
     if (e.target === pageStage || e.target === pdfCanvas || e.target === textLayer) {
       if (selectedItem) {
@@ -1724,17 +1716,15 @@
     }
   });
 
-  // Export / Save modified PDF using pdf-lib
-  // Renders each page cleanly at high resolution with all edits/patches/floating layers embedded so nothing is lost
+  // Export final PDF
   exportPdfBtn.addEventListener("click", async () => {
     if (!pdfDoc) return;
     try {
-      showToast("Building final PDF...");
+      showToast("Saving PDF...");
       await ensureLibraries();
       const { PDFDocument } = window.PDFLib;
       const outDoc = await PDFDocument.create();
 
-      // Render each page with its overlays onto an offscreen canvas and embed as high-res page
       const exportScale = 1.6;
       for (let p = 1; p <= totalPages; p++) {
         const page = await pdfDoc.getPage(p);
@@ -1746,29 +1736,29 @@
 
         await page.render({ canvasContext: octx, viewport: vp }).promise;
 
-        // Ratio from display stage coords to export canvas coords
         const sx = offCanvas.width / pageWidthPx;
         const sy = offCanvas.height / pageHeightPx;
         const st = getPageState(p);
 
-        // Draw patches
         st.patches.forEach((pt) => {
-          octx.fillStyle = "#ffffff";
+          octx.fillStyle = bgMatchEnabled
+            ? sampleTargetBackgroundColor(pt.x, pt.y, pt.w, pt.h).css
+            : "#ffffff";
           octx.fillRect(pt.x * sx, pt.y * sy, pt.w * sx, pt.h * sy);
         });
 
-        // Draw edited PDF texts
         Object.values(st.textEdits).forEach((ed) => {
-          octx.fillStyle = "#ffffff";
+          octx.fillStyle = bgMatchEnabled
+            ? sampleTargetBackgroundColor(ed.x, ed.y, ed.w, ed.h).css
+            : "#ffffff";
           octx.fillRect((ed.x - 1) * sx, (ed.y - 1) * sy, (ed.w + 4) * sx, (ed.h + 3) * sy);
           const fSize = Math.max(6, ed.fontSize * sy);
-          octx.font = `${ed.italic ? "italic " : ""}${ed.bold ? "700 " : "400 "}${fSize}px sans-serif`;
-          octx.fillStyle = ed.color || "#111827";
+          octx.font = `400 ${fSize}px sans-serif`;
+          octx.fillStyle = "#111827";
           octx.textBaseline = "top";
           octx.fillText(ed.text, ed.x * sx, ed.y * sy);
         });
 
-        // Collect custom texts + objects sorted by zIndex
         const drawables = [];
         st.customTexts.forEach((ct) => drawables.push({ kind: "text", z: ct.zIndex || 12, item: ct }));
         st.objects.forEach((obj) => drawables.push({ kind: "obj", z: obj.zIndex || 15, item: obj }));
@@ -1778,14 +1768,13 @@
           if (d.kind === "text") {
             const ct = d.item;
             octx.save();
-            octx.globalAlpha = (ct.opacity ?? 100) / 100;
             const cx = (ct.x + 4) * sx;
             const cy = (ct.y + 2) * sy;
             octx.translate(cx, cy);
             if (ct.rotation) octx.rotate((ct.rotation * Math.PI) / 180);
             const fSize = Math.max(6, ct.fontSize * sy);
-            octx.font = `${ct.italic ? "italic " : ""}${ct.bold ? "700 " : "400 "}${fSize}px sans-serif`;
-            octx.fillStyle = ct.color || "#111827";
+            octx.font = `400 ${fSize}px sans-serif`;
+            octx.fillStyle = "#111827";
             octx.textBaseline = "top";
             const lines = String(ct.text || "").split("\n");
             lines.forEach((line, i) => {
@@ -1794,9 +1783,12 @@
             octx.restore();
           } else if (d.kind === "obj") {
             const obj = d.item;
-            const imgEl = await loadImageElement(obj.dataUrl);
+            const targetBg = sampleTargetBackgroundColor(obj.x, obj.y, obj.w, obj.h);
+            const qx = Math.round(obj.x / 12) * 12;
+            const qy = Math.round(obj.y / 12) * 12;
+            const src = await buildBgMatchedDataUrl(obj.dataUrl, targetBg, `${obj.id}_${bgMatchEnabled}_${qx}_${qy}`);
+            const imgEl = await loadImageElement(src);
             octx.save();
-            octx.globalAlpha = (obj.opacity ?? 100) / 100;
             const dw = obj.w * sx;
             const dh = obj.h * sy;
             const cx = obj.x * sx + dw / 2;
@@ -1812,7 +1804,6 @@
         const pngBytes = dataUrlToUint8Array(pngDataUrl);
         const embeddedImg = await outDoc.embedPng(pngBytes);
 
-        // Convert canvas px back to PDF points (72 pt per inch; baseScale=1.35 -> ~96 dpi, so pt = px * 72 / (96 * exportScale))
         const ptWidth = offCanvas.width * (72 / (96 * exportScale));
         const ptHeight = offCanvas.height * (72 / (96 * exportScale));
         const pdfPage = outDoc.addPage([ptWidth, ptHeight]);
@@ -1834,10 +1825,10 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
-      showToast("Edited PDF saved!");
+      showToast("PDF saved");
     } catch (err) {
       console.error(err);
-      showToast("Error exporting PDF: " + (err && err.message ? err.message : String(err)), 3500);
+      showToast("Export error: " + (err && err.message ? err.message : String(err)), 3500);
     }
   });
 
@@ -1861,7 +1852,6 @@
     return arr;
   }
 
-  // Initialize libraries early in background
   ensureLibraries().catch(() => {});
 })();
 </script>
