@@ -168,48 +168,77 @@
     max-width: 100px;
   }
 
+  .style-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    background: rgba(15, 23, 42, 0.45);
+    border: 1px solid rgba(71, 85, 105, 0.7);
+    border-radius: 8px;
+    padding: 2px 6px;
+  }
+
+  .style-group .btn {
+    padding: 4px 8px;
+    min-width: 68px;
+    flex-shrink: 0;
+  }
+
   .tone-slider-wrap {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     background: var(--bg);
     border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 3px 7px;
+    border-radius: 6px;
+    padding: 3px 8px;
     font-size: 10.5px;
     color: var(--muted);
     white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .tone-slider-wrap input[type="range"] {
     -webkit-appearance: none;
     appearance: none;
-    width: 74px;
+    width: 68px;
     height: 4px;
     border-radius: 999px;
-    background: linear-gradient(90deg, rgba(148,163,184,0.2) 0%, #94a3b8 50%, #38bdf8 100%);
+    background: linear-gradient(90deg, rgba(148,163,184,0.25) 0%, #94a3b8 50%, #38bdf8 100%);
     outline: none;
     cursor: pointer;
+    flex-shrink: 0;
   }
   .tone-slider-wrap input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 12px;
-    height: 12px;
+    width: 13px;
+    height: 13px;
     border-radius: 50%;
     background: #38bdf8;
     border: 1.5px solid #ffffff;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
     cursor: pointer;
   }
   .tone-slider-wrap input[type="range"]::-moz-range-thumb {
-    width: 12px;
-    height: 12px;
+    width: 13px;
+    height: 13px;
     border-radius: 50%;
     background: #38bdf8;
     border: 1.5px solid #ffffff;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
     cursor: pointer;
+  }
+
+  .tone-val-badge {
+    display: inline-block;
+    width: 34px;
+    text-align: right;
+    color: var(--text);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
   }
 
   .viewport {
@@ -706,11 +735,13 @@
       <input type="color" id="textColorInput" value="#111827" />
     </div>
 
-    <button class="btn" id="softBoldBtn" type="button" title="Toggle Soft/Light vs Bold/Dark text">Soft / Bold</button>
-    <div class="tone-slider-wrap" title="Slide left to fade/hide text, right to make it darker & bolder">
-      <span>Tone</span>
-      <input type="range" id="textToneSlider" min="0" max="150" value="100" />
-      <span id="textToneVal" style="min-width:26px; text-align:right; color:var(--text); font-weight:600;">100%</span>
+    <div class="style-group">
+      <button class="btn" id="softBoldBtn" type="button" title="Toggle Soft/Light vs Bold/Dark text">Soft / Bold</button>
+      <div class="tone-slider-wrap" title="Slide left to fade/hide text, right to make it darker & bolder">
+        <span>Tone</span>
+        <input type="range" id="textToneSlider" min="0" max="150" value="100" />
+        <span class="tone-val-badge" id="textToneVal">100%</span>
+      </div>
     </div>
 
     <div class="sep"></div>
@@ -1218,26 +1249,32 @@
 
   function applyWeightStyleToElement(el, weightMode, toneLevel = 100) {
     const tone = toneLevel !== undefined && toneLevel !== null ? toneLevel : (weightMode === "soft" ? 55 : (weightMode === "bold" ? 130 : 100));
+    if (tone <= 0) {
+      el.style.opacity = "0";
+      el.style.filter = "none";
+      el.style.textShadow = "none";
+      el.style.fontWeight = "400";
+      return;
+    }
     if (tone <= 100) {
-      const op = Math.max(0, Math.min(1, tone / 100));
+      const op = Math.max(0.04, Math.min(1, tone / 100));
       el.style.opacity = String(op);
       el.style.fontWeight = tone < 65 ? "300" : (weightMode === "bold" ? "800" : "400");
-      if (tone < 85 && tone > 0) {
-        const grayPct = Math.round(((85 - tone) / 85) * 90);
-        const blurPx = (((85 - tone) / 85) * 0.45).toFixed(2);
-        el.style.filter = `grayscale(${grayPct}%) blur(${blurPx}px)`;
+      if (tone < 92) {
+        const grayPct = Math.round(((92 - tone) / 92) * 95);
+        el.style.filter = `grayscale(${grayPct}%)`;
       } else {
         el.style.filter = "none";
       }
-      el.style.textShadow = weightMode === "bold" && tone >= 85 ? "0 0 0.45px currentColor" : "none";
+      el.style.textShadow = weightMode === "bold" && tone >= 92 ? "0 0 0.45px currentColor" : "none";
     } else {
       const boost = (tone - 100) / 50;
       el.style.opacity = "1";
       el.style.fontWeight = boost > 0.45 ? "900" : "800";
       const spread = (0.35 + boost * 0.85).toFixed(2);
       el.style.textShadow = `0 0 ${spread}px currentColor, 0 0 ${(spread * 0.6).toFixed(2)}px currentColor`;
-      const contrastPct = Math.round(100 + boost * 35);
-      const saturatePct = Math.round(100 + boost * 40);
+      const contrastPct = Math.round(100 + boost * 40);
+      const saturatePct = Math.round(100 + boost * 45);
       el.style.filter = `contrast(${contrastPct}%) saturate(${saturatePct}%)`;
     }
   }
