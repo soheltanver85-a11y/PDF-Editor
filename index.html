@@ -592,17 +592,19 @@
 
   .resize-handle {
     position: absolute;
-    width: 14px;
-    height: 14px;
+    width: 22px;
+    height: 22px;
     background: var(--accent);
     border: 2px solid #fff;
     border-radius: 50%;
-    right: -7px;
-    bottom: -7px;
+    right: -10px;
+    bottom: -10px;
     cursor: nwse-resize;
     touch-action: none;
+    pointer-events: auto;
     display: none;
-    z-index: 16;
+    z-index: 22;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
   }
   .float-item.selected .resize-handle,
   .custom-text-node.selected .resize-handle {
@@ -611,20 +613,48 @@
 
   .rotate-handle {
     position: absolute;
-    width: 14px;
-    height: 14px;
+    width: 22px;
+    height: 22px;
     background: var(--warn);
     border: 2px solid #fff;
     border-radius: 50%;
-    top: -21px;
-    right: -3px;
+    top: -24px;
+    right: -6px;
     cursor: grab;
     touch-action: none;
+    pointer-events: auto;
     display: none;
-    z-index: 16;
+    z-index: 22;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
   }
   .float-item.selected .rotate-handle {
     display: block;
+  }
+
+  .quick-del-badge {
+    position: absolute;
+    top: -24px;
+    right: 22px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ef4444;
+    color: #fff;
+    border: 1.5px solid #fff;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: none;
+    pointer-events: auto;
+    z-index: 23;
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.5);
+  }
+  .float-item.selected .quick-del-badge {
+    display: inline-flex;
   }
 
   .region-layer {
@@ -2695,6 +2725,23 @@
       mb.textContent = "✥ Move";
       box.appendChild(mb);
 
+      const delBadge = document.createElement("button");
+      delBadge.type = "button";
+      delBadge.className = "quick-del-badge";
+      delBadge.title = "Delete";
+      delBadge.textContent = "✕";
+      delBadge.addEventListener("pointerdown", (ev) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+      });
+      delBadge.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+        selectedItem = { type: "object", id: obj.id };
+        performDeleteSelected();
+      });
+      box.appendChild(delBadge);
+
       const rotHandle = document.createElement("div");
       rotHandle.className = "rotate-handle";
       attachRotateHandle(rotHandle, obj, box);
@@ -2706,7 +2753,7 @@
       box.appendChild(resHandle);
 
       attachUnifiedDragAndSelect(box, {
-        ignoreTargets: [resHandle, rotHandle],
+        ignoreTargets: [resHandle, rotHandle, delBadge],
         onSelect: () => {
           selectedItem = { type: "object", id: obj.id };
           updateDeleteButtonState();
@@ -2804,7 +2851,15 @@
   function attachResizeBoxHandle(handle, obj, box) {
     handle.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
+      e.preventDefault();
+      selectedItem = { type: "object", id: obj.id };
+      updateDeleteButtonState();
       pushUndoSnapshot();
+
+      if (handle.setPointerCapture) {
+        try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+
       const startX = e.clientX;
       const startY = e.clientY;
       const origW = obj.w;
@@ -2813,10 +2868,14 @@
 
       const onMove = (ev) => {
         const dx = (ev.clientX - startX) / zoomFactor;
-        const newW = Math.max(20, origW + dx);
-        const newH = ev.shiftKey ? Math.max(20, origH + (ev.clientY - startY) / zoomFactor) : Math.max(20, newW / aspect);
-        obj.w = newW;
-        obj.h = newH;
+        const dy = (ev.clientY - startY) / zoomFactor;
+        const delta = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
+        const newW = Math.max(20, Math.min(pageWidthPx * 0.95, origW + delta));
+        const newH = ev.shiftKey
+          ? Math.max(20, Math.min(pageHeightPx * 0.95, origH + dy))
+          : Math.max(20, newW / aspect);
+        obj.w = Math.round(newW);
+        obj.h = Math.round(newH);
         box.style.width = obj.w + "px";
         box.style.height = obj.h + "px";
       };
@@ -2824,9 +2883,16 @@
       const onUp = () => {
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+        if (handle.releasePointerCapture) {
+          try { handle.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+        renderOverlaysForPage(currentPage);
+        showCornerDock("item");
       };
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
     });
   }
 
