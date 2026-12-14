@@ -412,21 +412,24 @@
     box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.35);
   }
 
-  /* Smart Alignment Guide Lines (auto-hide when text is fixed/deselected) */
+  /* Smart Baseline Underline & Magnetic Row Match (auto-hide when text is fixed/deselected) */
   .align-guide-h {
     position: absolute;
     left: 0;
-    width: 100%;
-    height: 0;
-    border-bottom: 1.5px dashed #38bdf8;
-    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.45);
+    width: 0;
+    height: 2.5px;
+    border-radius: 999px;
+    background: #38bdf8;
+    box-shadow: 0 0 5px rgba(56, 189, 248, 0.55);
     pointer-events: none;
     z-index: 25;
     display: none;
+    transition: background 0.12s ease, box-shadow 0.12s ease, height 0.12s ease;
   }
   .align-guide-h.snapped {
-    border-bottom: 1.5px solid #22c55e;
-    box-shadow: 0 0 6px rgba(34, 197, 94, 0.75);
+    height: 3px;
+    background: #22c55e;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.95), 0 1px 3px rgba(21, 128, 61, 0.7);
   }
   .align-guide-v {
     position: absolute;
@@ -439,8 +442,13 @@
     display: none;
   }
   .align-guide-v.snapped {
-    border-left: 1.5px solid #22c55e;
-    box-shadow: 0 0 6px rgba(34, 197, 94, 0.75);
+    border-left: 2px solid #22c55e;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
+  }
+  .mini-btn.snap-btn {
+    background: rgba(34, 197, 94, 0.18);
+    border-color: rgba(34, 197, 94, 0.7);
+    color: #4ade80;
   }
 
   .move-badge {
@@ -815,6 +823,7 @@
 
   <!-- Fixed Top-Right Corner Action Dock -->
   <div class="corner-action-dock" id="cornerActionDock">
+    <button class="mini-btn snap-btn" id="miniSnapBtn" type="button" style="display:none;" title="Magnet-match baseline with nearby text">Match Line</button>
     <button class="mini-btn" id="miniEditBtn" type="button" style="display:none;">Edit</button>
     <button class="mini-btn" id="miniCopyBtn" type="button">Copy</button>
     <button class="mini-btn paste" id="miniPasteBtn" type="button" style="display:none;">Paste</button>
@@ -948,6 +957,7 @@
   const selectionBox = document.getElementById("selectionBox");
 
   const cornerActionDock = document.getElementById("cornerActionDock");
+  const miniSnapBtn = document.getElementById("miniSnapBtn");
   const miniEditBtn = document.getElementById("miniEditBtn");
   const miniCopyBtn = document.getElementById("miniCopyBtn");
   const miniPasteBtn = document.getElementById("miniPasteBtn");
@@ -1036,57 +1046,66 @@
     }
   }
 
-  // Shows a smart baseline underline across the whole row (extending under adjacent words)
-  // plus a vertical left-alignment line, with gentle magnetic snapping to nearby PDF text!
-  function updateSmartAlignGuides(itemX, itemY, itemW, itemH, fontSize, enableSnap = true) {
-    if (!alignGuideH || !alignGuideV) return { x: itemX, y: itemY };
-
+  function collectLineCandidates() {
     const metaList = pageTextMetaMap.get(currentPage) || [];
     const st = getPageState(currentPage);
-
-    // Baseline of current text (bottom edge of glyphs, ~85% of line box height)
-    const curBaseline = itemY + (fontSize ? fontSize * 0.92 : itemH * 0.85);
-    const curLeft = itemX;
-
-    let bestYDiff = Infinity;
-    let targetBaseline = null;
-
-    let bestXDiff = Infinity;
-    let targetLeft = null;
-
-    // Collect candidate baselines & left edges from original PDF text and other custom/edited texts
     const candidates = [];
+
     for (const m of metaList) {
       candidates.push({
         left: m.x,
+        right: m.x + m.w,
         baseline: m.y + m.fontSize * 0.92
       });
     }
     st.customTexts.forEach((ct) => {
       if (selectedItem && selectedItem.type === "customText" && selectedItem.id === ct.id) return;
+      const fs = ct.fontSize || 16;
+      const estW = Math.max(30, String(ct.text || "").length * fs * 0.55);
       candidates.push({
         left: ct.x,
-        baseline: ct.y + (ct.fontSize || 16) * 0.92
+        right: ct.x + estW,
+        baseline: ct.y + fs * 0.92
       });
     });
     Object.entries(st.textEdits).forEach(([k, ed]) => {
       if (selectedItem && selectedItem.type === "pdfEdit" && selectedItem.id === k) return;
+      const fs = ed.fontSize || 14;
       candidates.push({
         left: ed.x,
-        baseline: ed.y + (ed.fontSize || 14) * 0.92
+        right: ed.x + (ed.w || 50),
+        baseline: ed.y + fs * 0.92
       });
     });
+    return candidates;
+  }
+
+  // Shows a smart baseline underline across the row (under adjacent words + current text)
+  // Auto-snaps within magnetic range and turns bright green (#22c55e) when matched!
+  function updateSmartAlignGuides(itemX, itemY, itemW, itemH, fontSize, enableSnap = true, forceNearestRow = false) {
+    if (!alignGuideH || !alignGuideV) return { x: itemX, y: itemY, matched: false };
+
+    const fs = fontSize || 15;
+    const baseOffset = fs * 0.92;
+    const curBaseline = itemY + baseOffset;
+    const curLeft = itemX;
+    const candidates = collectLineCandidates();
+
+    let bestYDiff = Infinity;
+    let bestRowCandidate = null;
+    let bestXDiff = Infinity;
+    let bestColCandidate = null;
 
     for (const c of candidates) {
       const yDiff = Math.abs(c.baseline - curBaseline);
       if (yDiff < bestYDiff) {
         bestYDiff = yDiff;
-        targetBaseline = c.baseline;
+        bestRowCandidate = c;
       }
       const xDiff = Math.abs(c.left - curLeft);
       if (xDiff < bestXDiff) {
         bestXDiff = xDiff;
-        targetLeft = c.left;
+        bestColCandidate = c;
       }
     }
 
@@ -1095,37 +1114,79 @@
     let snappedH = false;
     let snappedV = false;
 
-    // Gentle magnetic snap within 4.5px so lines match effortlessly without feeling sticky
-    if (enableSnap && targetBaseline !== null && bestYDiff <= 4.5) {
-      outY = targetBaseline - (fontSize ? fontSize * 0.92 : itemH * 0.85);
+    if (forceNearestRow && bestRowCandidate) {
+      outY = bestRowCandidate.baseline - baseOffset;
+      snappedH = true;
+    } else if (enableSnap && bestRowCandidate && bestYDiff <= 6.5) {
+      outY = bestRowCandidate.baseline - baseOffset;
+      snappedH = true;
+    } else if (bestRowCandidate && bestYDiff <= 2.2) {
       snappedH = true;
     }
-    if (enableSnap && targetLeft !== null && bestXDiff <= 4.5) {
-      outX = targetLeft;
+
+    if (enableSnap && bestColCandidate && bestXDiff <= 5) {
+      outX = bestColCandidate.left;
       snappedV = true;
     }
 
-    const finalBaseline = outY + (fontSize ? fontSize * 0.92 : itemH * 0.85);
+    const finalBaseline = outY + baseOffset;
 
-    // Extend horizontal guide underline across the row (under adjacent words + current text)
-    const spanLeft = Math.max(0, outX - 180);
-    const spanRight = Math.min(pageWidthPx, outX + Math.max(60, itemW) + 180);
-    alignGuideH.style.left = spanLeft + "px";
-    alignGuideH.style.width = Math.max(40, spanRight - spanLeft) + "px";
+    // Extend bright underline across the row including adjacent words on the same line
+    let spanLeft = Math.max(0, outX - 140);
+    let spanRight = Math.min(pageWidthPx, outX + Math.max(60, itemW) + 140);
+
+    if (bestRowCandidate && Math.abs(bestRowCandidate.baseline - finalBaseline) <= 8) {
+      for (const c of candidates) {
+        if (Math.abs(c.baseline - finalBaseline) <= 8) {
+          spanLeft = Math.min(spanLeft, Math.max(0, c.left - 12));
+          spanRight = Math.max(spanRight, Math.min(pageWidthPx, c.right + 12));
+        }
+      }
+    }
+
+    alignGuideH.style.left = Math.round(spanLeft) + "px";
+    alignGuideH.style.width = Math.max(40, Math.round(spanRight - spanLeft)) + "px";
     alignGuideH.style.top = Math.round(finalBaseline) + "px";
     alignGuideH.style.display = "block";
     alignGuideH.classList.toggle("snapped", snappedH);
 
-    // Show vertical alignment guide when near a column edge
-    if (targetLeft !== null && bestXDiff <= 18) {
-      alignGuideV.style.left = Math.round(snappedV ? targetLeft : outX) + "px";
+    if (bestColCandidate && bestXDiff <= 18) {
+      alignGuideV.style.left = Math.round(snappedV ? bestColCandidate.left : outX) + "px";
       alignGuideV.style.display = "block";
       alignGuideV.classList.toggle("snapped", snappedV);
     } else {
       alignGuideV.style.display = "none";
     }
 
-    return { x: outX, y: outY };
+    return { x: outX, y: outY, matched: snappedH };
+  }
+
+  function snapSelectedItemToNearestRow() {
+    if (!selectedItem) return;
+    const st = getPageState(currentPage);
+    pushUndoSnapshot();
+
+    if (selectedItem.type === "customText") {
+      const ct = st.customTexts.find((x) => x.id === selectedItem.id);
+      if (ct) {
+        const res = updateSmartAlignGuides(ct.x, ct.y, 80, (ct.fontSize || 16) * 1.2, ct.fontSize || 16, true, true);
+        ct.x = res.x;
+        ct.y = res.y;
+        renderOverlaysForPage(currentPage);
+        updateSmartAlignGuides(ct.x, ct.y, 80, (ct.fontSize || 16) * 1.2, ct.fontSize || 16, false, true);
+        showToast("Matched line — bright green underline active");
+      }
+    } else if (selectedItem.type === "pdfEdit") {
+      const ed = st.textEdits[selectedItem.id];
+      if (ed) {
+        const res = updateSmartAlignGuides(ed.x, ed.y, ed.w || 80, ed.h || 18, ed.fontSize || 14, true, true);
+        ed.x = res.x;
+        ed.y = res.y;
+        renderOverlaysForPage(currentPage);
+        updateSmartAlignGuides(ed.x, ed.y, ed.w || 80, ed.h || 18, ed.fontSize || 14, false, true);
+        showToast("Matched line — bright green underline active");
+      }
+    }
   }
 
   function nextZ(st) {
@@ -1573,6 +1634,7 @@
   // Fixed Top-Right Corner Dock (Edit, Copy, Paste, Upload, Download, Delete)
   function showCornerDock(modeType = "item") {
     if (modeType === "pasteOnly") {
+      miniSnapBtn.style.display = "none";
       miniEditBtn.style.display = "none";
       miniCopyBtn.style.display = "none";
       miniPasteBtn.style.display = itemClipboard ? "inline-block" : "none";
@@ -1582,6 +1644,7 @@
     } else {
       const isText = selectedItem && (selectedItem.type === "customText" || selectedItem.type === "pdfEdit");
       const isObj = selectedItem && selectedItem.type === "object";
+      miniSnapBtn.style.display = isText ? "inline-block" : "none";
       miniEditBtn.style.display = isText ? "inline-block" : "none";
       miniCopyBtn.style.display = selectedItem ? "inline-block" : "none";
       miniPasteBtn.style.display = "none";
@@ -1675,6 +1738,11 @@
       showToast("Pasted — slide finger anywhere to move");
     }
   }
+
+  miniSnapBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    snapSelectedItemToNearestRow();
+  });
 
   miniEditBtn.addEventListener("click", (e) => {
     e.stopPropagation();
