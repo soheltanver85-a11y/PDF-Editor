@@ -165,7 +165,7 @@ body.show-margins .margin-layer{display:block}
 .run.gone{display:none}
 
 .gfx-hit{
-  position:absolute;z-index:4;pointer-events:auto;cursor:grab;
+  position:absolute;z-index:4;pointer-events:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   border-radius:calc(4px*var(--iz));border:calc(1.2px*var(--iz)) dashed transparent;
   transition:border-color .15s,background .15s;
 }
@@ -184,8 +184,8 @@ body.show-margins .margin-layer{display:block}
 .txt:hover{box-shadow:0 0 0 calc(1px*var(--iz)) rgba(79,70,229,.5)}
 .txt:not(.editing),.hl,.img,.patch{touch-action:none}
 .txt.editing{cursor:text;user-select:text;-webkit-user-select:text;box-shadow:none;caret-color:var(--brand)}
-.img{position:absolute;z-index:6;cursor:move;transform-origin:center center}
-.img img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.img{position:absolute;z-index:6;cursor:move;transform-origin:center center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.img img{width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
 .img.blend img{mix-blend-mode:multiply}
 .hl{position:absolute;z-index:3;mix-blend-mode:multiply;opacity:.78;border-radius:calc(2px*var(--iz));cursor:move}
 .dr{pointer-events:stroke;cursor:pointer;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -623,7 +623,7 @@ async function clearDraft(){
         S.origBytes=new Uint8Array(d.origBytes);
         S.edits=d.edits;uid=Math.max(1,...S.edits.map(x=>x.id+1));
         await loadDoc(new Uint8Array(d.bytes),true);
-        S.name=d.name;$('fname').textContent=d.name;
+        S.name=d.name;$('fname').textContent=S.name;
         S.hist=[];S.hi=-1;commit(true);
         $('welcome').classList.add('hide');document.body.classList.add('loaded');
         updateProps();onScroll();toast('Session restored');
@@ -1664,20 +1664,24 @@ viewer.addEventListener('pointerdown',e=>{
   }
 
   if(item){
+    const s=getSelection();if(s&&s.removeAllRanges)s.removeAllRanges();
     select(item);
     drag={...base,mode:'move',item,ox:item.x,oy:item.type==='text'?item.by:item.y};
-    if(item.type!=='text')e.preventDefault();
+    if(item.type!=='text'){e.preventDefault();if(itEl&&itEl.setPointerCapture){try{itEl.setPointerCapture(e.pointerId)}catch(_){}}}
     return;
   }
 
   const gfxEl=t.closest('.gfx-hit');
   if(gfxEl&&pg.gfxBoxes){
     e.preventDefault();
+    const s=getSelection();if(s&&s.removeAllRanges)s.removeAllRanges();
     const g=pg.gfxBoxes[+gfxEl.dataset.g];
     if(g){
       const lifted=liftGraphicObject(pg,g.x,g.y,g.w,g.h,g.id);
       if(lifted){
         drag={...base,mode:'move',item:lifted,ox:lifted.x,oy:lifted.y};
+        const liftedEl=S.dom.get(lifted.id);
+        if(liftedEl&&liftedEl.setPointerCapture){try{liftedEl.setPointerCapture(e.pointerId)}catch(_){}}
       }
     }
     return;
