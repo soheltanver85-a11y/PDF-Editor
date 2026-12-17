@@ -1,5 +1,5 @@
-const CACHE_NAME = "pdf-studio-offline-v1";
-const ASSETS_TO_CACHE = [
+const CACHE_NAME = "pdf-studio-offline-v2";
+const CORE_ASSETS = [
   "./",
   "./index.html",
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
@@ -7,45 +7,86 @@ const ASSETS_TO_CACHE = [
   "https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"
 ];
 
-// ইনস্টল হওয়ার সময় সব ফাইল ও লাইব্রেরি ক্যাশ (Save) করে রাখা
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
+      return Promise.allSettled(
+        CORE_ASSETS.map((url) =>
+          fetch(url, { cache: "no-store" })
+            .then((res) => {
+              if (res && res.ok) return cache.put(url, res);
+            })
+            .catch(() => {})
+        )
+      );
     })
   );
   self.skipWaiting();
 });
 
-// পুরোনো ক্যাশ পরিষ্কার করা
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
       )
     )
   );
   self.clients.claim();
 });
 
-// অফলাইনে থাকলে ক্যাশ থেকে ফাইল লোড করা
+// Network-first for HTML (auto-syncs latest GitHub updates when online, falls back to cache offline)
+// Stale-while-revalidate for CDN libraries (fast offline + silent background sync when online)
 self.addEventListener("fetch", (event) => {
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-      return fetch(event.request)
-        .then((networkResponse) => {
-          if (!networkResponse || networkResponse.status !== 200) {
-            return networkResponse;
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  const url = new URL(req.url);
+  const isHtml =
+    req.mode === "navigate" ||
+    (req.headers.get("accept") || "").includes("text/html") ||
+    url.pathname.endsWith("/") ||
+    url.pathname.endsWith("/index.html");
+
+  if (isHtml) {
+    event.respondWith(
+      fetch(req, { cache: "no-store" })
+        .then((networkRes) => {
+          if (networkRes && networkRes.ok) {
+            const copy = networkRes.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
-          const copy = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return networkResponse;
+          return networkRes;
         })
-        .catch(() => caches.match("./index.html"));
+        .catch(() =>
+          caches.match(req).then((cached) => cached || caches.match("./index.html"))
+        )
+    );
+    return;
+  }
+
+  // Libraries & other assets: serve from cache immediately if available, update in background when online
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      const fetchPromise = fetch(req)
+        .then((networkRes) => {
+          if (networkRes && networkRes.ok) {
+            const copy = networkRes.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return networkRes;
+        })
+        .catch(() => cached);
+
+      return cached || fetchPromise;
     })
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
