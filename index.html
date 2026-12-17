@@ -3840,19 +3840,152 @@
 
   ensureLibraries().catch(() => {});
 
-  // Offline Service Worker Registration
+  // =========================================================================
+  // Auto-Sync (Online Update Check) + IndexedDB Auto-Save (Offline Persistence)
+  // =========================================================================
+  const IDB_NAME = "PdfStudioAutoSaveDB";
+  const IDB_STORE = "session";
+  const IDB_KEY = "last_project";
+
+  function openAutoSaveDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error("IndexedDB unavailable"));
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  let autoSaveTimer = null;
+  function scheduleAutoSave() {
+    if (!pdfBytes || !pdfDoc) return;
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(async () => {
+      try {
+        const db = await openAutoSaveDB();
+        const serializedStates = {};
+        pageStateMap.forEach((val, key) => {
+          serializedStates[key] = val;
+        });
+        const payload = {
+          pdfBytes: pdfBytes.slice(0),
+          states: serializedStates,
+          currentPage,
+          savedAt: Date.now()
+        };
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(payload, IDB_KEY);
+      } catch (_) {}
+    }, 600);
+  }
+
+  // Trigger auto-save whenever undo snapshot is pushed (covers all edits/moves/deletes/erases)
+  const _origPushUndoSnapshot = pushUndoSnapshot;
+  pushUndoSnapshot = function () {
+    _origPushUndoSnapshot();
+    scheduleAutoSave();
+  };
+
+  async function restoreAutoSavedProject() {
+    try {
+      const db = await openAutoSaveDB();
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+      req.onsuccess = async () => {
+        const data = req.result;
+        if (!data || !data.pdfBytes || pdfDoc) return;
+        try {
+          await ensureLibraries();
+          pdfBytes = new Uint8Array(data.pdfBytes);
+          const loadingTask = window.pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
+          pdfDoc = await loadingTask.promise;
+          totalPages = pdfDoc.numPages;
+          currentPage = Math.min(totalPages, Math.max(1, data.currentPage || 1));
+
+          pageStateMap.clear();
+          if (data.states) {
+            Object.entries(data.states).forEach(([k, v]) => {
+              pageStateMap.set(parseInt(k, 10), v);
+            });
+          }
+
+          emptyState.style.display = "none";
+          pageOuter.style.display = "block";
+          exportPdfBtn.disabled = false;
+          updateNavButtons();
+          await renderPage(currentPage, true);
+          setMode("text");
+          showToast("Restored last saved work", 2400);
+        } catch (_) {}
+      };
+    } catch (_) {}
+  }
+
+  // Clear saved work when user presses Refresh
+  refreshBtn.addEventListener("click", async () => {
+    try {
+      const db = await openAutoSaveDB();
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).delete(IDB_KEY);
+    } catch (_) {}
+  });
+
+  // Save right after a new PDF is opened
+  pdfInput.addEventListener("change", () => {
+    setTimeout(scheduleAutoSave, 1500);
+  });
+
+  // Online / Offline Auto-Sync via Service Worker
+  let swRegistration = null;
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
+      restoreAutoSavedProject();
       navigator.serviceWorker
         .register("./sw.js")
-        .then(() => {
-          showToast("Offline mode ready!", 2000);
+        .then((reg) => {
+          swRegistration = reg;
+          if (navigator.onLine) {
+            reg.update().catch(() => {});
+            showToast("Online synced & offline ready!", 2200);
+          } else {
+            showToast("Offline mode active", 2200);
+          }
+          reg.addEventListener("updatefound", () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener("statechange", () => {
+              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                newWorker.postMessage({ type: "SKIP_WAITING" });
+                showToast("New update synced! Reload to apply", 3000);
+              }
+            });
+          });
         })
         .catch((err) => {
           console.log("SW register failed:", err);
         });
     });
+  } else {
+    window.addEventListener("load", restoreAutoSavedProject);
   }
+
+  window.addEventListener("online", () => {
+    showToast("Back online — syncing...", 2000);
+    if (swRegistration) {
+      swRegistration.update().catch(() => {});
+    }
+    scheduleAutoSave();
+  });
+
+  window.addEventListener("offline", () => {
+    showToast("Offline mode — edits saved locally", 2400);
+  });
 })();
 </script>
 </body>
