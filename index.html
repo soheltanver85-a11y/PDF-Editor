@@ -732,6 +732,69 @@
     text-align: left;
     display: none;
   }
+
+  /* Precision 4-Direction Nudge Pad (shown only in Edit / Move mode when an item is selected) */
+  .nudge-pad {
+    position: fixed;
+    left: 14px;
+    bottom: 20px;
+    z-index: 69;
+    display: none;
+    grid-template-columns: repeat(3, 40px);
+    grid-template-rows: repeat(3, 40px);
+    gap: 5px;
+    padding: 8px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.58);
+    touch-action: none;
+    user-select: none;
+  }
+  .nudge-pad.visible {
+    display: grid;
+  }
+  .nudge-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(30, 41, 59, 0.92);
+    color: #f8fafc;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+  .nudge-btn:active,
+  .nudge-btn.pressed {
+    transform: scale(0.93);
+    background: #0284c7;
+    border-color: #38bdf8;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+  }
+  .nudge-center-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px dashed rgba(56, 189, 248, 0.38);
+    color: #7dd3fc;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    text-align: center;
+    line-height: 1.1;
+  }
+
 </style>
 </head>
 <body>
@@ -860,6 +923,20 @@
     <button class="mini-btn upload" id="miniUploadBtn" type="button" style="display:none;">Upload</button>
     <button class="mini-btn" id="miniDownloadBtn" type="button" style="display:none;">Download</button>
     <button class="mini-btn del" id="miniDeleteBtn" type="button">Delete</button>
+  </div>
+
+
+  <!-- Precision 4-Direction Nudge Pad (Edit / Move mode only when item selected) -->
+  <div class="nudge-pad" id="nudgePad" aria-label="Precision Move Controls">
+    <div></div>
+    <button class="nudge-btn" id="nudgeUpBtn" type="button" title="Move Up (Fine)">↑</button>
+    <div></div>
+    <button class="nudge-btn" id="nudgeLeftBtn" type="button" title="Move Left (Fine)">←</button>
+    <div class="nudge-center-pill" id="nudgeStepLabel">1px</div>
+    <button class="nudge-btn" id="nudgeRightBtn" type="button" title="Move Right (Fine)">→</button>
+    <div></div>
+    <button class="nudge-btn" id="nudgeDownBtn" type="button" title="Move Down (Fine)">↓</button>
+    <div></div>
   </div>
 
   <div class="region-action-bar" id="regionActionBar">
@@ -1082,56 +1159,81 @@
     const candidates = [];
 
     for (const m of metaList) {
+      // PDF text items: m.y is top of text box, baseline is roughly m.y + m.fontSize * 0.88
+      // and vertical middle is m.y + m.h * 0.5
       candidates.push({
         left: m.x,
         right: m.x + m.w,
-        baseline: m.y + m.fontSize * 0.92
+        top: m.y,
+        bottom: m.y + m.h,
+        midY: m.y + m.h * 0.5,
+        baseline: m.y + m.fontSize * 0.88,
+        fontSize: m.fontSize
       });
     }
     st.customTexts.forEach((ct) => {
       if (selectedItem && selectedItem.type === "customText" && selectedItem.id === ct.id) return;
       const fs = ct.fontSize || 16;
       const estW = Math.max(30, String(ct.text || "").length * fs * 0.55);
+      const estH = fs * 1.18;
       candidates.push({
         left: ct.x,
         right: ct.x + estW,
-        baseline: ct.y + fs * 0.92
+        top: ct.y,
+        bottom: ct.y + estH,
+        midY: ct.y + estH * 0.5,
+        baseline: ct.y + fs * 0.88,
+        fontSize: fs
       });
     });
     Object.entries(st.textEdits).forEach(([k, ed]) => {
       if (selectedItem && selectedItem.type === "pdfEdit" && selectedItem.id === k) return;
       const fs = ed.fontSize || 14;
+      const estW = ed.w || 50;
+      const estH = ed.h || fs * 1.18;
       candidates.push({
         left: ed.x,
-        right: ed.x + (ed.w || 50),
-        baseline: ed.y + fs * 0.92
+        right: ed.x + estW,
+        top: ed.y,
+        bottom: ed.y + estH,
+        midY: ed.y + estH * 0.5,
+        baseline: ed.y + fs * 0.88,
+        fontSize: fs
       });
     });
     return candidates;
   }
 
-  // Shows a smart baseline underline across the row (under adjacent words + current text)
-  // Auto-snaps within magnetic range and turns bright green (#22c55e) when matched!
+  // Exact line & center-row matching guide across adjacent text on the same line
   function updateSmartAlignGuides(itemX, itemY, itemW, itemH, fontSize, enableSnap = true, forceNearestRow = false) {
     if (!alignGuideH || !alignGuideV) return { x: itemX, y: itemY, matched: false };
 
     const fs = fontSize || 15;
-    const baseOffset = fs * 0.92;
+    const estH = (itemH && itemH > 6) ? itemH : fs * 1.18;
+    const baseOffset = fs * 0.88;
     const curBaseline = itemY + baseOffset;
+    const curMidY = itemY + estH * 0.5;
     const curLeft = itemX;
     const candidates = collectLineCandidates();
 
-    let bestYDiff = Infinity;
+    let bestDiff = Infinity;
     let bestRowCandidate = null;
+    let bestRowMetric = "baseline"; // "baseline" or "midY"
     let bestXDiff = Infinity;
     let bestColCandidate = null;
 
     for (const c of candidates) {
-      const yDiff = Math.abs(c.baseline - curBaseline);
-      if (yDiff < bestYDiff) {
-        bestYDiff = yDiff;
+      // Compare both baseline and visual center line so different font sizes match cleanly
+      const baseDiff = Math.abs(c.baseline - curBaseline);
+      const midDiff = Math.abs(c.midY - curMidY);
+      const metricDiff = Math.min(baseDiff, midDiff);
+
+      if (metricDiff < bestDiff) {
+        bestDiff = metricDiff;
         bestRowCandidate = c;
+        bestRowMetric = baseDiff <= midDiff ? "baseline" : "midY";
       }
+
       const xDiff = Math.abs(c.left - curLeft);
       if (xDiff < bestXDiff) {
         bestXDiff = xDiff;
@@ -1145,42 +1247,56 @@
     let snappedV = false;
 
     if (forceNearestRow && bestRowCandidate) {
-      outY = bestRowCandidate.baseline - baseOffset;
+      outY = bestRowMetric === "midY"
+        ? (bestRowCandidate.midY - estH * 0.5)
+        : (bestRowCandidate.baseline - baseOffset);
       snappedH = true;
-    } else if (enableSnap && bestRowCandidate && bestYDiff <= 6.5) {
-      outY = bestRowCandidate.baseline - baseOffset;
+    } else if (enableSnap && bestRowCandidate && bestDiff <= 5.5) {
+      outY = bestRowMetric === "midY"
+        ? (bestRowCandidate.midY - estH * 0.5)
+        : (bestRowCandidate.baseline - baseOffset);
       snappedH = true;
-    } else if (bestRowCandidate && bestYDiff <= 2.2) {
+    } else if (bestRowCandidate && bestDiff <= 1.8) {
       snappedH = true;
     }
 
-    if (enableSnap && bestColCandidate && bestXDiff <= 5) {
+    if (enableSnap && bestColCandidate && bestXDiff <= 4.5) {
       outX = bestColCandidate.left;
       snappedV = true;
     }
 
-    const finalBaseline = outY + baseOffset;
+    // Exact alignment line position: center of matched row/baseline so it cuts cleanly & evenly
+    const targetLineY = bestRowCandidate
+      ? (bestRowMetric === "midY"
+          ? (snappedH ? (outY + estH * 0.5) : bestRowCandidate.midY)
+          : (snappedH ? (outY + baseOffset) : bestRowCandidate.baseline))
+      : (outY + estH * 0.5);
 
-    // Extend bright underline across the row including adjacent words on the same line
-    let spanLeft = Math.max(0, outX - 140);
-    let spanRight = Math.min(pageWidthPx, outX + Math.max(60, itemW) + 140);
+    // Span seamlessly across neighboring words on the same horizontal line
+    let spanLeft = Math.max(0, Math.min(outX, bestRowCandidate ? bestRowCandidate.left : outX) - 24);
+    let spanRight = Math.min(
+      pageWidthPx,
+      Math.max(outX + Math.max(40, itemW), bestRowCandidate ? bestRowCandidate.right : (outX + 80)) + 24
+    );
 
-    if (bestRowCandidate && Math.abs(bestRowCandidate.baseline - finalBaseline) <= 8) {
+    if (bestRowCandidate) {
+      const refY = bestRowMetric === "midY" ? bestRowCandidate.midY : bestRowCandidate.baseline;
       for (const c of candidates) {
-        if (Math.abs(c.baseline - finalBaseline) <= 8) {
-          spanLeft = Math.min(spanLeft, Math.max(0, c.left - 12));
-          spanRight = Math.max(spanRight, Math.min(pageWidthPx, c.right + 12));
+        const cRefY = bestRowMetric === "midY" ? c.midY : c.baseline;
+        if (Math.abs(cRefY - refY) <= 7) {
+          spanLeft = Math.min(spanLeft, Math.max(0, c.left - 8));
+          spanRight = Math.max(spanRight, Math.min(pageWidthPx, c.right + 8));
         }
       }
     }
 
     alignGuideH.style.left = Math.round(spanLeft) + "px";
-    alignGuideH.style.width = Math.max(40, Math.round(spanRight - spanLeft)) + "px";
-    alignGuideH.style.top = Math.round(finalBaseline) + "px";
+    alignGuideH.style.width = Math.max(36, Math.round(spanRight - spanLeft)) + "px";
+    alignGuideH.style.top = Math.round(targetLineY) + "px";
     alignGuideH.style.display = "block";
     alignGuideH.classList.toggle("snapped", snappedH);
 
-    if (bestColCandidate && bestXDiff <= 18) {
+    if (bestColCandidate && bestXDiff <= 16) {
       alignGuideV.style.left = Math.round(snappedV ? bestColCandidate.left : outX) + "px";
       alignGuideV.style.display = "block";
       alignGuideV.classList.toggle("snapped", snappedV);
@@ -1199,12 +1315,12 @@
     if (selectedItem.type === "customText") {
       const ct = st.customTexts.find((x) => x.id === selectedItem.id);
       if (ct) {
-        const res = updateSmartAlignGuides(ct.x, ct.y, 80, (ct.fontSize || 16) * 1.2, ct.fontSize || 16, true, true);
+        const res = updateSmartAlignGuides(ct.x, ct.y, 80, (ct.fontSize || 16) * 1.18, ct.fontSize || 16, true, true);
         ct.x = res.x;
         ct.y = res.y;
         renderOverlaysForPage(currentPage);
-        updateSmartAlignGuides(ct.x, ct.y, 80, (ct.fontSize || 16) * 1.2, ct.fontSize || 16, false, true);
-        showToast("Matched line — bright green underline active");
+        updateSmartAlignGuides(ct.x, ct.y, 80, (ct.fontSize || 16) * 1.18, ct.fontSize || 16, false, true);
+        showToast("Matched line — bright green guide active");
       }
     } else if (selectedItem.type === "pdfEdit") {
       const ed = st.textEdits[selectedItem.id];
@@ -1214,9 +1330,115 @@
         ed.y = res.y;
         renderOverlaysForPage(currentPage);
         updateSmartAlignGuides(ed.x, ed.y, ed.w || 80, ed.h || 18, ed.fontSize || 14, false, true);
-        showToast("Matched line — bright green underline active");
+        showToast("Matched line — bright green guide active");
       }
     }
+  }
+
+  // Precision 4-Direction Nudge Controls (visible only in Edit / Move mode when an item is selected)
+  const nudgePadEl = document.getElementById("nudgePad");
+  const nudgeUpBtn = document.getElementById("nudgeUpBtn");
+  const nudgeDownBtn = document.getElementById("nudgeDownBtn");
+  const nudgeLeftBtn = document.getElementById("nudgeLeftBtn");
+  const nudgeRightBtn = document.getElementById("nudgeRightBtn");
+  const nudgeStepLabel = document.getElementById("nudgeStepLabel");
+
+  let nudgeStepPx = 1; // Fine 1px default; long-press accelerates smoothly
+
+  function syncNudgePadVisibility() {
+    if (!nudgePadEl) return;
+    const shouldShow = Boolean(pdfDoc && currentMode === "text" && selectedItem);
+    nudgePadEl.classList.toggle("visible", shouldShow);
+    if (nudgeStepLabel) {
+      nudgeStepLabel.textContent = nudgeStepPx + "px";
+    }
+  }
+
+  function nudgeSelectedBy(dx, dy, recordUndo = false) {
+    if (!selectedItem || !pdfDoc) return;
+    if (recordUndo) pushUndoSnapshot();
+    const st = getPageState(currentPage);
+
+    if (selectedItem.type === "customText") {
+      const ct = st.customTexts.find((x) => x.id === selectedItem.id);
+      if (!ct) return;
+      ct.x = Math.max(0, Math.min(pageWidthPx - 12, +(ct.x + dx).toFixed(2)));
+      ct.y = Math.max(0, Math.min(pageHeightPx - 12, +(ct.y + dy).toFixed(2)));
+      renderOverlaysForPage(currentPage);
+      updateSmartAlignGuides(ct.x, ct.y, 70, (ct.fontSize || 16) * 1.18, ct.fontSize || 16, false);
+    } else if (selectedItem.type === "pdfEdit") {
+      const ed = st.textEdits[selectedItem.id];
+      if (!ed) return;
+      ed.x = Math.max(0, Math.min(pageWidthPx - 12, +(ed.x + dx).toFixed(2)));
+      ed.y = Math.max(0, Math.min(pageHeightPx - 12, +(ed.y + dy).toFixed(2)));
+      renderOverlaysForPage(currentPage);
+      updateSmartAlignGuides(ed.x, ed.y, ed.w || 70, ed.h || 18, ed.fontSize || 14, false);
+    } else if (selectedItem.type === "object") {
+      const obj = st.objects.find((x) => x.id === selectedItem.id);
+      if (!obj) return;
+      obj.x = Math.max(-obj.w + 16, Math.min(pageWidthPx - 16, +(obj.x + dx).toFixed(2)));
+      obj.y = Math.max(-obj.h + 16, Math.min(pageHeightPx - 16, +(obj.y + dy).toFixed(2)));
+      renderOverlaysForPage(currentPage);
+    }
+  }
+
+  function bindNudgeButton(btn, dxSign, dySign) {
+    if (!btn) return;
+    let holdTimeout = null;
+    let repeatInterval = null;
+    let ticks = 0;
+
+    const clearHold = () => {
+      btn.classList.remove("pressed");
+      if (holdTimeout) { clearTimeout(holdTimeout); holdTimeout = null; }
+      if (repeatInterval) { clearInterval(repeatInterval); repeatInterval = null; }
+      nudgeStepPx = 1;
+      if (nudgeStepLabel) nudgeStepLabel.textContent = "1px";
+    };
+
+    btn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!selectedItem || currentMode !== "text") return;
+      clearHold();
+      btn.classList.add("pressed");
+      ticks = 0;
+      nudgeStepPx = 1;
+      if (nudgeStepLabel) nudgeStepLabel.textContent = "1px";
+
+      pushUndoSnapshot();
+      nudgeSelectedBy(dxSign * 1, dySign * 1, false);
+
+      holdTimeout = setTimeout(() => {
+        repeatInterval = setInterval(() => {
+          ticks += 1;
+          const step = ticks > 18 ? 5 : (ticks > 7 ? 2 : 1);
+          nudgeStepPx = step;
+          if (nudgeStepLabel) nudgeStepLabel.textContent = step + "px";
+          nudgeSelectedBy(dxSign * step, dySign * step, false);
+        }, 65);
+      }, 280);
+    });
+
+    btn.addEventListener("pointerup", clearHold);
+    btn.addEventListener("pointercancel", clearHold);
+    btn.addEventListener("pointerleave", clearHold);
+  }
+
+  bindNudgeButton(nudgeUpBtn, 0, -1);
+  bindNudgeButton(nudgeDownBtn, 0, 1);
+  bindNudgeButton(nudgeLeftBtn, -1, 0);
+  bindNudgeButton(nudgeRightBtn, 1, 0);
+
+  if (nudgeStepLabel) {
+    nudgeStepLabel.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!selectedItem) return;
+      pushUndoSnapshot();
+      if (selectedItem.type === "customText" || selectedItem.type === "pdfEdit") {
+        snapSelectedItemToNearestRow();
+      }
+    });
   }
 
   function nextZ(st) {
@@ -1610,6 +1832,7 @@
     eraserSizeWrap.style.display = mode === "eraser" ? "inline-flex" : "none";
     eraserCursor.style.display = "none";
 
+    syncNudgePadVisibility();
     if (mode !== "text") {
       writeAnywhereArmed = false;
       writeSpotBtn.classList.remove("active");
@@ -1684,10 +1907,12 @@
     }
 
     cornerActionDock.classList.add("visible");
+    syncNudgePadVisibility();
   }
 
   function hideCornerDock() {
     cornerActionDock.classList.remove("visible");
+    syncNudgePadVisibility();
   }
 
   function copySelectedItemToClipboard() {
@@ -2785,6 +3010,7 @@
     }
 
     updateDeleteButtonState();
+    syncNudgePadVisibility();
   }
 
   function attachUnifiedDragAndSelect(el, opts) {
