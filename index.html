@@ -3613,6 +3613,20 @@
   }
 
   ensureLibraries().catch(() => {});
+
+  // Offline Service Worker Registration
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker
+        .register("./sw.js")
+        .then(() => {
+          showToast("Offline mode ready!", 2000);
+        })
+        .catch((err) => {
+          console.log("SW register failed:", err);
+        });
+    });
+  }
 })();
 </script>
 </body>
