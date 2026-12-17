@@ -807,9 +807,7 @@
     <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden />
 
     <button class="btn" id="refreshBtn" type="button" title="Reset/Refresh view and clear unsaved edits">Refresh</button>
-    <button class="btn danger" id="exitAppBtn" type="button" title="Exit website">Exit</button>
-
-    <div class="sep"></div>
+<div class="sep"></div>
 
     <button class="btn active" id="modeTextBtn" type="button">Edit / Move</button>
     <button class="btn" id="writeSpotBtn" type="button" title="Tap anywhere on page to write matching text">+ Write</button>
@@ -821,9 +819,7 @@
         <option value="sans-serif">Sans-Serif</option>
         <option value="serif">Serif (Times)</option>
         <option value="monospace">Monospace</option>
-        <option value="Arial, sans-serif">Arial</option>
-        <option value="Georgia, serif">Georgia</option>
-      </select>
+</select>
     </div>
 
     <div class="top-control" title="Text Size">
@@ -837,8 +833,7 @@
     </div>
 
     <div class="style-group">
-      <button class="btn" id="softBoldBtn" type="button" title="Toggle Soft/Light vs Bold/Dark text">Soft / Bold</button>
-      <div class="tone-slider-wrap" title="Slide left to fade/hide text, right to make it darker & bolder">
+<div class="tone-slider-wrap" title="Slide left to fade/hide text, right to make it darker & bolder">
         <span>Tone</span>
         <input type="range" id="textToneSlider" min="0" max="150" value="100" />
         <span class="tone-val-badge" id="textToneVal">100%</span>
@@ -864,22 +859,12 @@
     <div class="sep"></div>
 
     <button class="btn" id="undoBtn" type="button" disabled>Undo</button>
-    <button class="btn danger" id="deleteSelectedBtn" type="button" disabled>Delete</button>
-
-    <div class="sep"></div>
+<div class="sep"></div>
 
     <button class="btn" id="prevPageBtn" type="button" disabled>Prev</button>
     <span id="pageIndicator" style="font-size:11.5px; color:var(--muted); white-space:nowrap;">0 / 0</span>
     <button class="btn" id="nextPageBtn" type="button" disabled>Next</button>
-
-    <div class="sep"></div>
-
-    <button class="btn" id="zoomOutBtn" type="button">-</button>
-    <span id="zoomLabel" style="font-size:11.5px; min-width:40px; text-align:center;">100%</span>
-    <button class="btn" id="zoomInBtn" type="button">+</button>
-    <button class="btn" id="resetZoomBtn" type="button">Fit</button>
-
-  </div>
+</div>
 
   <div class="viewport" id="viewport">
     <div class="viewport-inner" id="viewportInner">
@@ -1016,16 +1001,14 @@
   const openPdfBtn = document.getElementById("openPdfBtn");
   const emptyOpenBtn = document.getElementById("emptyOpenBtn");
   const refreshBtn = document.getElementById("refreshBtn");
-  const exitAppBtn = document.getElementById("exitAppBtn");
-  const pdfInput = document.getElementById("pdfInput");
+const pdfInput = document.getElementById("pdfInput");
   const modeTextBtn = document.getElementById("modeTextBtn");
   const writeSpotBtn = document.getElementById("writeSpotBtn");
   const matchStyleBtn = document.getElementById("matchStyleBtn");
   const fontFamilySelect = document.getElementById("fontFamilySelect");
   const textSizeInput = document.getElementById("textSizeInput");
   const textColorInput = document.getElementById("textColorInput");
-  const softBoldBtn = document.getElementById("softBoldBtn");
-  const textToneSlider = document.getElementById("textToneSlider");
+const textToneSlider = document.getElementById("textToneSlider");
   const textToneVal = document.getElementById("textToneVal");
   const modeEraserBtn = document.getElementById("modeEraserBtn");
   const eraserSizeWrap = document.getElementById("eraserSizeWrap");
@@ -1036,15 +1019,10 @@
   const replaceImageInput = document.getElementById("replaceImageInput");
   const bgMatchBtn = document.getElementById("bgMatchBtn");
   const undoBtn = document.getElementById("undoBtn");
-  const deleteSelectedBtn = document.getElementById("deleteSelectedBtn");
-  const prevPageBtn = document.getElementById("prevPageBtn");
+const prevPageBtn = document.getElementById("prevPageBtn");
   const nextPageBtn = document.getElementById("nextPageBtn");
   const pageIndicator = document.getElementById("pageIndicator");
-  const zoomOutBtn = document.getElementById("zoomOutBtn");
-  const zoomInBtn = document.getElementById("zoomInBtn");
-  const resetZoomBtn = document.getElementById("resetZoomBtn");
-  const zoomLabel = document.getElementById("zoomLabel");
-  const exportPdfBtn = document.getElementById("exportPdfBtn");
+const exportPdfBtn = document.getElementById("exportPdfBtn");
 
   const viewport = document.getElementById("viewport");
   const viewportInner = document.getElementById("viewportInner");
@@ -1592,30 +1570,13 @@
     }
   }
 
-  function updateWeightButtonLabel() {
-    softBoldBtn.classList.toggle("active", activeWeightMode !== "normal");
-    if (activeWeightMode === "bold") {
-      softBoldBtn.textContent = "Bold";
-    } else if (activeWeightMode === "soft") {
+  function updateWeightButtonLabel() {} else if (activeWeightMode === "soft") {
       softBoldBtn.textContent = "Soft";
     } else {
       softBoldBtn.textContent = "Soft / Bold";
     }
   }
-
-  // Exit Button
-  exitAppBtn.addEventListener("click", () => {
-    try {
-      window.close();
-    } catch (_) {}
-    if (window.history.length > 1) {
-      window.history.back();
-    } else {
-      window.location.href = "about:blank";
-    }
-  });
-
-  // Top Refresh Button
+// Top Refresh Button
   refreshBtn.addEventListener("click", async () => {
     if (!pdfDoc) {
       window.location.reload();
@@ -1672,42 +1633,7 @@
       if (ed) { ed.fontFamily = ff; renderOverlaysForPage(currentPage); }
     }
   });
-
-  softBoldBtn.addEventListener("click", () => {
-    if (activeWeightMode === "normal") {
-      activeWeightMode = "bold";
-      syncToneSliderUI(130);
-    } else if (activeWeightMode === "bold") {
-      activeWeightMode = "soft";
-      syncToneSliderUI(50);
-    } else {
-      activeWeightMode = "normal";
-      syncToneSliderUI(100);
-    }
-    updateWeightButtonLabel();
-
-    if (selectedItem) {
-      pushUndoSnapshot();
-      const st = getPageState(currentPage);
-      if (selectedItem.type === "customText") {
-        const ct = st.customTexts.find((x) => x.id === selectedItem.id);
-        if (ct) {
-          ct.weightMode = activeWeightMode;
-          ct.toneLevel = activeToneLevel;
-        }
-      } else if (selectedItem.type === "pdfEdit") {
-        const ed = st.textEdits[selectedItem.id];
-        if (ed) {
-          ed.weightMode = activeWeightMode;
-          ed.toneLevel = activeToneLevel;
-        }
-      }
-      renderOverlaysForPage(currentPage);
-    }
-    showToast("Text weight: " + activeWeightMode.toUpperCase());
-  });
-
-  let sliderSnapshotSaved = false;
+let sliderSnapshotSaved = false;
   textToneSlider.addEventListener("pointerdown", () => {
     sliderSnapshotSaved = false;
   });
@@ -2147,11 +2073,7 @@
     e.stopPropagation();
     performDeleteSelected();
   });
-
-  deleteSelectedBtn.addEventListener("click", performDeleteSelected);
-
-  function updateZoomUI() {
-    zoomLabel.textContent = Math.round(zoomFactor * 100) + "%";
+function updateZoomUI() {
     if (!pdfDoc) return;
     const scaledW = Math.round(pageWidthPx * zoomFactor);
     const scaledH = Math.round(pageHeightPx * zoomFactor);
@@ -2166,18 +2088,7 @@
     viewportInner.style.width = Math.max(viewport.clientWidth - 40, scaledW) + "px";
     viewportInner.style.height = Math.max(viewport.clientHeight - 40, scaledH) + "px";
   }
-
-  zoomInBtn.addEventListener("click", () => {
-    zoomFactor = Math.min(4.0, +(zoomFactor + 0.2).toFixed(2));
-    updateZoomUI();
-  });
-  zoomOutBtn.addEventListener("click", () => {
-    zoomFactor = Math.max(0.35, +(zoomFactor - 0.2).toFixed(2));
-    updateZoomUI();
-  });
-  resetZoomBtn.addEventListener("click", () => fitToViewport());
-
-  function fitToViewport() {
+function fitToViewport() {
     if (!pdfDoc) return;
     const availW = Math.max(240, viewport.clientWidth - 40);
     zoomFactor = Math.max(0.4, Math.min(2.0, +(availW / pageWidthPx).toFixed(2)));
@@ -3169,9 +3080,7 @@
     });
   }
 
-  function updateDeleteButtonState() {
-    deleteSelectedBtn.disabled = !selectedItem;
-  }
+  function updateDeleteButtonState() {}
 
   addImageBtn.addEventListener("click", () => {
     if (!pdfDoc) {
