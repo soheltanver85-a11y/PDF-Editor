@@ -627,111 +627,8 @@
     z-index: 22;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
   }
-  .float-item.selected .rotate-handle,
-  .custom-text-node.selected .rotate-handle {
+  .float-item.selected .rotate-handle {
     display: block;
-  }
-  .locked-item {
-    border-style: solid !important;
-    border-color: rgba(245, 158, 11, 0.75) !important;
-    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35) !important;
-    cursor: not-allowed !important;
-  }
-  .locked-item .resize-handle,
-  .locked-item .rotate-handle,
-  .locked-item .quick-del-badge {
-    display: none !important;
-  }
-  .locked-item .move-badge {
-    background: #d97706 !important;
-  }
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 6, 23, 0.78);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    z-index: 120;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-  .modal-backdrop.open {
-    display: flex;
-  }
-  .modal-card {
-    background: var(--surface);
-    border: 1px solid var(--accent);
-    border-radius: 14px;
-    padding: 14px;
-    width: min(400px, 94vw);
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .modal-title {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--accent);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .modal-input {
-    width: 100%;
-    background: #0b1120;
-    color: #fff;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 9px 11px;
-    font-size: 13.5px;
-    outline: none;
-  }
-  .modal-input:focus {
-    border-color: var(--accent);
-  }
-  .sig-pad-canvas {
-    width: 100%;
-    height: 180px;
-    background: #ffffff;
-    border-radius: 8px;
-    border: 1.5px solid var(--border);
-    touch-action: none;
-    cursor: crosshair;
-  }
-  .sig-tools {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .tick-bar {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-  }
-  .btn.lock-active {
-    background: rgba(245, 158, 11, 0.25);
-    border-color: #f59e0b;
-    color: #fde68a;
-  }
-  .net-badge {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 999px;
-    background: rgba(34, 197, 94, 0.18);
-    color: #86efac;
-    border: 1px solid rgba(34, 197, 94, 0.45);
-    white-space: nowrap;
-  }
-  .net-badge.offline {
-    background: rgba(245, 158, 11, 0.2);
-    color: #fde68a;
-    border-color: rgba(245, 158, 11, 0.55);
   }
 
   .quick-del-badge {
@@ -904,7 +801,6 @@
 <div class="app" id="app" data-mode="text" data-pick-style="false">
   <div class="topbar">
     <span class="brand">PDF Studio</span>
-    <span class="net-badge" id="netBadge" title="Online / Offline Sync Status">Online</span>
 
     <button class="btn primary" id="exportPdfBtn" type="button" disabled>Save PDF</button>
     <button class="btn" id="openPdfBtn" type="button">Open PDF</button>
@@ -958,26 +854,16 @@
     <button class="btn" id="addImageBtn" type="button">Upload Seal / Logo</button>
     <input type="file" id="imageInput" accept="image/*" hidden />
     <input type="file" id="replaceImageInput" accept="image/*" hidden />
-    <button class="btn active" id="bgMatchBtn" type="button" title="Sample page background color to match">BG Match</button>
-    <button class="btn" id="removeBgBtn" type="button" title="Remove white/light background from seals/logos (transparent cutout)">Cutout BG</button>
-    <button class="btn" id="sigPadBtn" type="button" title="Draw handwritten signature">Sign</button>
-    <div class="tick-bar" title="Insert Checkmark / Cross / Dot">
-      <button class="btn" id="addTickBtn" type="button" style="padding:5px 7px;">✓</button>
-      <button class="btn" id="addCrossBtn" type="button" style="padding:5px 7px;">✕</button>
-      <button class="btn" id="addDotBtn" type="button" style="padding:5px 7px;">●</button>
-    </div>
+    <button class="btn active" id="bgMatchBtn" type="button">BG Match</button>
 
     <div class="sep"></div>
 
     <button class="btn" id="undoBtn" type="button" disabled>Undo</button>
-    <button class="btn" id="redoBtn" type="button" disabled>Redo</button>
 <div class="sep"></div>
 
     <button class="btn" id="prevPageBtn" type="button" disabled>Prev</button>
     <span id="pageIndicator" style="font-size:11.5px; color:var(--muted); white-space:nowrap;">0 / 0</span>
     <button class="btn" id="nextPageBtn" type="button" disabled>Next</button>
-    <button class="btn" id="rotatePageBtn" type="button" disabled title="Rotate current page 90°">↻ Rotate</button>
-    <button class="btn danger" id="deletePageBtn" type="button" disabled title="Delete current page from PDF">Del Page</button>
 </div>
 
   <div class="viewport" id="viewport">
@@ -1017,7 +903,6 @@
   <div class="corner-action-dock" id="cornerActionDock">
     <button class="mini-btn snap-btn" id="miniSnapBtn" type="button" style="display:none;" title="Magnet-match baseline with nearby text">Match Line</button>
     <button class="mini-btn" id="miniEditBtn" type="button" style="display:none;">Edit</button>
-    <button class="mini-btn" id="miniLockBtn" type="button" title="Lock/Unlock item position">Lock</button>
     <button class="mini-btn" id="miniCopyBtn" type="button">Copy</button>
     <button class="mini-btn paste" id="miniPasteBtn" type="button" style="display:none;">Paste</button>
     <button class="mini-btn upload" id="miniUploadBtn" type="button" style="display:none;">Upload</button>
@@ -1054,44 +939,6 @@
     <div class="popover-actions">
       <button class="btn" id="popoverCancelBtn" type="button">Cancel</button>
       <button class="btn active" id="popoverApplyBtn" type="button">Apply</button>
-    </div>
-  </div>
-
-  <!-- Signature Pad Modal -->
-  <div class="modal-backdrop" id="sigModal">
-    <div class="modal-card">
-      <div class="modal-title">
-        <span>Draw Signature</span>
-        <button class="mini-btn del" id="sigCloseBtn" type="button">✕</button>
-      </div>
-      <canvas class="sig-pad-canvas" id="sigCanvas" width="360" height="180"></canvas>
-      <div class="sig-tools">
-        <div style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted);">
-          <span>Ink</span>
-          <input type="color" id="sigColorInput" value="#0f172a" style="width:24px;height:22px;border:none;background:none;" />
-          <span>Size</span>
-          <input type="number" id="sigSizeInput" min="1" max="12" value="3" style="width:42px;background:#0b1120;color:#fff;border:1px solid var(--border);border-radius:5px;padding:2px 4px;text-align:center;" />
-        </div>
-        <div style="display:flex; gap:6px;">
-          <button class="btn" id="sigClearBtn" type="button">Clear</button>
-          <button class="btn primary" id="sigApplyBtn" type="button">Place Sign</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Custom Save Filename Modal -->
-  <div class="modal-backdrop" id="saveModal">
-    <div class="modal-card">
-      <div class="modal-title">
-        <span>Save PDF As</span>
-        <button class="mini-btn del" id="saveModalCloseBtn" type="button">✕</button>
-      </div>
-      <input class="modal-input" id="saveFilenameInput" type="text" placeholder="edited_document.pdf" />
-      <div style="display:flex; justify-content:flex-end; gap:6px;">
-        <button class="btn" id="saveModalCancelBtn" type="button">Cancel</button>
-        <button class="btn primary" id="saveModalConfirmBtn" type="button">Download PDF</button>
-      </div>
     </div>
   </div>
 
@@ -1172,30 +1019,6 @@ const textToneSlider = document.getElementById("textToneSlider");
   const replaceImageInput = document.getElementById("replaceImageInput");
   const bgMatchBtn = document.getElementById("bgMatchBtn");
   const undoBtn = document.getElementById("undoBtn");
-  const redoBtn = document.getElementById("redoBtn");
-  const rotatePageBtn = document.getElementById("rotatePageBtn");
-  const deletePageBtn = document.getElementById("deletePageBtn");
-  const removeBgBtn = document.getElementById("removeBgBtn");
-  const sigPadBtn = document.getElementById("sigPadBtn");
-  const addTickBtn = document.getElementById("addTickBtn");
-  const addCrossBtn = document.getElementById("addCrossBtn");
-  const addDotBtn = document.getElementById("addDotBtn");
-  const miniLockBtn = document.getElementById("miniLockBtn");
-  const netBadge = document.getElementById("netBadge");
-
-  const sigModal = document.getElementById("sigModal");
-  const sigCanvas = document.getElementById("sigCanvas");
-  const sigCloseBtn = document.getElementById("sigCloseBtn");
-  const sigClearBtn = document.getElementById("sigClearBtn");
-  const sigApplyBtn = document.getElementById("sigApplyBtn");
-  const sigColorInput = document.getElementById("sigColorInput");
-  const sigSizeInput = document.getElementById("sigSizeInput");
-
-  const saveModal = document.getElementById("saveModal");
-  const saveFilenameInput = document.getElementById("saveFilenameInput");
-  const saveModalCloseBtn = document.getElementById("saveModalCloseBtn");
-  const saveModalCancelBtn = document.getElementById("saveModalCancelBtn");
-  const saveModalConfirmBtn = document.getElementById("saveModalConfirmBtn");
 const prevPageBtn = document.getElementById("prevPageBtn");
   const nextPageBtn = document.getElementById("nextPageBtn");
   const pageIndicator = document.getElementById("pageIndicator");
@@ -1262,12 +1085,7 @@ const exportPdfBtn = document.getElementById("exportPdfBtn");
   const pageTextMetaMap = new Map();
   const pageStateMap = new Map();
   const undoStack = [];
-  const redoStack = [];
   const MAX_UNDO = 40;
-  let removeBgEnabled = false;
-  let activePdfName = "edited_document";
-  let pageRotations = new Map(); // origPageNum -> 0,90,180,270
-  let pageOrder = []; // list of original 1-based page numbers currently active
 
   let selectedItem = null;
   let activeEditTarget = null;
@@ -1516,7 +1334,6 @@ const exportPdfBtn = document.getElementById("exportPdfBtn");
 
   function nudgeSelectedBy(dx, dy, recordUndo = false) {
     if (!selectedItem || !pdfDoc) return;
-    if (isSelectedItemLocked()) return;
     if (recordUndo) pushUndoSnapshot();
     const st = getPageState(currentPage);
 
@@ -1875,34 +1692,32 @@ let sliderSnapshotSaved = false;
     }
   });
 
-  function captureSnapshot() {
+  function pushUndoSnapshot() {
     const serialized = {};
     pageStateMap.forEach((val, key) => {
       serialized[key] = JSON.parse(JSON.stringify(val));
     });
-    const rotObj = {};
-    pageRotations.forEach((val, key) => { rotObj[key] = val; });
-    return {
+    undoStack.push({
       page: currentPage,
-      states: serialized,
-      rotations: rotObj,
-      order: pageOrder.slice()
-    };
+      states: serialized
+    });
+    if (undoStack.length > MAX_UNDO) {
+      undoStack.shift();
+    }
+    updateUndoButtonState();
   }
 
-  function applySnapshot(snap) {
+  function updateUndoButtonState() {
+    undoBtn.disabled = undoStack.length === 0;
+  }
+
+  undoBtn.addEventListener("click", () => {
+    if (undoStack.length === 0) return;
+    const snap = undoStack.pop();
     pageStateMap.clear();
-    Object.entries(snap.states || {}).forEach(([k, v]) => {
+    Object.entries(snap.states).forEach(([k, v]) => {
       pageStateMap.set(parseInt(k, 10), v);
     });
-    pageRotations.clear();
-    Object.entries(snap.rotations || {}).forEach(([k, v]) => {
-      pageRotations.set(parseInt(k, 10), v);
-    });
-    if (Array.isArray(snap.order) && snap.order.length > 0) {
-      pageOrder = snap.order.slice();
-      totalPages = pageOrder.length;
-    }
     selectedItem = null;
     hideCornerDock();
     hideAlignGuides();
@@ -1911,39 +1726,14 @@ let sliderSnapshotSaved = false;
     matchedImageCache.clear();
     updateUndoButtonState();
 
-    currentPage = Math.min(Math.max(1, snap.page || 1), Math.max(1, totalPages));
-    updateNavButtons();
-    renderPage(currentPage, false);
-  }
-
-  function pushUndoSnapshot() {
-    undoStack.push(captureSnapshot());
-    if (undoStack.length > MAX_UNDO) {
-      undoStack.shift();
+    if (snap.page !== currentPage) {
+      currentPage = snap.page;
+      updateNavButtons();
+      renderPage(currentPage, false);
+    } else {
+      renderOverlaysForPage(currentPage);
     }
-    redoStack.length = 0;
-    updateUndoButtonState();
-  }
-
-  function updateUndoButtonState() {
-    undoBtn.disabled = undoStack.length === 0;
-    redoBtn.disabled = redoStack.length === 0;
-  }
-
-  undoBtn.addEventListener("click", () => {
-    if (undoStack.length === 0) return;
-    redoStack.push(captureSnapshot());
-    const snap = undoStack.pop();
-    applySnapshot(snap);
-    showToast("Undo");
-  });
-
-  redoBtn.addEventListener("click", () => {
-    if (redoStack.length === 0) return;
-    undoStack.push(captureSnapshot());
-    const snap = redoStack.pop();
-    applySnapshot(snap);
-    showToast("Redo");
+    showToast("Reverted");
   });
 
   bgMatchBtn.addEventListener("click", () => {
@@ -1952,14 +1742,6 @@ let sliderSnapshotSaved = false;
     matchedImageCache.clear();
     renderOverlaysForPage(currentPage);
     showToast(bgMatchEnabled ? "BG Match ON" : "BG Match OFF");
-  });
-
-  removeBgBtn.addEventListener("click", () => {
-    removeBgEnabled = !removeBgEnabled;
-    removeBgBtn.classList.toggle("active", removeBgEnabled);
-    matchedImageCache.clear();
-    renderOverlaysForPage(currentPage);
-    showToast(removeBgEnabled ? "Cutout BG ON (transparent)" : "Cutout BG OFF");
   });
 
   function setMode(mode) {
@@ -2028,7 +1810,6 @@ let sliderSnapshotSaved = false;
     if (modeType === "pasteOnly") {
       miniSnapBtn.style.display = "none";
       miniEditBtn.style.display = "none";
-      miniLockBtn.style.display = "none";
       miniCopyBtn.style.display = "none";
       miniPasteBtn.style.display = itemClipboard ? "inline-block" : "none";
       miniUploadBtn.style.display = "none";
@@ -2039,10 +1820,6 @@ let sliderSnapshotSaved = false;
       const isObj = selectedItem && selectedItem.type === "object";
       miniSnapBtn.style.display = isText ? "inline-block" : "none";
       miniEditBtn.style.display = isText ? "inline-block" : "none";
-      const isLocked = isSelectedItemLocked();
-      miniLockBtn.style.display = selectedItem ? "inline-block" : "none";
-      miniLockBtn.textContent = isLocked ? "Unlock" : "Lock";
-      miniLockBtn.classList.toggle("lock-active", isLocked);
       miniCopyBtn.style.display = selectedItem ? "inline-block" : "none";
       miniPasteBtn.style.display = "none";
       miniUploadBtn.style.display = isObj ? "inline-block" : "none";
@@ -2141,31 +1918,6 @@ let sliderSnapshotSaved = false;
   miniSnapBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     snapSelectedItemToNearestRow();
-  });
-
-  function getSelectedItemObject() {
-    if (!selectedItem) return null;
-    const st = getPageState(currentPage);
-    if (selectedItem.type === "customText") return st.customTexts.find((x) => x.id === selectedItem.id) || null;
-    if (selectedItem.type === "pdfEdit") return st.textEdits[selectedItem.id] || null;
-    if (selectedItem.type === "object") return st.objects.find((x) => x.id === selectedItem.id) || null;
-    return null;
-  }
-
-  function isSelectedItemLocked() {
-    const it = getSelectedItemObject();
-    return Boolean(it && it.locked);
-  }
-
-  miniLockBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const it = getSelectedItemObject();
-    if (!it) return;
-    pushUndoSnapshot();
-    it.locked = !it.locked;
-    renderOverlaysForPage(currentPage);
-    showCornerDock("item");
-    showToast(it.locked ? "Item locked (pinned)" : "Item unlocked");
   });
 
   miniEditBtn.addEventListener("click", (e) => {
@@ -2296,10 +2048,6 @@ let sliderSnapshotSaved = false;
 
   function performDeleteSelected() {
     if (!selectedItem) return;
-    if (isSelectedItemLocked()) {
-      showToast("Item is locked! Unlock first to delete");
-      return;
-    }
     pushUndoSnapshot();
     const st = getPageState(currentPage);
     if (selectedItem.type === "customText") {
@@ -2408,10 +2156,7 @@ function fitToViewport() {
 
       const loadingTask = window.pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
       pdfDoc = await loadingTask.promise;
-      activePdfName = (file.name || "edited_document.pdf").replace(/\.pdf$/i, "");
       totalPages = pdfDoc.numPages;
-      pageOrder = Array.from({ length: totalPages }, (_, i) => i + 1);
-      pageRotations.clear();
       currentPage = 1;
       pageStateMap.clear();
       pageTextMetaMap.clear();
@@ -2445,8 +2190,6 @@ function fitToViewport() {
     pageIndicator.textContent = `${pdfDoc ? currentPage : 0} / ${totalPages}`;
     prevPageBtn.disabled = !pdfDoc || currentPage <= 1;
     nextPageBtn.disabled = !pdfDoc || currentPage >= totalPages;
-    rotatePageBtn.disabled = !pdfDoc;
-    deletePageBtn.disabled = !pdfDoc || totalPages <= 1;
   }
 
   prevPageBtn.addEventListener("click", async () => {
@@ -2473,34 +2216,6 @@ function fitToViewport() {
       updateNavButtons();
       await renderPage(currentPage, false);
     }
-  });
-
-  rotatePageBtn.addEventListener("click", async () => {
-    if (!pdfDoc) return;
-    pushUndoSnapshot();
-    const origPage = pageOrder[currentPage - 1] || currentPage;
-    const cur = pageRotations.get(origPage) || 0;
-    const next = (cur + 90) % 360;
-    pageRotations.set(origPage, next);
-    await renderPage(currentPage, true);
-    showToast(`Page rotated to ${next}°`);
-  });
-
-  deletePageBtn.addEventListener("click", async () => {
-    if (!pdfDoc || totalPages <= 1) {
-      showToast("Cannot delete the last remaining page");
-      return;
-    }
-    pushUndoSnapshot();
-    pageOrder.splice(currentPage - 1, 1);
-    totalPages = pageOrder.length;
-    if (currentPage > totalPages) currentPage = totalPages;
-    selectedItem = null;
-    hideCornerDock();
-    hideAlignGuides();
-    updateNavButtons();
-    await renderPage(currentPage, true);
-    showToast("Page deleted");
   });
 
   function sampleTargetBackgroundColor(x, y, w, h) {
@@ -2554,7 +2269,7 @@ function fitToViewport() {
   }
 
   function buildBgMatchedDataUrl(baseDataUrl, targetBg, cacheKey) {
-    if (!bgMatchEnabled && !removeBgEnabled) return Promise.resolve(baseDataUrl);
+    if (!bgMatchEnabled) return Promise.resolve(baseDataUrl);
     if (matchedImageCache.has(cacheKey)) {
       return Promise.resolve(matchedImageCache.get(cacheKey));
     }
@@ -2603,24 +2318,15 @@ function fitToViewport() {
         const distFromBg = Math.hypot(r - srcBgR, g - srcBgG, b - srcBgB);
         const brightness = (r + g + b) / 3;
 
-        if (removeBgEnabled) {
-          if (distFromBg < 58 || (srcBgR > 200 && srcBgG > 200 && srcBgB > 200 && brightness > 218)) {
-            data[i + 3] = 0;
-          } else if (distFromBg < 92) {
-            const t = (distFromBg - 58) / 34;
-            data[i + 3] = Math.round(a * t * t);
-          }
-        } else {
-          if (distFromBg < 42 || (srcBgR > 215 && srcBgG > 215 && srcBgB > 215 && brightness > 232)) {
-            const softFactor = Math.min(1, Math.max(0, distFromBg / 42));
-            data[i + 3] = Math.round(a * softFactor * 0.25);
-          } else if (distFromBg < 72) {
-            const t = (distFromBg - 42) / 30;
-            data[i + 3] = Math.round(a * (0.25 + 0.75 * t));
-          }
+        if (distFromBg < 42 || (srcBgR > 215 && srcBgG > 215 && srcBgB > 215 && brightness > 232)) {
+          const softFactor = Math.min(1, Math.max(0, distFromBg / 42));
+          data[i + 3] = Math.round(a * softFactor * 0.25);
+        } else if (distFromBg < 72) {
+          const t = (distFromBg - 42) / 30;
+          data[i + 3] = Math.round(a * (0.25 + 0.75 * t));
         }
 
-        if (data[i + 3] > 0 && bgMatchEnabled && !removeBgEnabled) {
+        if (data[i + 3] > 0) {
           const blendWeight = 0.14 * (1 - Math.min(1, distFromBg / 160));
           data[i] = Math.min(255, Math.max(0, Math.round(r * (1 - blendWeight) + targetBg.r * blendWeight)));
           data[i + 1] = Math.min(255, Math.max(0, Math.round(g * (1 - blendWeight) + targetBg.g * blendWeight)));
@@ -2774,10 +2480,8 @@ function fitToViewport() {
 
   async function renderPage(pageNum, shouldFit) {
     if (!pdfDoc) return;
-    const origPageNum = pageOrder[pageNum - 1] || pageNum;
-    const rot = pageRotations.get(origPageNum) || 0;
-    const page = await pdfDoc.getPage(origPageNum);
-    const viewportUnscaled = page.getViewport({ scale: baseScale, rotation: rot });
+    const page = await pdfDoc.getPage(pageNum);
+    const viewportUnscaled = page.getViewport({ scale: baseScale });
 
     pageWidthPx = Math.round(viewportUnscaled.width);
     pageHeightPx = Math.round(viewportUnscaled.height);
@@ -2962,7 +2666,7 @@ function fitToViewport() {
 
       const isSel = selectedItem && selectedItem.type === "pdfEdit" && selectedItem.id === key;
       const node = document.createElement("div");
-      node.className = "custom-text-node" + (isSel ? " selected" : "") + (ct.locked ? " locked-item" : "");
+      node.className = "custom-text-node" + (isSel ? " selected" : "");
       node.style.left = ed.x + "px";
       node.style.top = ed.y + "px";
       node.style.fontSize = (ed.fontSize || 14) + "px";
@@ -3061,19 +2765,13 @@ function fitToViewport() {
       mb.textContent = "✥ Move";
       node.appendChild(mb);
 
-      const rotH = document.createElement("div");
-      rotH.className = "rotate-handle";
-      attachRotateHandle(rotH, ct, node);
-      node.appendChild(rotH);
-
       const rh = document.createElement("div");
       rh.className = "resize-handle";
       attachResizeFontHandle(rh, ct, node);
       node.appendChild(rh);
 
       attachUnifiedDragAndSelect(node, {
-        ignoreTargets: [rh, rotH],
-        isLocked: () => Boolean(ct.locked),
+        ignoreTarget: rh,
         onSelect: () => {
           if (stylePickerArmed) {
             const matched = {
@@ -3134,7 +2832,7 @@ function fitToViewport() {
     for (const obj of st.objects) {
       const isSel = selectedItem && selectedItem.type === "object" && selectedItem.id === obj.id;
       const box = document.createElement("div");
-      box.className = "float-item" + (isSel ? " selected" : "") + (obj.locked ? " locked-item" : "");
+      box.className = "float-item" + (isSel ? " selected" : "");
       box.style.left = obj.x + "px";
       box.style.top = obj.y + "px";
       box.style.width = obj.w + "px";
@@ -3145,7 +2843,7 @@ function fitToViewport() {
       const targetBg = sampleTargetBackgroundColor(obj.x, obj.y, obj.w, obj.h);
       const qx = Math.round(obj.x / 12) * 12;
       const qy = Math.round(obj.y / 12) * 12;
-      const cacheKey = `${obj.id}_${bgMatchEnabled}_${removeBgEnabled}_${qx}_${qy}`;
+      const cacheKey = `${obj.id}_${bgMatchEnabled}_${qx}_${qy}`;
       const displaySrc = await buildBgMatchedDataUrl(obj.dataUrl, targetBg, cacheKey);
 
       const img = document.createElement("img");
@@ -3187,7 +2885,6 @@ function fitToViewport() {
 
       attachUnifiedDragAndSelect(box, {
         ignoreTargets: [resHandle, rotHandle, delBadge],
-        isLocked: () => Boolean(obj.locked),
         onSelect: () => {
           selectedItem = { type: "object", id: obj.id };
           updateDeleteButtonState();
@@ -3242,7 +2939,6 @@ function fitToViewport() {
       let dragging = false;
 
       const onMove = (ev) => {
-        if (opts.isLocked && opts.isLocked()) return;
         const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
         if (!dragging && dist > 3) {
           dragging = true;
@@ -3380,112 +3076,6 @@ function fitToViewport() {
   }
 
   function updateDeleteButtonState() {}
-
-  // Quick Checkmark / Cross / Dot insert
-  function insertQuickMark(symbol, colorHex) {
-    if (!pdfDoc) { showToast("Open a PDF first"); return; }
-    pushUndoSnapshot();
-    setMode("text");
-    const st = getPageState(currentPage);
-    const id = "ct_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-    st.customTexts.push({
-      id,
-      text: symbol,
-      x: Math.round(pageWidthPx * 0.48),
-      y: Math.round(pageHeightPx * 0.45),
-      fontSize: Math.max(18, parseInt(textSizeInput.value, 10) || 22),
-      fontFamily: "sans-serif",
-      color: colorHex || textColorInput.value || "#111827",
-      weightMode: "bold",
-      toneLevel: 100,
-      rotation: 0,
-      locked: false,
-      zIndex: nextZ(st)
-    });
-    selectedItem = { type: "customText", id };
-    renderOverlaysForPage(currentPage);
-    showCornerDock("item");
-    showToast(`Added ${symbol} — drag anywhere to place`);
-  }
-  addTickBtn.addEventListener("click", () => insertQuickMark("✓", "#16a34a"));
-  addCrossBtn.addEventListener("click", () => insertQuickMark("✕", "#dc2626"));
-  addDotBtn.addEventListener("click", () => insertQuickMark("●", "#111827"));
-
-  // Signature Pad
-  const sigCtx = sigCanvas.getContext("2d");
-  let isSigDrawing = false;
-  let sigHasInk = false;
-
-  function clearSigPad() {
-    sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
-    sigHasInk = false;
-  }
-
-  sigPadBtn.addEventListener("click", () => {
-    if (!pdfDoc) { showToast("Open a PDF first"); return; }
-    clearSigPad();
-    sigModal.classList.add("open");
-  });
-  sigCloseBtn.addEventListener("click", () => sigModal.classList.remove("open"));
-  sigClearBtn.addEventListener("click", clearSigPad);
-
-  function getSigPos(e) {
-    const r = sigCanvas.getBoundingClientRect();
-    const sx = sigCanvas.width / r.width;
-    const sy = sigCanvas.height / r.height;
-    return { x: (e.clientX - r.left) * sx, y: (e.clientY - r.top) * sy };
-  }
-
-  sigCanvas.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    isSigDrawing = true;
-    sigHasInk = true;
-    const p = getSigPos(e);
-    sigCtx.strokeStyle = sigColorInput.value || "#0f172a";
-    sigCtx.lineWidth = Math.max(1, Math.min(12, parseFloat(sigSizeInput.value) || 3));
-    sigCtx.lineCap = "round";
-    sigCtx.lineJoin = "round";
-    sigCtx.beginPath();
-    sigCtx.moveTo(p.x, p.y);
-    sigCtx.lineTo(p.x + 0.1, p.y + 0.1);
-    sigCtx.stroke();
-  });
-  sigCanvas.addEventListener("pointermove", (e) => {
-    if (!isSigDrawing) return;
-    e.preventDefault();
-    const p = getSigPos(e);
-    sigCtx.lineTo(p.x, p.y);
-    sigCtx.stroke();
-  });
-  window.addEventListener("pointerup", () => { isSigDrawing = false; });
-
-  sigApplyBtn.addEventListener("click", () => {
-    if (!sigHasInk) { showToast("Draw your signature first"); return; }
-    const dataUrl = sigCanvas.toDataURL("image/png");
-    pushUndoSnapshot();
-    setMode("text");
-    const st = getPageState(currentPage);
-    const w = Math.min(200, Math.round(pageWidthPx * 0.32));
-    const h = Math.round(w * (sigCanvas.height / sigCanvas.width));
-    const id = "obj_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-    st.objects.push({
-      id,
-      kind: "signature",
-      dataUrl,
-      x: Math.round((pageWidthPx - w) / 2),
-      y: Math.round((pageHeightPx - h) / 2),
-      w,
-      h,
-      rotation: 0,
-      locked: false,
-      zIndex: nextZ(st)
-    });
-    selectedItem = { type: "object", id };
-    sigModal.classList.remove("open");
-    renderOverlaysForPage(currentPage);
-    showCornerDock("item");
-    showToast("Signature placed — drag anywhere to move");
-  });
 
   addImageBtn.addEventListener("click", () => {
     if (!pdfDoc) {
@@ -3963,20 +3553,8 @@ function fitToViewport() {
 
   clearRegionBtn.addEventListener("click", clearRegionSelection);
 
-  exportPdfBtn.addEventListener("click", () => {
+  exportPdfBtn.addEventListener("click", async () => {
     if (!pdfDoc) return;
-    saveFilenameInput.value = activePdfName + "_edited.pdf";
-    saveModal.classList.add("open");
-    setTimeout(() => { saveFilenameInput.focus(); saveFilenameInput.select(); }, 40);
-  });
-  saveModalCloseBtn.addEventListener("click", () => saveModal.classList.remove("open"));
-  saveModalCancelBtn.addEventListener("click", () => saveModal.classList.remove("open"));
-
-  saveModalConfirmBtn.addEventListener("click", async () => {
-    saveModal.classList.remove("open");
-    let rawName = (saveFilenameInput.value || "").trim() || "edited_document.pdf";
-    if (!rawName.toLowerCase().endsWith(".pdf")) rawName += ".pdf";
-    activePdfName = rawName.replace(/\.pdf$/i, "");
     try {
       showToast("Saving PDF...");
       await ensureLibraries();
@@ -3985,10 +3563,8 @@ function fitToViewport() {
 
       const exportScale = 1.6;
       for (let p = 1; p <= totalPages; p++) {
-        const origPageNum = pageOrder[p - 1] || p;
-        const rot = pageRotations.get(origPageNum) || 0;
-        const page = await pdfDoc.getPage(origPageNum);
-        const vp = page.getViewport({ scale: exportScale, rotation: rot });
+        const page = await pdfDoc.getPage(p);
+        const vp = page.getViewport({ scale: exportScale });
         const offCanvas = document.createElement("canvas");
         offCanvas.width = Math.round(vp.width);
         offCanvas.height = Math.round(vp.height);
@@ -4134,7 +3710,7 @@ function fitToViewport() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = rawName;
+      a.download = "edited_document.pdf";
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -4303,19 +3879,7 @@ function fitToViewport() {
     window.addEventListener("load", restoreAutoSavedProject);
   }
 
-  function updateNetBadge() {
-    if (!netBadge) return;
-    if (navigator.onLine) {
-      netBadge.textContent = "Online";
-      netBadge.classList.remove("offline");
-    } else {
-      netBadge.textContent = "Offline";
-      netBadge.classList.add("offline");
-    }
-  }
-  window.addEventListener("load", updateNetBadge);
   window.addEventListener("online", () => {
-    updateNetBadge();
     showToast("Back online — syncing...", 2000);
     if (swRegistration) {
       swRegistration.update().catch(() => {});
@@ -4324,7 +3888,6 @@ function fitToViewport() {
   });
 
   window.addEventListener("offline", () => {
-    updateNetBadge();
     showToast("Offline mode — edits saved locally", 2400);
   });
 })();
