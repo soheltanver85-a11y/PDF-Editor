@@ -318,6 +318,7 @@
   .whiteout-patch {
     position: absolute;
     pointer-events: none;
+    z-index: 1;
   }
 
   .eraser-canvas {
@@ -2958,7 +2959,7 @@ function fitToViewport() {
             ed.h
           ).css
         : "#ffffff";
-      objectLayer.appendChild(cover);
+      patchLayer.appendChild(cover);
 
       const isSel = selectedItem && selectedItem.type === "pdfEdit" && selectedItem.id === key;
       const node = document.createElement("div");
@@ -3564,6 +3565,7 @@ function fitToViewport() {
     const sz = Math.max(6, Math.min(160, parseInt(textSizeInput.value, 10) || activeEditTarget.fontSize || 16));
     const col = textColorInput.value || "#111827";
     const ff = fontFamilySelect.value || "sans-serif";
+    const safeTone = activeToneLevel > 0 ? activeToneLevel : 100;
 
     if (activeEditTarget.kind === "newSpotText") {
       if (val.trim()) {
@@ -3577,7 +3579,7 @@ function fitToViewport() {
           fontFamily: ff,
           color: col,
           weightMode: activeWeightMode,
-          toneLevel: activeToneLevel,
+          toneLevel: safeTone,
           rotation: 0,
           zIndex: nextZ(st)
         });
@@ -3599,7 +3601,7 @@ function fitToViewport() {
         fontFamily: ff,
         color: col,
         weightMode: activeWeightMode,
-        toneLevel: activeToneLevel,
+        toneLevel: safeTone,
         zIndex: nextZ(st)
       };
       selectedItem = { type: "pdfEdit", id: activeEditTarget.key };
@@ -3611,7 +3613,7 @@ function fitToViewport() {
         ct.fontFamily = ff;
         ct.color = col;
         ct.weightMode = activeWeightMode;
-        ct.toneLevel = activeToneLevel;
+        ct.toneLevel = safeTone;
       }
     }
 
