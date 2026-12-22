@@ -4419,6 +4419,59 @@ function fitToViewport() {
     return arr;
   }
 
+  window.__pdfStudioInjectOcrLines = function(ocrLines, srcW, srcH) {
+    if (!pdfDoc || !ocrLines || ocrLines.length === 0) return;
+    pushUndoSnapshot();
+    const st = getPageState(currentPage);
+    const scaleX = pageWidthPx / Math.max(1, srcW);
+    const scaleY = pageHeightPx / Math.max(1, srcH);
+
+    ocrLines.forEach((ln) => {
+      const txt = (ln.text || "").replace(/\s+/g, " ").trim();
+      if (!txt || !ln.bbox) return;
+      const x = Math.max(0, Math.round(ln.bbox.x0 * scaleX));
+      const y = Math.max(0, Math.round(ln.bbox.y0 * scaleY));
+      const w = Math.max(16, Math.round((ln.bbox.x1 - ln.bbox.x0) * scaleX));
+      const h = Math.max(12, Math.round((ln.bbox.y1 - ln.bbox.y0) * scaleY));
+
+      // Add a seamless background-matched whiteout patch over the original raster line
+      st.patches.push({
+        id: "ocr_patch_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        x: Math.max(0, x - 2),
+        y: Math.max(0, y - 1),
+        w: Math.min(pageWidthPx - Math.max(0, x - 2), w + 4),
+        h: Math.min(pageHeightPx - Math.max(0, y - 1), h + 2)
+      });
+
+      // Sample ink color from the PDF canvas inside that bbox
+      let color = "#111827";
+      try {
+        const sampled = sampleInkAndStyleAt(currentPage, x + w / 2, y + h / 2, { x, y, w, h });
+        if (sampled && sampled.color) color = sampled.color;
+      } catch (_) {}
+
+      const estFontSize = Math.max(9, Math.min(72, Math.round(h * 0.82)));
+      const id = "ct_ocr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      st.customTexts.push({
+        id,
+        text: txt,
+        x,
+        y,
+        fontSize: estFontSize,
+        fontFamily: "sans-serif",
+        color,
+        weightMode: "normal",
+        toneLevel: 100,
+        rotation: 0,
+        locked: false,
+        zIndex: nextZ(st)
+      });
+    });
+
+    renderOverlaysForPage(currentPage);
+    showToast(`ইমেজের ${ocrLines.length} টি লাইন সম্পূর্ণ এডিটেবল ও মুভেবল করা হয়েছে!`, 3500);
+  };
+
   ensureLibraries().catch(() => {});
 
   // =========================================================================
@@ -4445,25 +4498,7 @@ function fitToViewport() {
 
   let autoSaveTimer = null;
   function scheduleAutoSave() {
-    if (!pdfBytes || !pdfDoc) return;
-    clearTimeout(autoSaveTimer);
-    autoSaveTimer = setTimeout(async () => {
-      try {
-        const db = await openAutoSaveDB();
-        const serializedStates = {};
-        pageStateMap.forEach((val, key) => {
-          serializedStates[key] = val;
-        });
-        const payload = {
-          pdfBytes: pdfBytes.slice(0),
-          states: serializedStates,
-          currentPage,
-          savedAt: Date.now()
-        };
-        const tx = db.transaction(IDB_STORE, "readwrite");
-        tx.objectStore(IDB_STORE).put(payload, IDB_KEY);
-      } catch (_) {}
-    }, 600);
+    // Disabled so reloading always opens completely fresh
   }
 
   // Trigger auto-save whenever undo snapshot is pushed (covers all edits/moves/deletes/erases)
@@ -4474,38 +4509,11 @@ function fitToViewport() {
   };
 
   async function restoreAutoSavedProject() {
+    // Always open completely fresh: clear any previously auto-saved session
     try {
       const db = await openAutoSaveDB();
-      const tx = db.transaction(IDB_STORE, "readonly");
-      const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
-      req.onsuccess = async () => {
-        const data = req.result;
-        if (!data || !data.pdfBytes || pdfDoc) return;
-        try {
-          await ensureLibraries();
-          pdfBytes = new Uint8Array(data.pdfBytes);
-          const loadingTask = window.pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
-          pdfDoc = await loadingTask.promise;
-          totalPages = pdfDoc.numPages;
-          pageOrder = Array.from({ length: totalPages }, (_, i) => i + 1);
-          currentPage = Math.min(totalPages, Math.max(1, data.currentPage || 1));
-
-          pageStateMap.clear();
-          if (data.states) {
-            Object.entries(data.states).forEach(([k, v]) => {
-              pageStateMap.set(parseInt(k, 10), v);
-            });
-          }
-
-          emptyState.style.display = "none";
-          pageOuter.style.display = "block";
-          exportPdfBtn.disabled = false;
-          updateNavButtons();
-          await renderPage(currentPage, true);
-          setMode("text");
-          showToast("Restored last saved work", 2400);
-        } catch (_) {}
-      };
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).delete(IDB_KEY);
     } catch (_) {}
   }
 
@@ -4900,20 +4908,66 @@ function fitToViewport() {
   scOpenInEditorBtn.addEventListener("click", async () => {
     if (!scSourceImg) return;
     try {
-      setStatus("পূর্ণাঙ্গ PDF তৈরি করে এডিটরে খোলা হচ্ছে...");
+      scOpenInEditorBtn.disabled = true;
+      setStatus("ইমেজের লেখা স্ক্যান করে সম্পূর্ণ এডিটেবল PDF তৈরি হচ্ছে (বাংলা + English)...");
+
+      // 1. Build clean scanned PDF page from enhanced canvas
       const pdfOut = await buildPdfBytesFromCanvas();
       const file = new File([pdfOut], `scanned_${Date.now()}.pdf`, { type: "application/pdf" });
       const dt = new DataTransfer();
       dt.items.add(file);
       const pdfInput = document.getElementById("pdfInput");
+
+      // 2. Run OCR on the scanned canvas to detect every line with exact bounding boxes
+      let ocrLines = [];
+      const srcW = scCanvas.width || 1;
+      const srcH = scCanvas.height || 1;
+      if (window.Tesseract) {
+        try {
+          const ocrRes = await Tesseract.recognize(scCanvas.toDataURL("image/png"), "eng+ben");
+          if (ocrRes && ocrRes.data && Array.isArray(ocrRes.data.lines)) {
+            ocrLines = ocrRes.data.lines.filter((ln) => ln && ln.text && ln.text.trim().length > 0);
+          }
+        } catch (ocrErr) {
+          console.warn("OCR warning:", ocrErr);
+        }
+      }
+
+      // 3. Load the PDF into the editor
       if (pdfInput) {
         pdfInput.files = dt.files;
         pdfInput.dispatchEvent(new Event("change", { bubbles: true }));
       }
+
       stopCamera();
       scannerModal.classList.remove("open");
+      setStatus("");
+
+      // 4. After editor renders the page, cover original raster text with BG-matched patches
+      //    and place every detected line as a REAL editable, movable, resizable, deletable text node!
+      if (ocrLines.length > 0) {
+        const waitForRender = () => new Promise((resolve) => {
+          let tries = 0;
+          const iv = setInterval(() => {
+            tries++;
+            if ((window.__pdfStudioInjectOcrLines) && document.getElementById("pdfCanvas") && document.getElementById("pdfCanvas").width > 0 && tries > 4) {
+              clearInterval(iv);
+              resolve(true);
+            } else if (tries > 40) {
+              clearInterval(iv);
+              resolve(false);
+            }
+          }, 150);
+        });
+        const ready = await waitForRender();
+        if (ready && window.__pdfStudioInjectOcrLines) {
+          window.__pdfStudioInjectOcrLines(ocrLines, srcW, srcH);
+        }
+      }
     } catch (err) {
       setStatus("ত্রুটি: " + err.message);
+    } finally {
+      scOpenInEditorBtn.disabled = false;
     }
   });
 
