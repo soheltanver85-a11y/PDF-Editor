@@ -899,6 +899,234 @@
     line-height: 1.1;
   }
 
+
+  /* ============== AI Pro Document Scanner Modal ============== */
+  .scanner-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 150;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .scanner-backdrop.open {
+    display: flex;
+  }
+  .scanner-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .scanner-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #38bdf8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .scanner-badge {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #0284c7, #22c55e);
+    color: #fff;
+    font-weight: 700;
+  }
+  .scanner-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  .scanner-stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #020617;
+    padding: 12px;
+    touch-action: none;
+  }
+  .scanner-canvas-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  #scannerPreviewCanvas {
+    max-width: 100%;
+    max-height: 62vh;
+    border-radius: 6px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75);
+    display: block;
+    touch-action: none;
+  }
+  #scannerOverlaySvg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .scan-handle {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.9);
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 0 2px #0284c7, 0 4px 12px rgba(0, 0, 0, 0.7);
+    transform: translate(-50%, -50%);
+    touch-action: none;
+    cursor: grab;
+    z-index: 15;
+    display: none;
+  }
+  .scan-handle:active {
+    cursor: grabbing;
+    transform: translate(-50%, -50%) scale(1.18);
+    background: #22c55e;
+  }
+  .scanner-processing {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.72);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    z-index: 30;
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .scanner-processing.active {
+    display: flex;
+  }
+  .scan-spinner {
+    width: 36px;
+    height: 36px;
+    border: 3.5px solid rgba(56, 189, 248, 0.25);
+    border-top-color: #38bdf8;
+    border-radius: 50%;
+    animation: scanSpin 0.8s linear infinite;
+  }
+  @keyframes scanSpin {
+    to { transform: rotate(360deg); }
+  }
+  .scanner-controls {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 10px 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-shrink: 0;
+    max-height: 34vh;
+    overflow-y: auto;
+  }
+  .scanner-filters {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .scanner-filters::-webkit-scrollbar { display: none; }
+  .scan-filter-btn {
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .scan-filter-btn.active {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #fff;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+  }
+  .scanner-sliders {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .scan-slider-box {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background: var(--bg);
+    border: 1px solid rgba(71, 85, 105, 0.7);
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .scan-slider-top {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+  }
+  .scan-slider-top span:last-child {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .scan-slider-box input[type="range"] {
+    width: 100%;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+  .scanner-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn.scan-highlight {
+    background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    border-color: #38bdf8;
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(14, 165, 233, 0.35);
+  }
+  .btn.scan-highlight:hover {
+    background: linear-gradient(135deg, #0369a1, #0284c7);
+  }
+  .empty-actions-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .scanner-tip {
+    font-size: 11px;
+    color: #7dd3fc;
+    text-align: center;
+    padding: 2px 6px;
+  }
+
 </style>
 </head>
 <body>
@@ -910,6 +1138,10 @@
     <button class="btn primary" id="exportPdfBtn" type="button" disabled>Save PDF</button>
     <button class="btn" id="openPdfBtn" type="button">Open PDF</button>
     <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden />
+    <button class="btn scan-highlight" id="openScannerBtn" type="button" title="Camera or Gallery Document Scanner with HD Enhancement">📷 Scan Doc</button>
+    <button class="btn" id="cameraScanBtn" type="button" title="Take a photo directly with camera to scan">📸 Camera</button>
+    <input type="file" id="scanGalleryInput" accept="image/*,application/pdf,.pdf" hidden />
+    <input type="file" id="scanCameraInput" accept="image/*" capture="environment" hidden />
 
     <button class="btn" id="refreshBtn" type="button" title="Reset/Refresh view and clear unsaved edits">Refresh</button>
 <div class="sep"></div>
@@ -989,9 +1221,17 @@
           Tap any text to select it, then slide your finger anywhere on the screen to move it smoothly.
           Use <strong>Match Style</strong> to tap any existing PDF text and copy its exact color, font, and size.
         </p>
-        <button class="btn active" id="emptyOpenBtn" type="button" style="padding:10px 18px; font-size:14px;">
-          Choose PDF File
-        </button>
+        <div class="empty-actions-row">
+          <button class="btn active" id="emptyOpenBtn" type="button" style="padding:10px 16px; font-size:13.5px;">
+            Choose PDF File
+          </button>
+          <button class="btn scan-highlight" id="emptyScanBtn" type="button" style="padding:10px 16px; font-size:13.5px;">
+            📷 Scan Photo / Image
+          </button>
+          <button class="btn" id="emptyCameraBtn" type="button" style="padding:10px 16px; font-size:13.5px;">
+            📸 Camera Scan
+          </button>
+        </div>
         <div class="error-box" id="errorBox"></div>
       </div>
 
@@ -1092,6 +1332,89 @@
       <div style="display:flex; justify-content:flex-end; gap:6px;">
         <button class="btn" id="saveModalCancelBtn" type="button">Cancel</button>
         <button class="btn primary" id="saveModalConfirmBtn" type="button">Download PDF</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ============== AI Pro Document Scanner Modal ============== -->
+  <div class="scanner-backdrop" id="scannerModal" aria-hidden="true">
+    <div class="scanner-header">
+      <div class="scanner-title">
+        <span>📷 Pro Document Scanner</span>
+        <span class="scanner-badge">HD 2026</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="btn" id="scanPickFileBtn" type="button">Gallery / PDF</button>
+        <button class="btn" id="scanRetakeBtn" type="button">📸 Camera</button>
+        <button class="btn" id="scanRotateBtn" type="button" title="Rotate 90°">↻ Rotate</button>
+        <button class="btn danger" id="scanCloseBtn" type="button">✕ Close</button>
+      </div>
+    </div>
+
+    <div class="scanner-body">
+      <div class="scanner-stage" id="scannerStage">
+        <div class="scanner-canvas-wrap" id="scannerCanvasWrap">
+          <canvas id="scannerPreviewCanvas"></canvas>
+          <svg id="scannerOverlaySvg"></svg>
+          <div class="scan-handle" id="scanHandle0" data-idx="0"></div>
+          <div class="scan-handle" id="scanHandle1" data-idx="1"></div>
+          <div class="scan-handle" id="scanHandle2" data-idx="2"></div>
+          <div class="scan-handle" id="scanHandle3" data-idx="3"></div>
+        </div>
+        <div class="scanner-processing" id="scannerProcessing">
+          <div class="scan-spinner"></div>
+          <div id="scannerProcessingText">Enhancing blurry text & removing shadows...</div>
+        </div>
+      </div>
+
+      <div class="scanner-controls">
+        <div class="scanner-tip" id="scannerTip">
+          Step 1: Drag the 4 blue corner dots to the edges of your document, then tap <strong>Crop &amp; Enhance</strong>.
+        </div>
+
+        <div class="scanner-filters" id="scannerFilters">
+          <button class="scan-filter-btn active" data-filter="magic" type="button">✨ Magic HD (Best for Old/Blurry)</button>
+          <button class="scan-filter-btn" data-filter="bw" type="button">📄 Crisp B&amp;W Text</button>
+          <button class="scan-filter-btn" data-filter="gray" type="button">🩶 Soft Grayscale</button>
+          <button class="scan-filter-btn" data-filter="color" type="button">🎨 Enhanced Color</button>
+          <button class="scan-filter-btn" data-filter="original" type="button">🖼️ Original</button>
+        </div>
+
+        <div class="scanner-sliders">
+          <div class="scan-slider-box">
+            <div class="scan-slider-top">
+              <span>Text Sharpness (Unsharp)</span>
+              <span id="scanSharpVal">65%</span>
+            </div>
+            <input type="range" id="scanSharpSlider" min="0" max="150" value="65" />
+          </div>
+          <div class="scan-slider-box">
+            <div class="scan-slider-top">
+              <span>Contrast / Darkness</span>
+              <span id="scanContrastVal">45%</span>
+            </div>
+            <input type="range" id="scanContrastSlider" min="0" max="100" value="45" />
+          </div>
+          <div class="scan-slider-box">
+            <div class="scan-slider-top">
+              <span>Shadow Clean (Background)</span>
+              <span id="scanShadowVal">60%</span>
+            </div>
+            <input type="range" id="scanShadowSlider" min="0" max="100" value="60" />
+          </div>
+        </div>
+
+        <div class="scanner-footer">
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="btn" id="scanAutoEdgeBtn" type="button">Auto Reset Corners</button>
+            <button class="btn" id="scanCropToggleBtn" type="button" style="display:none;">↶ Adjust Crop</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button class="btn scan-highlight" id="scanCropEnhanceBtn" type="button">Crop &amp; Enhance ✨</button>
+            <button class="btn primary" id="scanImportToEditorBtn" type="button" style="display:none;">✔ Open in PDF Editor</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -4324,6 +4647,615 @@ function fitToViewport() {
       swRegistration.update().catch(() => {});
     }
     scheduleAutoSave();
+  });
+
+
+  // =========================================================================
+  // AI Pro Document Scanner Engine (2026 HD Edition)
+  // Supports: Camera photo, Gallery image, or PDF page -> Perspective Crop
+  // -> Adaptive Shadow Removal -> Contrast & Unsharp Mask -> Open in PDF Editor
+  // =========================================================================
+  const openScannerBtn = document.getElementById("openScannerBtn");
+  const cameraScanBtn = document.getElementById("cameraScanBtn");
+  const emptyScanBtn = document.getElementById("emptyScanBtn");
+  const emptyCameraBtn = document.getElementById("emptyCameraBtn");
+  const scanGalleryInput = document.getElementById("scanGalleryInput");
+  const scanCameraInput = document.getElementById("scanCameraInput");
+
+  const scannerModal = document.getElementById("scannerModal");
+  const scanPickFileBtn = document.getElementById("scanPickFileBtn");
+  const scanRetakeBtn = document.getElementById("scanRetakeBtn");
+  const scanRotateBtn = document.getElementById("scanRotateBtn");
+  const scanCloseBtn = document.getElementById("scanCloseBtn");
+  const scannerPreviewCanvas = document.getElementById("scannerPreviewCanvas");
+  const scannerOverlaySvg = document.getElementById("scannerOverlaySvg");
+  const scannerProcessing = document.getElementById("scannerProcessing");
+  const scannerProcessingText = document.getElementById("scannerProcessingText");
+  const scannerTip = document.getElementById("scannerTip");
+
+  const scanSharpSlider = document.getElementById("scanSharpSlider");
+  const scanContrastSlider = document.getElementById("scanContrastSlider");
+  const scanShadowSlider = document.getElementById("scanShadowSlider");
+  const scanSharpVal = document.getElementById("scanSharpVal");
+  const scanContrastVal = document.getElementById("scanContrastVal");
+  const scanShadowVal = document.getElementById("scanShadowVal");
+
+  const scanAutoEdgeBtn = document.getElementById("scanAutoEdgeBtn");
+  const scanCropToggleBtn = document.getElementById("scanCropToggleBtn");
+  const scanCropEnhanceBtn = document.getElementById("scanCropEnhanceBtn");
+  const scanImportToEditorBtn = document.getElementById("scanImportToEditorBtn");
+  const scanFilterBtns = Array.from(document.querySelectorAll(".scan-filter-btn"));
+  const scanHandles = [0, 1, 2, 3].map((i) => document.getElementById("scanHandle" + i));
+
+  let scanSourceCanvas = null; // Full rotated source image canvas
+  let scanWarpedCanvas = null; // Perspective-cropped high-res canvas
+  let scanEnhancedCanvas = null; // Final filtered canvas ready for PDF
+  let scanCorners = []; // Normalized [{x:0..1,y:0..1} x 4] (TL, TR, BR, BL)
+  let scanStageMode = "crop"; // "crop" | "enhance"
+  let scanFilterMode = "magic"; // "magic" | "bw" | "gray" | "color" | "original"
+  let scanSourceName = "scanned_document";
+  let scanEnhanceTimer = null;
+
+  function setScannerProcessing(active, text = "Processing...") {
+    if (scannerProcessingText) scannerProcessingText.textContent = text;
+    if (scannerProcessing) scannerProcessing.classList.toggle("active", active);
+  }
+
+  function resetScanCorners() {
+    scanCorners = [
+      { x: 0.04, y: 0.04 },
+      { x: 0.96, y: 0.04 },
+      { x: 0.96, y: 0.96 },
+      { x: 0.04, y: 0.96 }
+    ];
+    updateScanOverlay();
+  }
+
+  function openScannerModal() {
+    scannerModal.classList.add("open");
+    scannerModal.setAttribute("aria-hidden", "false");
+  }
+
+  function closeScannerModal() {
+    scannerModal.classList.remove("open");
+    scannerModal.setAttribute("aria-hidden", "true");
+    scanHandles.forEach((h) => { if (h) h.style.display = "none"; });
+  }
+
+  function drawSourceForCrop() {
+    if (!scanSourceCanvas) return;
+    scanStageMode = "crop";
+    const maxW = 1400;
+    const maxH = 1400;
+    let w = scanSourceCanvas.width;
+    let h = scanSourceCanvas.height;
+    const scale = Math.min(1, maxW / w, maxH / h);
+    w = Math.round(w * scale);
+    h = Math.round(h * scale);
+
+    scannerPreviewCanvas.width = w;
+    scannerPreviewCanvas.height = h;
+    const ctx = scannerPreviewCanvas.getContext("2d");
+    ctx.drawImage(scanSourceCanvas, 0, 0, w, h);
+
+    scannerTip.innerHTML = 'Step 1: Drag the 4 blue corner dots to the edges of your document, then tap <strong>Crop &amp; Enhance</strong>.';
+    scanCropEnhanceBtn.style.display = "inline-flex";
+    scanAutoEdgeBtn.style.display = "inline-flex";
+    scanCropToggleBtn.style.display = "none";
+    scanImportToEditorBtn.style.display = "none";
+    updateScanOverlay();
+  }
+
+  function updateScanOverlay() {
+    if (scanStageMode !== "crop" || !scanSourceCanvas || scanCorners.length !== 4) {
+      scannerOverlaySvg.innerHTML = "";
+      scanHandles.forEach((h) => { if (h) h.style.display = "none"; });
+      return;
+    }
+
+    const rect = scannerPreviewCanvas.getBoundingClientRect();
+    const wrapRect = scannerPreviewCanvas.parentElement.getBoundingClientRect();
+    const ox = rect.left - wrapRect.left;
+    const oy = rect.top - wrapRect.top;
+    const rw = rect.width;
+    const rh = rect.height;
+
+    if (rw <= 0 || rh <= 0) return;
+
+    scannerOverlaySvg.style.left = ox + "px";
+    scannerOverlaySvg.style.top = oy + "px";
+    scannerOverlaySvg.style.width = rw + "px";
+    scannerOverlaySvg.style.height = rh + "px";
+    scannerOverlaySvg.setAttribute("viewBox", `0 0 ${rw} ${rh}`);
+
+    const pts = scanCorners.map((c) => `${(c.x * rw).toFixed(1)},${(c.y * rh).toFixed(1)}`).join(" ");
+    scannerOverlaySvg.innerHTML = `
+      <polygon points="${pts}" fill="rgba(56, 189, 248, 0.14)" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6,4" />
+    `;
+
+    scanCorners.forEach((c, i) => {
+      const h = scanHandles[i];
+      if (!h) return;
+      h.style.display = "block";
+      h.style.left = (ox + c.x * rw) + "px";
+      h.style.top = (oy + c.y * rh) + "px";
+    });
+  }
+
+  // Bind draggable 4 corners
+  scanHandles.forEach((handle, idx) => {
+    if (!handle) return;
+    handle.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (handle.setPointerCapture) {
+        try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      const onMove = (ev) => {
+        const rect = scannerPreviewCanvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const nx = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height));
+        scanCorners[idx] = { x: nx, y: ny };
+        updateScanOverlay();
+      };
+      const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+    });
+  });
+
+  window.addEventListener("resize", () => {
+    if (scannerModal.classList.contains("open") && scanStageMode === "crop") {
+      updateScanOverlay();
+    }
+  });
+
+  // Load Image or PDF into Scanner
+  async function loadFileIntoScanner(file) {
+    if (!file) return;
+    scanSourceName = (file.name || "scanned_document").replace(/\.[^.]+$/, "");
+    openScannerModal();
+    setScannerProcessing(true, "Loading document into scanner...");
+    try {
+      await ensureLibraries();
+      const canvas = document.createElement("canvas");
+      if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+        const buf = await file.arrayBuffer();
+        const task = window.pdfjsLib.getDocument({ data: new Uint8Array(buf) });
+        const doc = await task.promise;
+        const page = await doc.getPage(1);
+        const vp = page.getViewport({ scale: 2.0 });
+        canvas.width = Math.round(vp.width);
+        canvas.height = Math.round(vp.height);
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+      } else {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.onerror = reject;
+          r.readAsDataURL(file);
+        });
+        const img = await loadImageElement(dataUrl);
+        const maxDim = 2200;
+        const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      }
+
+      scanSourceCanvas = canvas;
+      resetScanCorners();
+      drawSourceForCrop();
+      showToast("Adjust corners & tap Crop & Enhance");
+    } catch (err) {
+      console.error(err);
+      showToast("Could not load file: " + (err && err.message ? err.message : String(err)), 3200);
+      closeScannerModal();
+    } finally {
+      setScannerProcessing(false);
+    }
+  }
+
+  // Bilinear perspective warp (homography transform from 4 arbitrary corners)
+  function solveHomography(src, dst) {
+    const A = [];
+    const b = [];
+    for (let i = 0; i < 4; i++) {
+      const sx = src[i].x, sy = src[i].y;
+      const dx = dst[i].x, dy = dst[i].y;
+      A.push([dx, dy, 1, 0, 0, 0, -dx * sx, -dy * sx]);
+      b.push(sx);
+      A.push([0, 0, 0, dx, dy, 1, -dx * sy, -dy * sy]);
+      b.push(sy);
+    }
+    // Gaussian elimination for 8x8 system
+    const n = 8;
+    const M = A.map((row, i) => [...row, b[i]]);
+    for (let i = 0; i < n; i++) {
+      let maxRow = i;
+      for (let k = i + 1; k < n; k++) {
+        if (Math.abs(M[k][i]) > Math.abs(M[maxRow][i])) maxRow = k;
+      }
+      const tmp = M[i]; M[i] = M[maxRow]; M[maxRow] = tmp;
+      const pivot = M[i][i] || 1e-12;
+      for (let j = i; j <= n; j++) M[i][j] /= pivot;
+      for (let k = 0; k < n; k++) {
+        if (k === i) continue;
+        const factor = M[k][i];
+        for (let j = i; j <= n; j++) M[k][j] -= factor * M[i][j];
+      }
+    }
+    return M.map((row) => row[n]);
+  }
+
+  function performPerspectiveWarp(srcCanvas, normCorners) {
+    const sw = srcCanvas.width;
+    const sh = srcCanvas.height;
+    const pts = normCorners.map((c) => ({ x: c.x * sw, y: c.y * sh }));
+
+    const wTop = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    const wBot = Math.hypot(pts[2].x - pts[3].x, pts[2].y - pts[3].y);
+    const hLeft = Math.hypot(pts[3].x - pts[0].x, pts[3].y - pts[0].y);
+    const hRight = Math.hypot(pts[2].x - pts[1].x, pts[2].y - pts[1].y);
+
+    let outW = Math.max(200, Math.round(Math.max(wTop, wBot)));
+    let outH = Math.max(200, Math.round(Math.max(hLeft, hRight)));
+
+    const maxOut = 2000;
+    const sc = Math.min(1, maxOut / Math.max(outW, outH));
+    outW = Math.max(200, Math.round(outW * sc));
+    outH = Math.max(200, Math.round(outH * sc));
+
+    const dstPts = [
+      { x: 0, y: 0 },
+      { x: outW - 1, y: 0 },
+      { x: outW - 1, y: outH - 1 },
+      { x: 0, y: outH - 1 }
+    ];
+
+    const H = solveHomography(pts, dstPts); // maps dst (x,y) -> src (u,v)
+    const srcCtx = srcCanvas.getContext("2d");
+    const srcData = srcCtx.getImageData(0, 0, sw, sh).data;
+
+    const outCanvas = document.createElement("canvas");
+    outCanvas.width = outW;
+    outCanvas.height = outH;
+    const outCtx = outCanvas.getContext("2d");
+    const outImg = outCtx.createImageData(outW, outH);
+    const out = outImg.data;
+
+    for (let y = 0; y < outH; y++) {
+      for (let x = 0; x < outW; x++) {
+        const denom = H[6] * x + H[7] * y + 1;
+        const u = (H[0] * x + H[1] * y + H[2]) / denom;
+        const v = (H[3] * x + H[4] * y + H[5]) / denom;
+
+        const outIdx = (y * outW + x) * 4;
+        if (u < 0 || v < 0 || u >= sw - 1 || v >= sh - 1) {
+          out[outIdx] = 255; out[outIdx + 1] = 255; out[outIdx + 2] = 255; out[outIdx + 3] = 255;
+          continue;
+        }
+        const x0 = Math.floor(u), y0 = Math.floor(v);
+        const fx = u - x0, fy = v - y0;
+
+        const i00 = (y0 * sw + x0) * 4;
+        const i10 = i00 + 4;
+        const i01 = i00 + sw * 4;
+        const i11 = i01 + 4;
+
+        for (let c = 0; c < 3; c++) {
+          const top = srcData[i00 + c] * (1 - fx) + srcData[i10 + c] * fx;
+          const bot = srcData[i01 + c] * (1 - fx) + srcData[i11 + c] * fx;
+          out[outIdx + c] = Math.round(top * (1 - fy) + bot * fy);
+        }
+        out[outIdx + 3] = 255;
+      }
+    }
+    outCtx.putImageData(outImg, 0, 0);
+    return outCanvas;
+  }
+
+  // Fast integral-image adaptive shadow removal + Unsharp Mask sharpening
+  function applyDocumentEnhancement() {
+    if (!scanWarpedCanvas) return;
+    const w = scanWarpedCanvas.width;
+    const h = scanWarpedCanvas.height;
+    const srcCtx = scanWarpedCanvas.getContext("2d");
+    const srcImg = srcCtx.getImageData(0, 0, w, h);
+    const src = srcImg.data;
+
+    const sharpAmt = parseInt(scanSharpSlider.value, 10) / 100; // 0..1.5
+    const contrastAmt = parseInt(scanContrastSlider.value, 10) / 100; // 0..1.0
+    const shadowAmt = parseInt(scanShadowSlider.value, 10) / 100; // 0..1.0
+
+    const outCanvas = document.createElement("canvas");
+    outCanvas.width = w;
+    outCanvas.height = h;
+    const outCtx = outCanvas.getContext("2d");
+    const outImg = outCtx.createImageData(w, h);
+    const out = outImg.data;
+
+    if (scanFilterMode === "original") {
+      out.set(src);
+      outCtx.putImageData(outImg, 0, 0);
+    } else {
+      // Build grayscale luminance & integral image for fast local background estimation
+      const lum = new Float32Array(w * h);
+      const integral = new Float64Array((w + 1) * (h + 1));
+
+      for (let y = 0; y < h; y++) {
+        let rowSum = 0;
+        const rowOffset = y * w;
+        const intRow = (y + 1) * (w + 1);
+        const intPrev = y * (w + 1);
+        for (let x = 0; x < w; x++) {
+          const i = (rowOffset + x) * 4;
+          const l = 0.299 * src[i] + 0.587 * src[i + 1] + 0.114 * src[i + 2];
+          lum[rowOffset + x] = l;
+          rowSum += l;
+          integral[intRow + x + 1] = integral[intPrev + x + 1] + rowSum;
+        }
+      }
+
+      const radius = Math.max(12, Math.round(Math.min(w, h) * 0.032));
+      const cFactor = 1 + contrastAmt * 2.2;
+
+      for (let y = 0; y < h; y++) {
+        const y1 = Math.max(0, y - radius);
+        const y2 = Math.min(h - 1, y + radius);
+        for (let x = 0; x < w; x++) {
+          const x1 = Math.max(0, x - radius);
+          const x2 = Math.min(w - 1, x + radius);
+          const count = (x2 - x1 + 1) * (y2 - y1 + 1);
+          const sum =
+            integral[(y2 + 1) * (w + 1) + (x2 + 1)] -
+            integral[y1 * (w + 1) + (x2 + 1)] -
+            integral[(y2 + 1) * (w + 1) + x1] +
+            integral[y1 * (w + 1) + x1];
+          const localMean = sum / count;
+
+          const pIdx = y * w + x;
+          const i = pIdx * 4;
+          const l = lum[pIdx];
+
+          if (scanFilterMode === "magic") {
+            // Adaptive background whitening + crisp ink preservation (great for old/faded docs)
+            const norm = localMean > 8 ? (l / localMean) * 245 : l;
+            const blended = l * (1 - shadowAmt) + norm * shadowAmt;
+            let val = (blended - 140) * cFactor + 148;
+            if (val > 218) val = 255;
+            if (val < 20) val = 0;
+            val = Math.max(0, Math.min(255, val));
+            out[i] = val;
+            out[i + 1] = val;
+            out[i + 2] = val;
+            out[i + 3] = 255;
+          } else if (scanFilterMode === "bw") {
+            // High-contrast crisp black & white
+            const threshold = localMean * (0.94 - (0.5 - contrastAmt) * 0.14);
+            const v = l < threshold ? 0 : 255;
+            out[i] = v; out[i + 1] = v; out[i + 2] = v; out[i + 3] = 255;
+          } else if (scanFilterMode === "gray") {
+            const norm = localMean > 8 ? (l / localMean) * 240 : l;
+            const blended = l * (1 - shadowAmt * 0.7) + norm * (shadowAmt * 0.7);
+            const v = Math.max(0, Math.min(255, (blended - 128) * (1 + contrastAmt * 0.8) + 128));
+            out[i] = v; out[i + 1] = v; out[i + 2] = v; out[i + 3] = 255;
+          } else if (scanFilterMode === "color") {
+            const gain = localMean > 10 ? Math.min(2.2, 245 / localMean) : 1;
+            const gMix = 1 * (1 - shadowAmt * 0.8) + gain * (shadowAmt * 0.8);
+            for (let c = 0; c < 3; c++) {
+              const v = src[i + c] * gMix;
+              out[i + c] = Math.max(0, Math.min(255, (v - 128) * (1 + contrastAmt * 0.9) + 128));
+            }
+            out[i + 3] = 255;
+          }
+        }
+      }
+
+      // Unsharp Mask pass for crystal-clear blurry text edges
+      if (sharpAmt > 0.02) {
+        const copy = new Uint8ClampedArray(out);
+        const k = sharpAmt * 0.85;
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const i = (y * w + x) * 4;
+            for (let c = 0; c < 3; c++) {
+              const center = copy[i + c];
+              const avg = (
+                copy[i - 4 + c] +
+                copy[i + 4 + c] +
+                copy[i - w * 4 + c] +
+                copy[i + w * 4 + c]
+              ) * 0.25;
+              out[i + c] = Math.max(0, Math.min(255, center + (center - avg) * k * 2.2));
+            }
+          }
+        }
+      }
+      outCtx.putImageData(outImg, 0, 0);
+    }
+
+    scanEnhancedCanvas = outCanvas;
+    scannerPreviewCanvas.width = outCanvas.width;
+    scannerPreviewCanvas.height = outCanvas.height;
+    scannerPreviewCanvas.getContext("2d").drawImage(outCanvas, 0, 0);
+  }
+
+  function scheduleEnhance() {
+    if (scanStageMode !== "enhance" || !scanWarpedCanvas) return;
+    clearTimeout(scanEnhanceTimer);
+    scanEnhanceTimer = setTimeout(() => {
+      applyDocumentEnhancement();
+    }, 60);
+  }
+
+  // Filter buttons & sliders
+  scanFilterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      scanFilterBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      scanFilterMode = btn.dataset.filter || "magic";
+      if (scanStageMode === "enhance") {
+        setScannerProcessing(true, "Applying HD filter...");
+        setTimeout(() => {
+          applyDocumentEnhancement();
+          setScannerProcessing(false);
+        }, 20);
+      }
+    });
+  });
+
+  scanSharpSlider.addEventListener("input", () => {
+    scanSharpVal.textContent = scanSharpSlider.value + "%";
+    scheduleEnhance();
+  });
+  scanContrastSlider.addEventListener("input", () => {
+    scanContrastVal.textContent = scanContrastSlider.value + "%";
+    scheduleEnhance();
+  });
+  scanShadowSlider.addEventListener("input", () => {
+    scanShadowVal.textContent = scanShadowSlider.value + "%";
+    scheduleEnhance();
+  });
+
+  // Crop & Enhance button
+  scanCropEnhanceBtn.addEventListener("click", () => {
+    if (!scanSourceCanvas) return;
+    setScannerProcessing(true, "Straightening & sharpening blurry text...");
+    setTimeout(() => {
+      try {
+        scanWarpedCanvas = performPerspectiveWarp(scanSourceCanvas, scanCorners);
+        scanStageMode = "enhance";
+        updateScanOverlay();
+        applyDocumentEnhancement();
+
+        scannerTip.innerHTML = 'Step 2: Adjust filters/sliders if needed, then tap <strong>Open in PDF Editor</strong>.';
+        scanCropEnhanceBtn.style.display = "none";
+        scanAutoEdgeBtn.style.display = "none";
+        scanCropToggleBtn.style.display = "inline-flex";
+        scanImportToEditorBtn.style.display = "inline-flex";
+      } catch (err) {
+        console.error(err);
+        showToast("Scan error: " + (err && err.message ? err.message : String(err)));
+      } finally {
+        setScannerProcessing(false);
+      }
+    }, 30);
+  });
+
+  scanCropToggleBtn.addEventListener("click", () => {
+    drawSourceForCrop();
+  });
+
+  scanAutoEdgeBtn.addEventListener("click", () => {
+    resetScanCorners();
+    showToast("Corners reset");
+  });
+
+  scanRotateBtn.addEventListener("click", () => {
+    if (!scanSourceCanvas) return;
+    const tmp = document.createElement("canvas");
+    tmp.width = scanSourceCanvas.height;
+    tmp.height = scanSourceCanvas.width;
+    const ctx = tmp.getContext("2d");
+    ctx.translate(tmp.width / 2, tmp.height / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(scanSourceCanvas, -scanSourceCanvas.width / 2, -scanSourceCanvas.height / 2);
+    scanSourceCanvas = tmp;
+    resetScanCorners();
+    if (scanStageMode === "crop") {
+      drawSourceForCrop();
+    } else {
+      scanWarpedCanvas = performPerspectiveWarp(scanSourceCanvas, scanCorners);
+      applyDocumentEnhancement();
+    }
+    showToast("Rotated 90°");
+  });
+
+  // Convert scanned HD canvas directly into a PDF and load into PDF Studio Editor!
+  scanImportToEditorBtn.addEventListener("click", async () => {
+    if (!scanEnhancedCanvas) return;
+    setScannerProcessing(true, "Creating crisp PDF & opening editor...");
+    try {
+      await ensureLibraries();
+      const { PDFDocument } = window.PDFLib;
+      const newDoc = await PDFDocument.create();
+
+      const pngDataUrl = scanEnhancedCanvas.toDataURL("image/png");
+      const pngBytes = dataUrlToUint8Array(pngDataUrl);
+      const embedded = await newDoc.embedPng(pngBytes);
+
+      const ptW = scanEnhancedCanvas.width * (72 / 150);
+      const ptH = scanEnhancedCanvas.height * (72 / 150);
+      const page = newDoc.addPage([ptW, ptH]);
+      page.drawImage(embedded, { x: 0, y: 0, width: ptW, height: ptH });
+
+      const finalBytes = await newDoc.save();
+      pdfBytes = new Uint8Array(finalBytes);
+
+      const loadingTask = window.pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
+      pdfDoc = await loadingTask.promise;
+      activePdfName = scanSourceName + "_scanned";
+      totalPages = pdfDoc.numPages;
+      pageOrder = Array.from({ length: totalPages }, (_, i) => i + 1);
+      pageRotations.clear();
+      currentPage = 1;
+      pageStateMap.clear();
+      pageTextMetaMap.clear();
+      undoStack.length = 0;
+      matchedImageCache.clear();
+      updateUndoButtonState();
+      selectedItem = null;
+      hideCornerDock();
+      hideAlignGuides();
+      closeTextPopover();
+      clearRegionSelection();
+
+      emptyState.style.display = "none";
+      pageOuter.style.display = "block";
+      exportPdfBtn.disabled = false;
+      updateNavButtons();
+
+      closeScannerModal();
+      await renderPage(currentPage, true);
+      setMode("text");
+      scheduleAutoSave();
+      showToast("Scanned PDF opened in Editor! Ready to edit ✨", 3000);
+    } catch (err) {
+      console.error(err);
+      showToast("Failed to import scan: " + (err && err.message ? err.message : String(err)), 3500);
+    } finally {
+      setScannerProcessing(false);
+    }
+  });
+
+  // Trigger handlers
+  openScannerBtn.addEventListener("click", () => scanGalleryInput.click());
+  emptyScanBtn.addEventListener("click", () => scanGalleryInput.click());
+  scanPickFileBtn.addEventListener("click", () => scanGalleryInput.click());
+
+  cameraScanBtn.addEventListener("click", () => scanCameraInput.click());
+  emptyCameraBtn.addEventListener("click", () => scanCameraInput.click());
+  scanRetakeBtn.addEventListener("click", () => scanCameraInput.click());
+
+  scanCloseBtn.addEventListener("click", closeScannerModal);
+
+  scanGalleryInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    scanGalleryInput.value = "";
+    if (file) loadFileIntoScanner(file);
+  });
+
+  scanCameraInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    scanCameraInput.value = "";
+    if (file) loadFileIntoScanner(file);
   });
 
   window.addEventListener("offline", () => {
