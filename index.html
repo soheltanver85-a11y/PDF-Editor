@@ -1055,6 +1055,34 @@
     color: #fff;
   }
 
+
+  /* Modern Latest Exit Button */
+  .btn.exit-btn {
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    border: 1px solid rgba(252, 165, 165, 0.55);
+    color: #ffffff;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(239, 68, 68, 0.35);
+    gap: 5px;
+    transition: all 0.18s ease;
+  }
+  .btn.exit-btn:hover {
+    background: linear-gradient(135deg, #f87171, #dc2626);
+    border-color: #fecaca;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.55);
+    transform: translateY(-1px);
+  }
+  .btn.exit-btn:active {
+    transform: scale(0.95);
+  }
+  .btn.exit-btn svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+  }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
@@ -1123,7 +1151,6 @@
     <div class="tick-bar" title="Insert Checkmark / Cross / Dot">
       <button class="btn" id="addTickBtn" type="button" style="padding:5px 7px;">✓</button>
       <button class="btn" id="addCrossBtn" type="button" style="padding:5px 7px;">✕</button>
-      <button class="btn" id="addDotBtn" type="button" style="padding:5px 7px;">●</button>
     </div>
 
     <div class="sep"></div>
@@ -1137,6 +1164,15 @@
     <button class="btn" id="nextPageBtn" type="button" disabled>Next</button>
     <button class="btn" id="rotatePageBtn" type="button" disabled title="Rotate current page 90°">↻ Rotate</button>
     <button class="btn danger" id="deletePageBtn" type="button" disabled title="Delete current page from PDF">Del Page</button>
+    <div class="sep"></div>
+    <button class="btn exit-btn" id="exitAppBtn" type="button" title="ওয়েবসাইট থেকে বের হয়ে যান">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/>
+        <line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+      <span>Exit</span>
+    </button>
 </div>
 
   <div class="viewport" id="viewport">
@@ -1431,7 +1467,6 @@ const textToneSlider = document.getElementById("textToneSlider");
   const sigPadBtn = document.getElementById("sigPadBtn");
   const addTickBtn = document.getElementById("addTickBtn");
   const addCrossBtn = document.getElementById("addCrossBtn");
-  const addDotBtn = document.getElementById("addDotBtn");
   const miniLockBtn = document.getElementById("miniLockBtn");
   const netBadge = document.getElementById("netBadge");
 
@@ -3661,7 +3696,6 @@ function fitToViewport() {
   }
   addTickBtn.addEventListener("click", () => insertQuickMark("✓", "#16a34a"));
   addCrossBtn.addEventListener("click", () => insertQuickMark("✕", "#dc2626"));
-  addDotBtn.addEventListener("click", () => insertQuickMark("●", "#111827"));
 
   // Signature Pad
   const sigCtx = sigCanvas.getContext("2d");
@@ -5021,6 +5055,27 @@ function fitToViewport() {
       cornerActionDock.classList.remove("visible", "show", "open");
     });
   }
+
+  // Modern Exit Button Handler
+  const exitAppBtn = document.getElementById("exitAppBtn");
+  if (exitAppBtn) {
+    exitAppBtn.addEventListener("click", () => {
+      if (confirm("আপনি কি নিশ্চিত যে ওয়েবসাইট থেকে বের হতে চান?")) {
+        // Try closing the tab/window first (works for PWAs, WebViews/APKs, and script-opened tabs)
+        window.open("", "_self");
+        window.close();
+        // Fallback for standard browsers that block window.close()
+        setTimeout(() => {
+          if (window.history.length > 1) {
+            window.history.back();
+          } else {
+            window.location.replace("about:blank");
+          }
+        }, 120);
+      }
+    });
+  }
+
 })();
 </script>
 
