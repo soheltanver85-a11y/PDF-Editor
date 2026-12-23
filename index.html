@@ -921,6 +921,55 @@
     text-align: center;
   }
   .exit-screen-overlay.open { display: flex; }
+
+  .obj-action-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 72;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid var(--accent);
+    border-radius: 11px;
+    padding: 6px 8px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
+    max-width: 96vw;
+  }
+  .obj-action-bar.visible { display: flex; }
+  .obj-mini-btn {
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: #f8fafc;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .obj-mini-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  .obj-mini-btn.danger { background: rgba(239, 68, 68, 0.25); border-color: #f87171; color: #fecaca; }
+  .obj-erase-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 25;
+    cursor: crosshair;
+    touch-action: none;
+    display: none;
+    border-radius: inherit;
+  }
+  .float-item.erasing-obj .obj-erase-canvas { display: block; }
+  .float-item.erasing-obj .resize-handle,
+  .float-item.erasing-obj .rotate-handle,
+  .float-item.erasing-obj .quick-del-badge { display: none !important; }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
@@ -1242,6 +1291,52 @@
         <button class="btn" id="scRePickPhotoBtn" type="button" style="display:none;">অন্য ছবি নিন</button>
         <button class="btn active" id="scOpenInEditorBtn" type="button" style="display:none;">পূর্ণাঙ্গ PDF বানিয়ে এডিট করুন</button>
         <button class="btn primary" id="scSavePdfBtn" type="button" style="display:none;">PDF ডাউনলোড</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="obj-action-bar" id="objActionBar">
+    <span style="font-size:11px;color:#7dd3fc;font-weight:700;">Image Tool:</span>
+    <button class="obj-mini-btn" id="objCutoutBtn" type="button">BG Remove</button>
+    <button class="obj-mini-btn" id="objEraseBtn" type="button">Erase Area</button>
+    <button class="obj-mini-btn" id="objEditBtn" type="button">Edit / Filter</button>
+    <button class="obj-mini-btn" id="objFlipHBtn" type="button">Flip H</button>
+    <button class="obj-mini-btn" id="objRotBtn" type="button">↻ 90°</button>
+    <button class="obj-mini-btn" id="objReplaceBtn" type="button">Replace</button>
+    <button class="obj-mini-btn" id="objResetBtn" type="button">Reset</button>
+    <button class="obj-mini-btn danger" id="objDelBtn" type="button">Delete</button>
+  </div>
+
+  <div class="modal-backdrop" id="objEditModal">
+    <div class="modal-card">
+      <div class="modal-title">
+        <span>Edit Uploaded Image</span>
+        <button class="mini-btn del" id="objEditCloseBtn" type="button">✕</button>
+      </div>
+      <div class="sc-slider-row">
+        <span>Brightness</span>
+        <input type="range" id="objBrightSlider" min="40" max="180" value="100" />
+        <span class="sc-slider-val" id="objBrightVal">100%</span>
+      </div>
+      <div class="sc-slider-row">
+        <span>Contrast</span>
+        <input type="range" id="objContrastSlider" min="40" max="200" value="100" />
+        <span class="sc-slider-val" id="objContrastVal">100%</span>
+      </div>
+      <div class="sc-slider-row">
+        <span>Opacity</span>
+        <input type="range" id="objOpacitySlider" min="10" max="100" value="100" />
+        <span class="sc-slider-val" id="objOpacityVal">100%</span>
+      </div>
+      <div class="sc-slider-row">
+        <span>BG Tolerance</span>
+        <input type="range" id="objBgTolSlider" min="15" max="95" value="42" />
+        <span class="sc-slider-val" id="objBgTolVal">42</span>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button class="btn" id="objAutoBgBtn" type="button">Auto Remove BG</button>
+        <button class="btn primary" id="objEditApplyBtn" type="button">Apply</button>
       </div>
     </div>
   </div>
@@ -2238,13 +2333,31 @@
     });
 
     for (const obj of st.objects) {
+      if (!obj.originalDataUrl) obj.originalDataUrl = obj.dataUrl;
+      const isSelObj = Boolean(selectedItem && selectedItem.type === "object" && selectedItem.id === obj.id);
+      const isErasingThis = Boolean(isSelObj && window.__pdfStudioErasingObjId === obj.id);
       const box = document.createElement("div");
-      box.className = "float-item" + (selectedItem && selectedItem.type === "object" && selectedItem.id === obj.id ? " selected" : "") + (obj.locked ? " locked-item" : "");
+      box.className = "float-item" + (isSelObj ? " selected" : "") + (isErasingThis ? " erasing-obj" : "") + (obj.locked ? " locked-item" : "");
       box.style.left = obj.x + "px"; box.style.top = obj.y + "px"; box.style.width = obj.w + "px"; box.style.height = obj.h + "px";
-      box.style.transform = `rotate(${obj.rotation || 0}deg)`; box.style.zIndex = obj.zIndex || 15;
+      const scaleX = obj.flipX ? -1 : 1;
+      box.style.transform = `rotate(${obj.rotation || 0}deg) scaleX(${scaleX})`;
+      box.style.zIndex = obj.zIndex || 15;
       const img = document.createElement("img");
-      img.src = await buildBgMatchedDataUrl(obj.dataUrl, sampleTargetBackgroundColor(obj.x, obj.y, obj.w, obj.h), `${obj.id}_${bgMatchEnabled}_${removeBgEnabled}`);
+      img.src = await buildBgMatchedDataUrl(obj.dataUrl, sampleTargetBackgroundColor(obj.x, obj.y, obj.w, obj.h), `${obj.id}_${obj.dataUrl.length}_${bgMatchEnabled}_${removeBgEnabled}`);
+      const br = obj.brightness !== undefined ? obj.brightness : 100;
+      const ct = obj.contrast !== undefined ? obj.contrast : 100;
+      const op = obj.opacity !== undefined ? obj.opacity : 100;
+      img.style.filter = `brightness(${br}%) contrast(${ct}%)`;
+      img.style.opacity = String(Math.max(0.05, Math.min(1, op / 100)));
       img.draggable = false; box.appendChild(img);
+
+      const erasePad = document.createElement("canvas");
+      erasePad.className = "obj-erase-canvas";
+      erasePad.width = Math.max(64, Math.round(obj.w));
+      erasePad.height = Math.max(64, Math.round(obj.h));
+      attachObjectEraseCanvas(erasePad, obj, img);
+      box.appendChild(erasePad);
+
       const mb = document.createElement("div"); mb.className = "move-badge"; mb.textContent = "✥ Move"; box.appendChild(mb);
       const delBadge = document.createElement("button"); delBadge.type = "button"; delBadge.className = "quick-del-badge"; delBadge.textContent = "✕";
       delBadge.addEventListener("click", (ev) => { ev.stopPropagation(); selectedItem = { type: "object", id: obj.id }; performDeleteSelected(); });
@@ -2252,15 +2365,16 @@
       const rotH = document.createElement("div"); rotH.className = "rotate-handle"; attachRotateHandle(rotH, obj, box); box.appendChild(rotH);
       const resH = document.createElement("div"); resH.className = "resize-handle"; attachResizeBoxHandle(resH, obj, box); box.appendChild(resH);
       attachUnifiedDragAndSelect(box, {
-        ignoreTargets: [resH, rotH, delBadge],
-        isLocked: () => Boolean(obj.locked),
-        onSelect: () => { selectedItem = { type: "object", id: obj.id }; renderOverlaysForPage(currentPage); showCornerDock("item"); },
+        ignoreTargets: [resH, rotH, delBadge, erasePad],
+        isLocked: () => Boolean(obj.locked || isErasingThis),
+        onSelect: () => { selectedItem = { type: "object", id: obj.id }; renderOverlaysForPage(currentPage); showCornerDock("item"); syncObjActionBar(); },
         onDragStart: () => pushUndoSnapshot(),
         onDragDelta: (dx, dy) => { obj.x += dx; obj.y += dy; box.style.left = obj.x + "px"; box.style.top = obj.y + "px"; },
-        onDragEnd: () => showCornerDock("item")
+        onDragEnd: () => { showCornerDock("item"); syncObjActionBar(); }
       });
       objectLayer.appendChild(box);
     }
+    if (typeof syncObjActionBar === "function") syncObjActionBar();
     syncNudgePadVisibility();
   }
 
@@ -2615,6 +2729,202 @@
     showToast(`${added} টি ${modeLabel === "word" ? "শব্দ" : "লাইন"} অক্ষত রাখা হয়েছে — যেকোনো লেখায় ক্লিক করে এডিট করুন।`, 3800);
   };
 
+
+  const objActionBar = document.getElementById("objActionBar");
+  const objCutoutBtn = document.getElementById("objCutoutBtn");
+  const objEraseBtn = document.getElementById("objEraseBtn");
+  const objEditBtn = document.getElementById("objEditBtn");
+  const objFlipHBtn = document.getElementById("objFlipHBtn");
+  const objRotBtn = document.getElementById("objRotBtn");
+  const objReplaceBtn = document.getElementById("objReplaceBtn");
+  const objResetBtn = document.getElementById("objResetBtn");
+  const objDelBtn = document.getElementById("objDelBtn");
+
+  const objEditModal = document.getElementById("objEditModal");
+  const objEditCloseBtn = document.getElementById("objEditCloseBtn");
+  const objBrightSlider = document.getElementById("objBrightSlider");
+  const objBrightVal = document.getElementById("objBrightVal");
+  const objContrastSlider = document.getElementById("objContrastSlider");
+  const objContrastVal = document.getElementById("objContrastVal");
+  const objOpacitySlider = document.getElementById("objOpacitySlider");
+  const objOpacityVal = document.getElementById("objOpacityVal");
+  const objBgTolSlider = document.getElementById("objBgTolSlider");
+  const objBgTolVal = document.getElementById("objBgTolVal");
+  const objAutoBgBtn = document.getElementById("objAutoBgBtn");
+  const objEditApplyBtn = document.getElementById("objEditApplyBtn");
+
+  function getActiveImageObject() {
+    if (!selectedItem || selectedItem.type !== "object") return null;
+    const st = getPageState(currentPage);
+    return st.objects.find((x) => x.id === selectedItem.id) || null;
+  }
+
+  function syncObjActionBar() {
+    if (!objActionBar) return;
+    const obj = getActiveImageObject();
+    const show = Boolean(pdfDoc && currentMode === "text" && obj);
+    objActionBar.classList.toggle("visible", show);
+    if (objEraseBtn) objEraseBtn.classList.toggle("active", window.__pdfStudioErasingObjId === obj?.id);
+  }
+
+  function removeObjectBackground(obj, tolerance = 42) {
+    return new Promise((resolve) => {
+      const im = new Image();
+      im.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = im.naturalWidth || 100;
+        c.height = im.naturalHeight || 100;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(im, 0, 0);
+        const imgData = ctx.getImageData(0, 0, c.width, c.height);
+        const d = imgData.data;
+        const corners = [
+          [0, 0], [c.width - 1, 0], [0, c.height - 1], [c.width - 1, c.height - 1]
+        ];
+        let bgR = 0, bgG = 0, bgB = 0, n = 0;
+        for (const [cx, cy] of corners) {
+          const idx = (cy * c.width + cx) * 4;
+          if (d[idx + 3] > 20) { bgR += d[idx]; bgG += d[idx + 1]; bgB += d[idx + 2]; n++; }
+        }
+        if (n > 0) { bgR /= n; bgG /= n; bgB /= n; } else { bgR = 255; bgG = 255; bgB = 255; }
+        for (let i = 0; i < d.length; i += 4) {
+          const dist = Math.hypot(d[i] - bgR, d[i + 1] - bgG, d[i + 2] - bgB);
+          const lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
+          if (dist <= tolerance || lum > 236) {
+            d[i + 3] = 0;
+          } else if (dist <= tolerance * 1.45) {
+            d[i + 3] = Math.round(d[i + 3] * ((dist - tolerance) / (tolerance * 0.45)));
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        resolve(c.toDataURL("image/png"));
+      };
+      im.src = obj.dataUrl;
+    });
+  }
+
+  function attachObjectEraseCanvas(canvas, obj, imgEl) {
+    let drawing = false;
+    const paintAt = (clientX, clientY) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((clientX - rect.left) / Math.max(1, rect.width)) * canvas.width;
+      const y = ((clientY - rect.top) / Math.max(1, rect.height)) * canvas.height;
+      const ctx = canvas.getContext("2d");
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(x, y, 14, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    canvas.addEventListener("pointerdown", (e) => {
+      e.stopPropagation(); e.preventDefault();
+      pushUndoSnapshot();
+      drawing = true;
+      paintAt(e.clientX, e.clientY);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!drawing) return;
+      e.stopPropagation(); e.preventDefault();
+      paintAt(e.clientX, e.clientY);
+    });
+    const commitErase = () => {
+      if (!drawing) return;
+      drawing = false;
+      const im = new Image();
+      im.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = im.naturalWidth || 100;
+        c.height = im.naturalHeight || 100;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(im, 0, 0);
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.drawImage(canvas, 0, 0, c.width, c.height);
+        obj.dataUrl = c.toDataURL("image/png");
+        matchedImageCache.clear();
+        renderOverlaysForPage(currentPage);
+      };
+      im.src = obj.dataUrl;
+    };
+    window.addEventListener("pointerup", commitErase);
+    window.addEventListener("pointercancel", commitErase);
+  }
+
+  if (objCutoutBtn) objCutoutBtn.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    const obj = getActiveImageObject(); if (!obj) return;
+    pushUndoSnapshot();
+    obj.dataUrl = await removeObjectBackground(obj, parseInt(objBgTolSlider?.value || "42", 10));
+    matchedImageCache.clear();
+    renderOverlaysForPage(currentPage);
+    showToast("Background removed!");
+  });
+
+  if (objEraseBtn) objEraseBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const obj = getActiveImageObject(); if (!obj) return;
+    window.__pdfStudioErasingObjId = (window.__pdfStudioErasingObjId === obj.id) ? null : obj.id;
+    renderOverlaysForPage(currentPage);
+    showToast(window.__pdfStudioErasingObjId ? "Drag on image to erase parts" : "Erase mode off");
+  });
+
+  if (objEditBtn) objEditBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const obj = getActiveImageObject(); if (!obj) return;
+    objBrightSlider.value = obj.brightness ?? 100; objBrightVal.textContent = (obj.brightness ?? 100) + "%";
+    objContrastSlider.value = obj.contrast ?? 100; objContrastVal.textContent = (obj.contrast ?? 100) + "%";
+    objOpacitySlider.value = obj.opacity ?? 100; objOpacityVal.textContent = (obj.opacity ?? 100) + "%";
+    objEditModal.classList.add("open");
+  });
+  if (objEditCloseBtn) objEditCloseBtn.addEventListener("click", () => objEditModal.classList.remove("open"));
+  if (objBrightSlider) objBrightSlider.addEventListener("input", () => { objBrightVal.textContent = objBrightSlider.value + "%"; });
+  if (objContrastSlider) objContrastSlider.addEventListener("input", () => { objContrastVal.textContent = objContrastSlider.value + "%"; });
+  if (objOpacitySlider) objOpacitySlider.addEventListener("input", () => { objOpacityVal.textContent = objOpacitySlider.value + "%"; });
+  if (objBgTolSlider) objBgTolSlider.addEventListener("input", () => { objBgTolVal.textContent = objBgTolSlider.value; });
+  if (objAutoBgBtn) objAutoBgBtn.addEventListener("click", async () => {
+    const obj = getActiveImageObject(); if (!obj) return;
+    pushUndoSnapshot();
+    obj.dataUrl = await removeObjectBackground(obj, parseInt(objBgTolSlider.value || "42", 10));
+    matchedImageCache.clear();
+    renderOverlaysForPage(currentPage);
+    showToast("Auto BG removed");
+  });
+  if (objEditApplyBtn) objEditApplyBtn.addEventListener("click", () => {
+    const obj = getActiveImageObject(); if (!obj) return;
+    pushUndoSnapshot();
+    obj.brightness = parseInt(objBrightSlider.value, 10) || 100;
+    obj.contrast = parseInt(objContrastSlider.value, 10) || 100;
+    obj.opacity = parseInt(objOpacitySlider.value, 10) || 100;
+    objEditModal.classList.remove("open");
+    renderOverlaysForPage(currentPage);
+  });
+
+  if (objFlipHBtn) objFlipHBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const obj = getActiveImageObject(); if (!obj) return;
+    pushUndoSnapshot(); obj.flipX = !obj.flipX; renderOverlaysForPage(currentPage);
+  });
+  if (objRotBtn) objRotBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const obj = getActiveImageObject(); if (!obj) return;
+    pushUndoSnapshot(); obj.rotation = ((obj.rotation || 0) + 90) % 360; renderOverlaysForPage(currentPage);
+  });
+  if (objReplaceBtn) objReplaceBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const obj = getActiveImageObject(); if (!obj) return;
+    replaceTargetObjId = obj.id; replaceImageInput.click();
+  });
+  if (objResetBtn) objResetBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const obj = getActiveImageObject(); if (!obj) return;
+    pushUndoSnapshot();
+    if (obj.originalDataUrl) obj.dataUrl = obj.originalDataUrl;
+    obj.brightness = 100; obj.contrast = 100; obj.opacity = 100; obj.flipX = false; obj.rotation = 0;
+    window.__pdfStudioErasingObjId = null;
+    matchedImageCache.clear(); renderOverlaysForPage(currentPage); showToast("Image reset");
+  });
+  if (objDelBtn) objDelBtn.addEventListener("click", (e) => {
+    e.stopPropagation(); window.__pdfStudioErasingObjId = null; performDeleteSelected();
+  });
+
   ensureLibraries().catch(() => {});
 
   function updateNetBadge() {
@@ -2868,7 +3178,11 @@
     try { window.open("", "_self"); window.close(); } catch (_) {}
     if (exitClosedScreen) exitClosedScreen.classList.add("open");
   }
-  if (exitAppBtn) exitAppBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); performInstantExit(); });
+  if (exitAppBtn) exitAppBtn.addEventListener("click", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (exitConfirmModal) exitConfirmModal.classList.add("open");
+    else performInstantExit();
+  });
   if (exitModalCloseBtn) exitModalCloseBtn.addEventListener("click", () => exitConfirmModal.classList.remove("open"));
   if (exitCancelBtn) exitCancelBtn.addEventListener("click", () => exitConfirmModal.classList.remove("open"));
   if (reopenAppBtn) reopenAppBtn.addEventListener("click", () => exitClosedScreen.classList.remove("open"));
