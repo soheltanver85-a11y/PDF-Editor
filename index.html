@@ -945,6 +945,7 @@
     <div class="top-control">
       <span>Font</span>
       <select id="fontFamilySelect">
+        <option value="auto-match">Auto Match (Image)</option>
         <option value="sans-serif">Sans-Serif</option>
         <option value="serif">Serif (Times)</option>
         <option value="monospace">Monospace</option>
@@ -1623,6 +1624,44 @@
     return "#" + toHex(r) + toHex(g) + toHex(b);
   }
 
+
+  function resolveMatchFontStack(preferredFamily, sampleText) {
+    const t = String(sampleText || "");
+    const hasBangla = /[\u0980-\u09FF]/.test(t);
+    const banglaStack = '"Noto Sans Bengali", "Hind Siliguri", "SolaimanLipi", "Kalpurush", sans-serif';
+    if (preferredFamily === "serif") {
+      return hasBangla ? '"Kalpurush", "Noto Serif Bengali", Georgia, "Times New Roman", serif' : 'Georgia, "Times New Roman", Times, serif';
+    }
+    if (preferredFamily === "monospace") {
+      return '"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace';
+    }
+    if (hasBangla) return banglaStack;
+    return 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif';
+  }
+
+  function detectDominantFontStyle(pageNum, x, y, w, h, textSample) {
+    const baseStyle = sampleInkAndStyleAt(pageNum, x + w / 2, y + h / 2, { x, y, w, h });
+    const items = pageTextMetaMap.get(pageNum) || [];
+    let best = null, bestScore = Infinity;
+    const cx = x + w / 2, cy = y + h / 2;
+    for (const it of items) {
+      const dist = Math.hypot((it.x + it.w / 2) - cx, (it.y + it.h / 2) - cy);
+      const sizeDiff = Math.abs((it.fontSize || 14) - (baseStyle.fontSize || 14)) * 2.5;
+      const score = dist + sizeDiff;
+      if (score < bestScore) { bestScore = score; best = it; }
+    }
+    const fontFamily = (best && best.fontFamily) ? best.fontFamily : (baseStyle.fontFamily || "auto-match");
+    const fontSize = (best && best.fontSize && bestScore < 120) ? Math.max(8, Math.round(best.fontSize)) : baseStyle.fontSize;
+    const weightMode = (best && best.weightMode) ? best.weightMode : baseStyle.weightMode;
+    return {
+      fontSize,
+      fontFamily,
+      weightMode,
+      color: baseStyle.color,
+      fontStack: resolveMatchFontStack(fontFamily, textSample)
+    };
+  }
+
   function sampleInkAndStyleAt(pageNum, x, y, boxHint = null) {
     const items = pageTextMetaMap.get(pageNum) || [];
     let nearest = null, bestDist = Infinity;
@@ -2142,7 +2181,7 @@
       const node = document.createElement("div");
       node.className = "custom-text-node" + (selectedItem && selectedItem.type === "pdfEdit" && selectedItem.id === key ? " selected" : "") + (ed.locked ? " locked-item" : "");
       node.style.left = ed.x + "px"; node.style.top = ed.y + "px";
-      node.style.fontSize = (ed.fontSize || 14) + "px"; node.style.fontFamily = ed.fontFamily || "sans-serif";
+      node.style.fontSize = (ed.fontSize || 14) + "px"; node.style.fontFamily = resolveMatchFontStack(ed.fontFamily || "auto-match", ed.text);
       node.style.color = ed.color || "#111827"; node.style.zIndex = ed.zIndex || 14;
       applyWeightStyleToElement(node, ed.weightMode || "normal", ed.toneLevel !== undefined ? ed.toneLevel : 100);
       node.textContent = ed.text;
@@ -2163,7 +2202,7 @@
       const node = document.createElement("div");
       node.className = "custom-text-node" + (selectedItem && selectedItem.type === "customText" && selectedItem.id === ct.id ? " selected" : "") + (ct.locked ? " locked-item" : "");
       node.style.left = ct.x + "px"; node.style.top = ct.y + "px";
-      node.style.fontSize = (ct.fontSize || 16) + "px"; node.style.fontFamily = ct.fontFamily || "sans-serif";
+      node.style.fontSize = (ct.fontSize || 16) + "px"; node.style.fontFamily = resolveMatchFontStack(ct.fontFamily || "auto-match", ct.text);
       node.style.color = ct.color || "#111827"; node.style.transform = `rotate(${ct.rotation || 0}deg)`; node.style.zIndex = ct.zIndex || 15;
       applyWeightStyleToElement(node, ct.weightMode || "normal", ct.toneLevel !== undefined ? ct.toneLevel : 100);
       node.textContent = ct.text;
@@ -2355,19 +2394,35 @@
   popoverApplyBtn.addEventListener("click", () => {
     if (!activeEditTarget) return; pushUndoSnapshot();
     const val = popoverTextarea.value, st = getPageState(currentPage);
-    const sz = Math.max(6, Math.min(160, parseInt(textSizeInput.value, 10) || activeEditTarget.fontSize || 16));
-    const col = textColorInput.value || "#111827", ff = fontFamilySelect.value || "sans-serif";
+    const matchedSpot = detectDominantFontStyle(currentPage, activeEditTarget.x || 0, activeEditTarget.y || 0, activeEditTarget.w || 40, activeEditTarget.h || 20, val);
+    const uiFont = fontFamilySelect.value || "auto-match";
+    const uiSize = parseInt(textSizeInput.value, 10);
     if (activeEditTarget.kind === "newSpotText" && val.trim()) {
       const id = "ct_" + Date.now();
-      st.customTexts.push({ id, text: val, x: activeEditTarget.x, y: activeEditTarget.y, fontSize: sz, fontFamily: ff, color: col, weightMode: activeWeightMode, toneLevel: activeToneLevel || 100, rotation: 0, zIndex: nextZ(st) });
+      const sz = (uiFont === "auto-match") ? matchedSpot.fontSize : Math.max(6, Math.min(160, uiSize || matchedSpot.fontSize || 16));
+      const ff = (uiFont === "auto-match") ? matchedSpot.fontFamily : uiFont;
+      const col = (uiFont === "auto-match" && matchedSpot.color) ? matchedSpot.color : (textColorInput.value || "#111827");
+      st.customTexts.push({ id, text: val, x: activeEditTarget.x, y: activeEditTarget.y, fontSize: sz, fontFamily: ff, color: col, weightMode: matchedSpot.weightMode || activeWeightMode, toneLevel: activeToneLevel || 100, rotation: 0, zIndex: nextZ(st) });
       selectedItem = { type: "customText", id }; writeAnywhereArmed = false; writeSpotBtn.classList.remove("active");
     } else if (activeEditTarget.kind === "pdfText") {
       const prev = st.textEdits[activeEditTarget.key];
-      st.textEdits[activeEditTarget.key] = { text: val, origX: prev ? prev.origX : activeEditTarget.x, origY: prev ? prev.origY : activeEditTarget.y, x: activeEditTarget.x, y: activeEditTarget.y, w: activeEditTarget.w, h: activeEditTarget.h, fontSize: sz, fontFamily: ff, color: col, weightMode: activeWeightMode, toneLevel: activeToneLevel || 100, zIndex: nextZ(st) };
+      const sz = prev ? prev.fontSize : (activeEditTarget.fontSize || matchedSpot.fontSize || 14);
+      const ff = prev ? prev.fontFamily : (activeEditTarget.fontFamily || matchedSpot.fontFamily || "auto-match");
+      const col = prev ? prev.color : (activeEditTarget.color || matchedSpot.color || "#111827");
+      const wm = prev ? prev.weightMode : (matchedSpot.weightMode || activeWeightMode);
+      const tl = prev ? prev.toneLevel : (activeToneLevel || 100);
+      st.textEdits[activeEditTarget.key] = { text: val, origX: prev ? prev.origX : activeEditTarget.x, origY: prev ? prev.origY : activeEditTarget.y, x: prev ? prev.x : activeEditTarget.x, y: prev ? prev.y : activeEditTarget.y, w: activeEditTarget.w, h: activeEditTarget.h, fontSize: sz, fontFamily: ff, color: col, weightMode: wm, toneLevel: tl, zIndex: nextZ(st) };
       selectedItem = { type: "pdfEdit", id: activeEditTarget.key };
     } else if (activeEditTarget.kind === "customText") {
       const ct = st.customTexts.find((x) => x.id === activeEditTarget.id);
-      if (ct) { ct.text = val; ct.fontSize = sz; ct.fontFamily = ff; ct.color = col; ct.weightMode = activeWeightMode; ct.toneLevel = activeToneLevel || 100; }
+      if (ct) {
+        ct.text = val;
+        if (uiFont !== "auto-match") {
+          ct.fontFamily = uiFont;
+          ct.fontSize = Math.max(6, Math.min(160, uiSize || ct.fontSize || 16));
+          ct.color = textColorInput.value || ct.color || "#111827";
+        }
+      }
     }
     closeTextPopover(); renderOverlaysForPage(currentPage); if (selectedItem) showCornerDock("item");
   });
@@ -2727,17 +2782,22 @@
       let ocrItems = [];
 
       if (window.Tesseract) {
-        const ocrRes = await Tesseract.recognize(scCanvas.toDataURL("image/png"), "ben+eng");
-        const rawList = mode === "word"
-          ? (ocrRes.data && Array.isArray(ocrRes.data.words) ? ocrRes.data.words : [])
-          : (ocrRes.data && Array.isArray(ocrRes.data.lines) ? ocrRes.data.lines : []);
+        const ocrRes = await Tesseract.recognize(scCanvas.toDataURL("image/png"), "ben+eng", {
+          preserve_interword_spaces: "1"
+        });
+        const wordsList = (ocrRes.data && Array.isArray(ocrRes.data.words)) ? ocrRes.data.words : [];
+        const linesList = (ocrRes.data && Array.isArray(ocrRes.data.lines)) ? ocrRes.data.lines : [];
+        const rawList = mode === "word" ? wordsList : linesList;
 
         ocrItems = rawList.filter((it) => {
           if (!it || !it.text || !it.bbox) return false;
           const conf = typeof it.confidence === "number" ? it.confidence : 0;
           const cleaned = it.text.replace(/[|~`^_\<>]/g, "").trim();
-          return conf >= 45 && cleaned.length >= 1;
+          return conf >= 35 && cleaned.length >= 1;
         });
+        if (ocrItems.length === 0 && linesList.length > 0) {
+          ocrItems = linesList.filter((it) => it && it.text && it.bbox && it.text.trim().length > 0);
+        }
       }
 
       const loadedPromise = new Promise((resolve) => {
