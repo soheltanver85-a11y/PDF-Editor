@@ -4453,15 +4453,35 @@ function fitToViewport() {
     return arr;
   }
 
+  function isCleanOcrText(rawText) {
+    if (!rawText) return false;
+    const t = rawText.replace(/[|~`^_\\<>§¶©®™°±×÷]/g, "").replace(/\s+/g, " ").trim();
+    if (t.length < 2) return false;
+    // Count real Bangla, English letters, or digits vs random symbols/garbage
+    const realChars = (t.match(/[\u0980-\u09FFa-zA-Z0-9]/g) || []).length;
+    const ratio = realChars / Math.max(1, t.replace(/\s/g, "").length);
+    return realChars >= 2 && ratio >= 0.65;
+  }
+
   window.__pdfStudioInjectOcrLines = function(ocrLines, srcW, srcH) {
     if (!pdfDoc || !ocrLines || ocrLines.length === 0) return;
+    const cleanLines = ocrLines.filter((ln) => {
+      if (!ln || !ln.bbox || !ln.text) return false;
+      const conf = typeof ln.confidence === "number" ? ln.confidence : 0;
+      return conf >= 58 && isCleanOcrText(ln.text);
+    });
+    if (cleanLines.length === 0) {
+      showToast("স্ক্যান করা মূল ছবি ও হাতের লেখা স্পষ্ট রাখা হয়েছে (কোনো অপ্রয়োজনীয় হিবিজিবি টেক্সট বসানো হয়নি)।", 3600);
+      return;
+    }
+
     pushUndoSnapshot();
     const st = getPageState(currentPage);
     const scaleX = pageWidthPx / Math.max(1, srcW);
     const scaleY = pageHeightPx / Math.max(1, srcH);
 
-    ocrLines.forEach((ln) => {
-      const txt = (ln.text || "").replace(/\s+/g, " ").trim();
+    cleanLines.forEach((ln) => {
+      const txt = (ln.text || "").replace(/[|~`^_\\<>]/g, "").replace(/\s+/g, " ").trim();
       if (!txt || !ln.bbox) return;
       const x = Math.max(0, Math.round(ln.bbox.x0 * scaleX));
       const y = Math.max(0, Math.round(ln.bbox.y0 * scaleY));
@@ -4484,7 +4504,7 @@ function fitToViewport() {
         if (sampled && sampled.color) color = sampled.color;
       } catch (_) {}
 
-      const estFontSize = Math.max(9, Math.min(72, Math.round(h * 0.82)));
+      const estFontSize = Math.max(9, Math.min(72, Math.round(h * 0.80)));
       const id = "ct_ocr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       st.customTexts.push({
         id,
@@ -4503,7 +4523,7 @@ function fitToViewport() {
     });
 
     renderOverlaysForPage(currentPage);
-    showToast(`ইমেজের ${ocrLines.length} টি লাইন সম্পূর্ণ এডিটেবল ও মুভেবল করা হয়েছে!`, 3500);
+    showToast(`ইমেজের ${cleanLines.length} টি স্পষ্ট লাইন এডিটেবল করা হয়েছে।`, 3500);
   };
 
   ensureLibraries().catch(() => {});
@@ -4958,9 +4978,17 @@ function fitToViewport() {
       const srcH = scCanvas.height || 1;
       if (window.Tesseract) {
         try {
-          const ocrRes = await Tesseract.recognize(scCanvas.toDataURL("image/png"), "eng+ben");
+          const ocrRes = await Tesseract.recognize(scCanvas.toDataURL("image/png"), "ben+eng");
           if (ocrRes && ocrRes.data && Array.isArray(ocrRes.data.lines)) {
-            ocrLines = ocrRes.data.lines.filter((ln) => ln && ln.text && ln.text.trim().length > 0);
+            ocrLines = ocrRes.data.lines.filter((ln) => {
+              if (!ln || !ln.text || !ln.bbox) return false;
+              const conf = typeof ln.confidence === "number" ? ln.confidence : 0;
+              const t = ln.text.replace(/[|~`^_\\<>§¶©®™°±×÷]/g, "").replace(/\s+/g, " ").trim();
+              if (t.length < 2) return false;
+              const realChars = (t.match(/[\u0980-\u09FFa-zA-Z0-9]/g) || []).length;
+              const ratio = realChars / Math.max(1, t.replace(/\s/g, "").length);
+              return conf >= 58 && realChars >= 2 && ratio >= 0.65;
+            });
           }
         } catch (ocrErr) {
           console.warn("OCR warning:", ocrErr);
@@ -5005,6 +5033,23 @@ function fitToViewport() {
     }
   });
 
+  function cleanOcrOutputLines(lines) {
+    if (!Array.isArray(lines)) return [];
+    const out = [];
+    for (const ln of lines) {
+      if (!ln || !ln.text) continue;
+      const conf = typeof ln.confidence === "number" ? ln.confidence : 0;
+      const txt = ln.text.replace(/[|~`^_\\<>§¶©®™°±×÷]/g, "").replace(/\s+/g, " ").trim();
+      if (txt.length < 2) continue;
+      const realChars = (txt.match(/[\u0980-\u09FFa-zA-Z0-9]/g) || []).length;
+      const ratio = realChars / Math.max(1, txt.replace(/\s/g, "").length);
+      if (conf >= 55 && realChars >= 2 && ratio >= 0.65) {
+        out.push(txt);
+      }
+    }
+    return out;
+  }
+
   scRunOcrBtn.addEventListener("click", async () => {
     const targetCanvas = (scSourceImg && scCanvas.width > 0) ? scCanvas : document.getElementById("pdfCanvas");
     if (!targetCanvas || targetCanvas.width === 0) {
@@ -5013,10 +5058,17 @@ function fitToViewport() {
     }
     try {
       scRunOcrBtn.disabled = true;
-      setStatus("লেখা স্ক্যান হচ্ছে (বাংলা + English)... একটু অপেক্ষা করুন।");
-      const res = await Tesseract.recognize(targetCanvas.toDataURL("image/png"), "eng+ben");
-      scOcrTextarea.value = (res.data && res.data.text ? res.data.text : "").trim();
-      setStatus("স্ক্যান সম্পন্ন! নিচের বক্স থেকে লেখা এডিট করতে পারবেন।");
+      setStatus("লেখা স্ক্যান হচ্ছে (বাংলা + English)... অপ্রয়োজনীয় হিবিজিবি বাদ দেওয়া হচ্ছে।");
+      const res = await Tesseract.recognize(targetCanvas.toDataURL("image/png"), "ben+eng");
+      const rawLines = (res && res.data && Array.isArray(res.data.lines)) ? res.data.lines : [];
+      const cleaned = cleanOcrOutputLines(rawLines);
+      if (cleaned.length > 0) {
+        scOcrTextarea.value = cleaned.join("\n");
+        setStatus(`স্ক্যান সম্পন্ন! ${cleaned.length} টি স্পষ্ট লাইন পাওয়া গেছে (এলোমেলো লেখা বাদ দেওয়া হয়েছে)।`);
+      } else {
+        scOcrTextarea.value = "";
+        setStatus("ছবিতে স্পষ্ট কোনো বাংলা/ইংরেজি টেক্সট পাওয়া যায়নি।");
+      }
     } catch (err) {
       setStatus("স্ক্যান ব্যর্থ হয়েছে: " + (err && err.message ? err.message : err));
     } finally {
@@ -5056,22 +5108,54 @@ function fitToViewport() {
     });
   }
 
-  // Modern Exit Button Handler
+  // Modern Exit Button Handler (Fixed for Android WebView / APK — no white screen!)
   const exitAppBtn = document.getElementById("exitAppBtn");
   if (exitAppBtn) {
     exitAppBtn.addEventListener("click", () => {
-      if (confirm("আপনি কি নিশ্চিত যে ওয়েবসাইট থেকে বের হতে চান?")) {
-        // Try closing the tab/window first (works for PWAs, WebViews/APKs, and script-opened tabs)
-        window.open("", "_self");
-        window.close();
-        // Fallback for standard browsers that block window.close()
+      if (confirm("আপনি কি নিশ্চিত যে অ্যাপ থেকে বের হতে চান?")) {
+        // 1. Android WebView / AppCreator24 / Kodular / Median.co native exit hooks
+        try {
+          if (navigator.app && typeof navigator.app.exitApp === "function") {
+            navigator.app.exitApp();
+            return;
+          }
+        } catch (_) {}
+        try {
+          if (window.Android && typeof window.Android.exitApp === "function") {
+            window.Android.exitApp();
+            return;
+          }
+          if (window.Android && typeof window.Android.closeApp === "function") {
+            window.Android.closeApp();
+            return;
+          }
+          if (window.AppInventor && typeof window.AppInventor.setWebViewString === "function") {
+            window.AppInventor.setWebViewString("EXIT_APP");
+            return;
+          }
+          if (window.median && window.median.window && typeof window.median.window.close === "function") {
+            window.median.window.close();
+            return;
+          }
+        } catch (_) {}
+
+        // 2. Standard window.close() for PWAs / popup tabs
+        try {
+          window.open("", "_self");
+          window.close();
+        } catch (_) {}
+
+        // 3. Safe fallback (NO about:blank white screen)
         setTimeout(() => {
           if (window.history.length > 1) {
             window.history.back();
           } else {
-            window.location.replace("about:blank");
+            // Try AppCreator24 / WebView exit scheme without blanking screen
+            try {
+              window.location.href = "action://exit";
+            } catch (_) {}
           }
-        }, 120);
+        }, 150);
       }
     });
   }
