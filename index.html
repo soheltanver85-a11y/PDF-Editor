@@ -31,7 +31,7 @@
     height: 100%;
     background: var(--bg);
     color: var(--text);
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", "Hind Siliguri", sans-serif;
     overflow: hidden;
     overscroll-behavior: none;
   }
@@ -342,10 +342,12 @@
     user-select: none;
     border-radius: 2px;
     transition: background 0.1s, outline 0.1s;
+    font-family: "Noto Sans Bengali", "Hind Siliguri", "SolaimanLipi", "Kalpurush", sans-serif;
   }
-  .app[data-mode="text"] .pdf-text-item:hover {
-    background: rgba(56, 189, 248, 0.22);
-    outline: 1.5px dashed rgba(56, 189, 248, 0.9);
+  .app[data-mode="text"] .pdf-text-item:hover,
+  .app[data-mode="text"] .pdf-text-item:active {
+    background: rgba(56, 189, 248, 0.24);
+    outline: 1.5px dashed rgba(56, 189, 248, 0.95);
   }
   .app[data-pick-style="true"] .pdf-text-item {
     cursor: crosshair !important;
@@ -375,7 +377,7 @@
     -webkit-user-select: none;
     touch-action: none;
     white-space: pre-wrap;
-    line-height: 1.15;
+    line-height: 1.18;
     min-width: 14px;
     min-height: 14px;
   }
@@ -478,12 +480,12 @@
 
   .text-editor-popover {
     position: fixed;
-    z-index: 60;
+    z-index: 95;
     background: var(--surface);
     border: 1px solid var(--accent);
     border-radius: 10px;
     padding: 10px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
     display: none;
     flex-direction: column;
     gap: 8px;
@@ -492,16 +494,16 @@
   .text-editor-popover.open { display: flex; }
   .text-editor-popover textarea {
     width: 100%;
-    min-height: 68px;
+    min-height: 76px;
     background: #0b1120;
     color: #ffffff !important;
     caret-color: #38bdf8;
     border: 1.5px solid var(--accent);
     border-radius: 7px;
     padding: 8px 10px;
-    font-size: 14px;
-    line-height: 1.4;
-    font-family: inherit;
+    font-size: 14.5px;
+    line-height: 1.45;
+    font-family: "Noto Sans Bengali", "Hind Siliguri", "SolaimanLipi", "Kalpurush", system-ui, sans-serif;
     resize: vertical;
   }
   .popover-actions { display: flex; justify-content: flex-end; gap: 6px; }
@@ -716,7 +718,7 @@
     top: 84px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 75;
+    z-index: 150;
     background: rgba(15, 23, 42, 0.95);
     color: var(--text);
     border: 1px solid var(--border);
@@ -904,6 +906,7 @@
     border-radius: 8px;
     box-shadow: 0 2px 10px rgba(239, 68, 68, 0.35);
     gap: 5px;
+    flex-shrink: 0;
   }
   .btn.exit-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
 
@@ -969,7 +972,6 @@
   .float-item.erasing-obj .resize-handle,
   .float-item.erasing-obj .rotate-handle,
   .float-item.erasing-obj .quick-del-badge { display: none !important; }
-
 </style>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
@@ -990,6 +992,7 @@
     <button class="btn active" id="modeTextBtn" type="button">Edit / Move</button>
     <button class="btn" id="writeSpotBtn" type="button">+ Write</button>
     <button class="btn" id="matchStyleBtn" type="button">Match Style</button>
+    <button class="btn" id="ocrPageBtn" type="button" title="বাংলা ও স্ক্যান করা PDF থেকে এডিটেবল লেখা বের করুন">Scan Text (বাংলা)</button>
 
     <div class="top-control">
       <span>Font</span>
@@ -1129,8 +1132,15 @@
   </div>
 
   <div class="text-editor-popover" id="textEditorPopover">
-    <div style="font-size:12px; font-weight:700; color:var(--accent);" id="popoverTitle">Edit Text</div>
-    <textarea id="popoverTextarea" placeholder="Type text here..."></textarea>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+      <div style="font-size:12px; font-weight:700; color:var(--accent);" id="popoverTitle">Edit Text</div>
+      <div style="display:flex; gap:4px;">
+        <button class="mini-btn" id="popoverBijoyBtn" type="button" title="Bijoy/SutonnyMJ ইংরেজি লেখা বাংলায় রূপান্তর করুন" style="background:rgba(245,158,11,0.2); border-color:#f59e0b; color:#fde68a;">Bijoy → বাংলা</button>
+        <button class="mini-btn" id="popoverOcrFixBtn" type="button" title="এলোমেলো লেখা হলে এই জায়গাটি স্ক্যান করে আসল বাংলা বের করুন" style="background:rgba(56,189,248,0.2); border-color:#38bdf8; color:#7dd3fc;">OCR এই লেখা</button>
+      </div>
+    </div>
+    <textarea id="popoverTextarea" placeholder="এখানে বাংলা বা ইংরেজি লিখুন..."></textarea>
+    <div id="popoverFixHint" style="font-size:10.5px; color:#fde68a; display:none;"></div>
     <div class="popover-actions">
       <button class="btn" id="popoverCancelBtn" type="button">Cancel</button>
       <button class="btn active" id="popoverApplyBtn" type="button">Apply</button>
@@ -1295,7 +1305,6 @@
     </div>
   </div>
 
-  
   <div class="obj-action-bar" id="objActionBar">
     <span style="font-size:11px;color:#7dd3fc;font-weight:700;">Image Tool:</span>
     <button class="obj-mini-btn" id="objCutoutBtn" type="button">BG Remove</button>
@@ -1394,6 +1403,7 @@
   const modeTextBtn = document.getElementById("modeTextBtn");
   const writeSpotBtn = document.getElementById("writeSpotBtn");
   const matchStyleBtn = document.getElementById("matchStyleBtn");
+  const ocrPageBtn = document.getElementById("ocrPageBtn");
   const fontFamilySelect = document.getElementById("fontFamilySelect");
   const textSizeInput = document.getElementById("textSizeInput");
   const textColorInput = document.getElementById("textColorInput");
@@ -1719,7 +1729,6 @@
     return "#" + toHex(r) + toHex(g) + toHex(b);
   }
 
-
   function resolveMatchFontStack(preferredFamily, sampleText) {
     const t = String(sampleText || "");
     const hasBangla = /[\u0980-\u09FF]/.test(t);
@@ -1851,6 +1860,37 @@
     setMode("text"); writeAnywhereArmed = false; writeSpotBtn.classList.remove("active");
     setStylePickerArmed(!stylePickerArmed);
   });
+
+  // =========================================================================
+  // NEW: Direct Bengali OCR Scan for any PDF Page (including scanned/image PDFs)
+  // =========================================================================
+  async function runOcrOnCurrentPage(autoSilent = false) {
+    if (!pdfDoc || !window.Tesseract) {
+      if (!autoSilent) showToast("আগে একটি PDF ওপেন করুন");
+      return;
+    }
+    try {
+      if (ocrPageBtn) { ocrPageBtn.disabled = true; ocrPageBtn.textContent = "স্ক্যান হচ্ছে..."; }
+      showToast("বাংলা ও ইংরেজি লেখা শনাক্ত করা হচ্ছে... একটু অপেক্ষা করুন", 4500);
+      const res = await Tesseract.recognize(pdfCanvas.toDataURL("image/png"), "ben+eng", {
+        preserve_interword_spaces: "1"
+      });
+      const lines = (res.data && Array.isArray(res.data.lines)) ? res.data.lines : [];
+      const words = (res.data && Array.isArray(res.data.words)) ? res.data.words : [];
+      let items = lines.filter((it) => it && it.text && it.bbox && it.text.trim().length > 0);
+      if (items.length === 0) items = words.filter((it) => it && it.text && it.bbox && it.text.trim().length > 0);
+      if (items.length > 0 && window.__pdfStudioInjectOcrItems) {
+        window.__pdfStudioInjectOcrItems(items, pdfCanvas.width, pdfCanvas.height, "line");
+      } else {
+        showToast("এই পেজে কোনো স্পষ্ট লেখা পাওয়া যায়নি।", 3000);
+      }
+    } catch (err) {
+      showToast("স্ক্যান ব্যর্থ: " + (err && err.message ? err.message : err), 3500);
+    } finally {
+      if (ocrPageBtn) { ocrPageBtn.disabled = false; ocrPageBtn.textContent = "Scan Text (বাংলা)"; }
+    }
+  }
+  if (ocrPageBtn) ocrPageBtn.addEventListener("click", () => runOcrOnCurrentPage(false));
 
   fontFamilySelect.addEventListener("change", () => {
     if (!selectedItem) return;
@@ -2244,13 +2284,25 @@
         const existingEdit = st.textEdits[key];
         const matched = sampleInkAndStyleAt(pageNum, left + width/2, top + height/2, { x: left, y: top, w: width, h: height });
         if (stylePickerArmed) { applyMatchedStyleEverywhere(matched); setStylePickerArmed(false); return; }
-        openTextPopover({ kind: "pdfText", key, x: left, y: top, w: width, h: height, fontSize: existingEdit ? existingEdit.fontSize : matched.fontSize, fontFamily: matched.fontFamily, color: matched.color, initialText: existingEdit ? existingEdit.text : item.str, clientX: ev.clientX, clientY: ev.clientY });
+        const styleObj = (textContent.styles && item.fontName) ? textContent.styles[item.fontName] : null;
+        const pdfFontName = (styleObj && styleObj.fontFamily) || item.fontName || "";
+        let initialTxt = existingEdit ? existingEdit.text : item.str;
+        let autoFixedMsg = "";
+        if (!existingEdit && (isBijoyFontName(pdfFontName) || looksLikeBijoyText(initialTxt))) {
+          initialTxt = bijoyToUnicode(initialTxt);
+          autoFixedMsg = "স্বয়ংক্রিয়ভাবে Bijoy → বাংলায় রূপান্তর করা হয়েছে। কোনো অক্ষর ভুল থাকলে 'OCR এই লেখা' চাপুন।";
+        }
+        openTextPopover({ kind: "pdfText", key, x: left, y: top, w: width, h: height, fontSize: existingEdit ? existingEdit.fontSize : matched.fontSize, fontFamily: matched.fontFamily, color: matched.color, initialText: initialTxt, autoFixedMsg, clientX: ev.clientX, clientY: ev.clientY });
       });
       textLayer.appendChild(span);
     });
     pageTextMetaMap.set(pageNum, metaList);
     await renderOverlaysForPage(pageNum);
     if (shouldFit) fitToViewport(); else updateZoomUI();
+
+    if (metaList.length === 0) {
+      showToast("এটি স্ক্যান করা/বাংলা ইমেজ PDF হতে পারে — এডিট করতে উপরের 'Scan Text (বাংলা)' চাপুন।", 4500);
+    }
   }
 
   async function renderOverlaysForPage(pageNum) {
@@ -2493,10 +2545,131 @@
     reader.readAsDataURL(file);
   });
 
+
+  // =========================================================================
+  // Bijoy (ANSI / SutonnyMJ) -> Unicode Bangla Converter & Auto-Detector
+  // =========================================================================
+  const BIJOY_FONT_RE = /sutonny|bijoy|kongsho|tonny|sulekha|banglamj|mj|adorshipi/i;
+  const BIJOY_MAP = {
+    "Av":"আ", "A":"অ", "B":"ই", "C":"ঈ", "D":"উ", "E":"ঊ", "F":"ঋ", "G":"এ", "H":"ঐ", "I":"ও", "J":"ঔ",
+    "K":"ক", "L":"খ", "M":"গ", "N":"ঘ", "O":"ঙ", "P":"চ", "Q":"ছ", "R":"জ", "S":"ঝ", "T":"ঞ",
+    "U":"ট", "V":"ঠ", "W":"ড", "X":"ঢ", "Y":"ণ", "Z":"ত", "_":"থ", "`":"দ", "a":"ধ", "b":"ন",
+    "c":"প", "d":"ফ", "e":"ব", "f":"ভ", "g":"ম", "h":"য", "i":"র", "j":"ল", "k":"শ", "l":"ষ",
+    "m":"স", "n":"হ", "o":"ড়", "p":"ঢ়", "q":"য়", "r":"ৎ", "s":"ং", "t":"ঃ", "u":"ঁ",
+    "v":"া", "w":"ি", "x":"ী", "y":"ু", "z":"ূ", "~":"ূ", "„":"ৃ", "‡":"ে", "†":"ে", "‰":"ৈ",
+    "Š":"ো", "Œ":"ৌ", "¢":"্‌", "£":"্য", "¤":"্র", "¥":"র্", "¦":"্র", "§":"্য", "¨":"্য",
+    "©":"র্", "ª":"্র", "«":"্র", "¬":"্ল", "®":"ষ্", "¯":"স্", "°":"ক্ক", "±":"ক্ট", "²":"ক্ত",
+    "³":"ক্ম", "´":"ক্র", "µ":"ক্র", "¶":"ক্ষ", "·":"ক্স", "¸":"গু", "¹":"ঙ্গ", "º":"জ্ঞ",
+    "»":"ঞ্চ", "¼":"ঞ্জ", "½":"ট্ট", "¾":"ড্ড", "¿":"ণ্ঠ", "À":"ণ্ড", "Á":"ত্ত", "Â":"ত্থ",
+    "Ã":"ত্র", "Ä":"দ্দ", "Å":"দ্ধ", "Æ":"দ্ব", "Ç":"দ্ম", "È":"ন্ট", "É":"ন্ঠ", "Ê":"ন্ড",
+    "Ë":"ন্ত", "Ì":"ন্থ", "Í":"ন্দ", "Î":"ন্ধ", "Ï":"ন্ন", "Ð":"ন্ম", "Ñ":"ন্স", "Ò":"প্ট",
+    "Ó":"প্ত", "Ô":"প্প", "Õ":"প্স", "Ö":"ব্দ", "×":"ব্ধ", "Ø":"ব্ব", "Ù":"ভ্র", "Ú":"ম্প",
+    "Û":"ম্ফ", "Ü":"ম্ব", "Ý":"ম্ভ", "Þ":"ম্ম", "ß":"ম্ল", "à":"ল্ক", "á":"ল্গ", "â":"ল্ট",
+    "ã":"ল্ড", "ä":"ল্প", "å":"ল্ফ", "æ":"ল্ব", "ç":"ল্ম", "è":"ল্ল", "é":"শ্চ", "ê":"শ্ছ",
+    "ë":"শ্ন", "ì":"শ্ব", "í":"শ্ম", "î":"শ্ল", "ï":"ষ্ক", "ð":"ষ্ট", "ñ":"ষ্ঠ", "ò":"ষ্ণ",
+    "ó":"ষ্প", "ô":"ষ্ফ", "õ":"ষ্ম", "ö":"স্ক", "÷":"স্ট", "ø":"স্ত", "ù":"স্থ", "ú":"স্ন",
+    "û":"স্প", "ü":"স্ফ", "ý":"স্ব", "þ":"স্ম", "ÿ":"স্ল", "0":"০", "1":"১", "2":"২", "3":"৩",
+    "4":"৪", "5":"৫", "6":"৬", "7":"৭", "8":"৮", "9":"৯", "|":"।", "–":"-", "—":"-"
+  };
+
+  function isBijoyFontName(fontName) {
+    return Boolean(fontName && BIJOY_FONT_RE.test(String(fontName)));
+  }
+
+  function looksLikeBijoyText(str) {
+    if (!str || /[ঀ-৿]/.test(str)) return false;
+    // Common Bijoy extended ANSI glyphs or patterns like Avgvi, evsjv, †, ‡, ‰
+    return /[†‡‰ŠŒ¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ]/.test(str);
+  }
+
+  function bijoyToUnicode(input) {
+    if (!input) return "";
+    let s = String(input);
+    // Replace multi-char Bijoy sequences first
+    s = s.replace(/Av/g, "আ");
+    s = s.replace(/A/g, "অ");
+    let out = "";
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      out += Object.prototype.hasOwnProperty.call(BIJOY_MAP, ch) ? BIJOY_MAP[ch] : ch;
+    }
+    // Reorder pre-base vowels (ি, ে, ৈ) placed before consonant in Bijoy
+    out = out.replace(/([িেৈ])([ক-হড়ঢ়য়](?:্[ক-হড়ঢ়য়])*)/g, "$2$1");
+    // Reorder reph (র্) placed after consonant
+    out = out.replace(/([ক-হড়ঢ়য়](?:্[ক-হড়ঢ়য়])*[া-ৌ]?)র্/g, "র্$1");
+    // Fix ে + া -> ো, ে + ৗ -> ৌ
+    out = out.replace(/ো/g, "ো").replace(/ৌ/g, "ৌ");
+    return out;
+  }
+
+  const popoverBijoyBtn = document.getElementById("popoverBijoyBtn");
+  const popoverOcrFixBtn = document.getElementById("popoverOcrFixBtn");
+  const popoverFixHint = document.getElementById("popoverFixHint");
+
+  if (popoverBijoyBtn) {
+    popoverBijoyBtn.addEventListener("click", () => {
+      const converted = bijoyToUnicode(popoverTextarea.value || "");
+      popoverTextarea.value = converted;
+      if (popoverFixHint) {
+        popoverFixHint.textContent = "Bijoy/ANSI লেখা বাংলা ইউনিকোডে রূপান্তর করা হয়েছে।";
+        popoverFixHint.style.display = "block";
+      }
+      popoverTextarea.focus();
+    });
+  }
+
+  if (popoverOcrFixBtn) {
+    popoverOcrFixBtn.addEventListener("click", async () => {
+      if (!activeEditTarget || !pdfCanvas) return;
+      const x = Math.max(0, Math.floor((activeEditTarget.x || 0) - 4));
+      const y = Math.max(0, Math.floor((activeEditTarget.y || 0) - 4));
+      const w = Math.max(16, Math.ceil((activeEditTarget.w || 120) + 8));
+      const h = Math.max(16, Math.ceil((activeEditTarget.h || 32) + 8));
+      if (!window.Tesseract) {
+        if (popoverFixHint) { popoverFixHint.textContent = "OCR ইঞ্জিন লোড হয়নি (ইন্টারনেট চেক করুন)।"; popoverFixHint.style.display = "block"; }
+        return;
+      }
+      try {
+        popoverOcrFixBtn.disabled = true;
+        popoverOcrFixBtn.textContent = "স্ক্যান...";
+        if (popoverFixHint) { popoverFixHint.textContent = "এই অংশের বাংলা লেখা স্ক্যান করা হচ্ছে..."; popoverFixHint.style.display = "block"; }
+        const crop = document.createElement("canvas");
+        crop.width = w * 2;
+        crop.height = h * 2;
+        const cctx = crop.getContext("2d");
+        cctx.fillStyle = "#ffffff";
+        cctx.fillRect(0, 0, crop.width, crop.height);
+        cctx.drawImage(pdfCanvas, x, y, w, h, 0, 0, crop.width, crop.height);
+        const res = await Tesseract.recognize(crop.toDataURL("image/png"), "ben+eng");
+        const txt = (res.data && res.data.text ? res.data.text : "").replace(/\s+/g, " ").trim();
+        if (txt) {
+          popoverTextarea.value = txt;
+          if (popoverFixHint) popoverFixHint.textContent = "স্ক্যান সম্পন্ন! নিচে বাংলা লেখাটি দেখে Apply চাপুন।";
+        } else {
+          if (popoverFixHint) popoverFixHint.textContent = "স্পষ্ট লেখা পাওয়া যায়নি। নিজে বাংলা টাইপ করে Apply চাপুন।";
+        }
+      } catch (err) {
+        if (popoverFixHint) popoverFixHint.textContent = "স্ক্যান ব্যর্থ: " + (err && err.message ? err.message : err);
+      } finally {
+        popoverOcrFixBtn.disabled = false;
+        popoverOcrFixBtn.textContent = "OCR এই লেখা";
+        popoverTextarea.focus();
+      }
+    });
+  }
+
   function openTextPopover(cfg) {
     activeEditTarget = cfg;
     popoverTitle.textContent = cfg.kind === "newSpotText" ? "Write Text" : "Edit Text";
     popoverTextarea.value = cfg.initialText || "";
+    if (popoverFixHint) {
+      if (cfg.autoFixedMsg) {
+        popoverFixHint.textContent = cfg.autoFixedMsg;
+        popoverFixHint.style.display = "block";
+      } else {
+        popoverFixHint.style.display = "none";
+      }
+    }
     const left = Math.min(window.innerWidth - 336, Math.max(12, (cfg.clientX || 120) - 40));
     const top = Math.min(window.innerHeight - 175, Math.max(85, (cfg.clientY || 140) + 12));
     textEditorPopover.style.left = left + "px"; textEditorPopover.style.top = top + "px";
@@ -2628,9 +2801,18 @@
         const sx = off.width / pageWidthPx, sy = off.height / pageHeightPx, st = getPageState(p);
         st.patches.forEach((pt) => { octx.fillStyle = pt.bgColor || "#ffffff"; octx.fillRect(pt.x * sx, pt.y * sy, pt.w * sx, pt.h * sy); });
         if (st.eraserStrokes.length > 0) { const te = document.createElement("canvas"); te.width = off.width; te.height = off.height; renderEraserStrokes(te.getContext("2d"), st.eraserStrokes, sx, sy); octx.drawImage(te, 0, 0); }
+        Object.values(st.textEdits || {}).forEach((ed) => {
+          octx.fillStyle = bgMatchEnabled ? "#ffffff" : "#ffffff";
+          octx.fillRect(((ed.origX !== undefined ? ed.origX : ed.x) - 1) * sx, ((ed.origY !== undefined ? ed.origY : ed.y) - 1) * sy, (ed.w + 4) * sx, (ed.h + 3) * sy);
+          octx.save(); octx.translate(ed.x * sx, ed.y * sy);
+          octx.fillStyle = ed.color || "#111827"; octx.textBaseline = "top";
+          octx.font = `${ed.weightMode === "bold" ? 700 : 400} ${(ed.fontSize || 14) * sy}px ${resolveMatchFontStack(ed.fontFamily || "auto-match", ed.text)}`;
+          octx.fillText(ed.text || "", 0, 0); octx.restore();
+        });
         st.customTexts.forEach((ct) => {
           octx.save(); octx.translate((ct.x + 2) * sx, (ct.y + 2) * sy); if (ct.rotation) octx.rotate((ct.rotation * Math.PI) / 180);
-          octx.fillStyle = ct.color || "#111827"; octx.textBaseline = "top"; octx.font = `${ct.weightMode === "bold" ? 700 : 400} ${(ct.fontSize || 14) * sy}px ${ct.fontFamily || "sans-serif"}`;
+          octx.fillStyle = ct.color || "#111827"; octx.textBaseline = "top";
+          octx.font = `${ct.weightMode === "bold" ? 700 : 400} ${(ct.fontSize || 14) * sy}px ${resolveMatchFontStack(ct.fontFamily || "auto-match", ct.text)}`;
           octx.fillText(ct.text, 0, 0); octx.restore();
         });
         for (const obj of st.objects) {
@@ -2657,9 +2839,6 @@
     return arr;
   }
 
-  // =========================================================================
-  // Clean OCR Overlay Injection (Preserves original image text without garbling)
-  // =========================================================================
   window.__pdfStudioInjectOcrItems = function(ocrItems, srcW, srcH, modeLabel) {
     if (!pdfDoc || !ocrItems || ocrItems.length === 0) return;
     pushUndoSnapshot();
@@ -2726,9 +2905,8 @@
 
     pageTextMetaMap.set(currentPage, metaList);
     setMode("text");
-    showToast(`${added} টি ${modeLabel === "word" ? "শব্দ" : "লাইন"} অক্ষত রাখা হয়েছে — যেকোনো লেখায় ক্লিক করে এডিট করুন।`, 3800);
+    showToast(`${added} টি ${modeLabel === "word" ? "শব্দ" : "লাইন"} প্রস্তুত — যেকোনো বাংলা লেখায় ক্লিক করে এডিট করুন।`, 3800);
   };
-
 
   const objActionBar = document.getElementById("objActionBar");
   const objCutoutBtn = document.getElementById("objCutoutBtn");
@@ -3155,7 +3333,9 @@
   const miniBackBtn = document.getElementById("miniBackBtn");
   if (miniBackBtn) miniBackBtn.addEventListener("click", (e) => { e.stopPropagation(); document.getElementById("cornerActionDock").classList.remove("visible"); });
 
-  // FIXED EXIT SYSTEM (No GitHub URL / No Blank Error Screen)
+  // =========================================================================
+  // FIXED EXIT SYSTEM (Works reliably on Mobile Browser & Android APK WebView)
+  // =========================================================================
   const exitAppBtn = document.getElementById("exitAppBtn");
   const exitConfirmModal = document.getElementById("exitConfirmModal");
   const exitModalCloseBtn = document.getElementById("exitModalCloseBtn");
@@ -3164,32 +3344,45 @@
   const exitClosedScreen = document.getElementById("exitClosedScreen");
   const reopenAppBtn = document.getElementById("reopenAppBtn");
 
-  function performInstantExit() {
-    if (exitConfirmModal) exitConfirmModal.classList.remove("open");
-    try { stopCamera(); } catch (_) {}
-    try { if (window.Android && typeof window.Android.exitApp === "function") { window.Android.exitApp(); return; } } catch (_) {}
-    try { if (window.Android && typeof window.Android.closeApp === "function") { window.Android.closeApp(); return; } } catch (_) {}
-    try { if (window.Android && typeof window.Android.finish === "function") { window.Android.finish(); return; } } catch (_) {}
-    try { if (navigator.app && typeof navigator.app.exitApp === "function") { navigator.app.exitApp(); return; } } catch (_) {}
-    try { if (navigator.device && typeof navigator.device.exitApp === "function") { navigator.device.exitApp(); return; } } catch (_) {}
-    try { if (window.AppInventor && typeof window.AppInventor.setWebViewString === "function") { window.AppInventor.setWebViewString("EXIT_APP"); return; } } catch (_) {}
-    try { if (window.median && window.median.window && typeof window.median.window.close === "function") { window.median.window.close(); return; } } catch (_) {}
-    try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.exit) { window.webkit.messageHandlers.exit.postMessage("exit"); return; } } catch (_) {}
-    try { window.open("", "_self"); window.close(); } catch (_) {}
-    if (exitClosedScreen) exitClosedScreen.classList.add("open");
+  function closeModalSafe(modal) {
+    if (modal) modal.classList.remove("open");
   }
-  if (exitAppBtn) exitAppBtn.addEventListener("click", (e) => {
-    e.preventDefault(); e.stopPropagation();
-    if (exitConfirmModal) exitConfirmModal.classList.add("open");
-    else performInstantExit();
-  });
-  if (exitModalCloseBtn) exitModalCloseBtn.addEventListener("click", () => exitConfirmModal.classList.remove("open"));
-  if (exitCancelBtn) exitCancelBtn.addEventListener("click", () => exitConfirmModal.classList.remove("open"));
-  if (reopenAppBtn) reopenAppBtn.addEventListener("click", () => exitClosedScreen.classList.remove("open"));
 
-  if (exitConfirmBtn) {
-    exitConfirmBtn.addEventListener("click", performInstantExit);
+  function performInstantExit() {
+    closeModalSafe(exitConfirmModal);
+    try { stopCamera(); } catch (_) {}
+
+    let nativeExited = false;
+    try { if (window.Android && typeof window.Android.exitApp === "function") { window.Android.exitApp(); nativeExited = true; } } catch (_) {}
+    try { if (!nativeExited && window.Android && typeof window.Android.closeApp === "function") { window.Android.closeApp(); nativeExited = true; } } catch (_) {}
+    try { if (!nativeExited && window.Android && typeof window.Android.finish === "function") { window.Android.finish(); nativeExited = true; } } catch (_) {}
+    try { if (!nativeExited && navigator.app && typeof navigator.app.exitApp === "function") { navigator.app.exitApp(); nativeExited = true; } } catch (_) {}
+    try { if (!nativeExited && navigator.device && typeof navigator.device.exitApp === "function") { navigator.device.exitApp(); nativeExited = true; } } catch (_) {}
+    try { if (!nativeExited && window.AppInventor && typeof window.AppInventor.setWebViewString === "function") { window.AppInventor.setWebViewString("EXIT_APP"); nativeExited = true; } } catch (_) {}
+    try { if (!nativeExited && window.median && window.median.window && typeof window.median.window.close === "function") { window.median.window.close(); nativeExited = true; } } catch (_) {}
+    try { if (!nativeExited && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.exit) { window.webkit.messageHandlers.exit.postMessage("exit"); nativeExited = true; } } catch (_) {}
+
+    if (exitClosedScreen) {
+      exitClosedScreen.classList.add("open");
+    }
+
+    if (!nativeExited) {
+      try { window.open("", "_self"); window.close(); } catch (_) {}
+    }
   }
+
+  if (exitAppBtn) {
+    exitAppBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (exitConfirmModal) exitConfirmModal.classList.add("open");
+      else performInstantExit();
+    });
+  }
+  if (exitModalCloseBtn) exitModalCloseBtn.addEventListener("click", () => closeModalSafe(exitConfirmModal));
+  if (exitCancelBtn) exitCancelBtn.addEventListener("click", () => closeModalSafe(exitConfirmModal));
+  if (reopenAppBtn) reopenAppBtn.addEventListener("click", () => closeModalSafe(exitClosedScreen));
+  if (exitConfirmBtn) exitConfirmBtn.addEventListener("click", performInstantExit);
 })();
 </script>
 </body>
