@@ -1014,13 +1014,7 @@
       <input type="color" id="textColorInput" value="#111827" />
     </div>
 
-    <div class="style-group">
-      <div class="tone-slider-wrap">
-        <span>Tone</span>
-        <input type="range" id="textToneSlider" min="0" max="150" value="100" />
-        <span class="tone-val-badge" id="textToneVal">100%</span>
-      </div>
-    </div>
+
 
     <div class="sep"></div>
 
@@ -1094,6 +1088,19 @@
     <button class="mini-btn upload" id="miniUploadBtn" type="button" style="display:none;">Upload</button>
     <button class="mini-btn" id="miniDownloadBtn" type="button" style="display:none;">Download</button>
     <button class="mini-btn del" id="miniDeleteBtn" type="button">Delete</button>
+  </div>
+
+  <div class="floating-tone-bar" id="floatingToneBar" aria-label="Tone Matching Controls">
+    <div class="tone-bar-top">
+      <button class="tone-step-btn" id="toneMinusBtn" type="button" title="Tone -5%">−</button>
+      <span id="toneTargetLabel">TONE</span>
+      <button class="tone-match-mini" id="toneAutoMatchBtn" type="button" title="Auto Match Tone">Match</button>
+      <button class="tone-step-btn" id="tonePlusBtn" type="button" title="Tone +5%">+</button>
+    </div>
+    <div class="tone-slider-wrap">
+      <input type="range" id="textToneSlider" min="0" max="150" value="100" />
+      <span class="tone-val-badge" id="textToneVal">100%</span>
+    </div>
   </div>
 
   <div class="nudge-pad" id="nudgePad" aria-label="Precision Move Controls">
