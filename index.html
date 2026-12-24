@@ -1039,12 +1039,7 @@
     <button class="btn active" id="bgMatchBtn" type="button">BG Match</button>
     <button class="btn" id="removeBgBtn" type="button">Cutout BG</button>
     <button class="btn" id="sigPadBtn" type="button">Sign</button>
-    <div class="tick-bar">
-      <button class="btn" id="addTickBtn" type="button" style="padding:5px 7px;">✓</button>
-      <button class="btn" id="addCrossBtn" type="button" style="padding:5px 7px;">✕</button>
-    </div>
-
-    <div class="sep"></div>
+<div class="sep"></div>
 
     <button class="btn" id="undoBtn" type="button" disabled>Undo</button>
     <button class="btn" id="redoBtn" type="button" disabled>Redo</button>
@@ -1055,16 +1050,7 @@
     <button class="btn" id="nextPageBtn" type="button" disabled>Next</button>
     <button class="btn" id="rotatePageBtn" type="button" disabled>↻ Rotate</button>
     <button class="btn danger" id="deletePageBtn" type="button" disabled>Del Page</button>
-    <div class="sep"></div>
-    <button class="btn exit-btn" id="exitAppBtn" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-        <polyline points="16 17 21 12 16 7"/>
-        <line x1="21" y1="12" x2="9" y2="12"/>
-      </svg>
-      <span>Exit</span>
-    </button>
-  </div>
+</div>
 
   <div class="viewport" id="viewport">
     <div class="viewport-inner" id="viewportInner">
@@ -1180,37 +1166,8 @@
       </div>
     </div>
   </div>
-
-  <!-- Custom Exit Confirmation Modal -->
-  <div class="modal-backdrop" id="exitConfirmModal">
-    <div class="modal-card">
-      <div class="modal-title">
-        <span>অ্যাপ থেকে বের হবেন?</span>
-        <button class="mini-btn del" id="exitModalCloseBtn" type="button">✕</button>
-      </div>
-      <p style="margin:0; font-size:13px; color:var(--muted); line-height:1.5;">
-        আপনি কি নিশ্চিত যে PDF Studio থেকে বের হতে চান?
-      </p>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button class="btn" id="exitCancelBtn" type="button">না, থাকবো</button>
-        <button class="btn exit-btn" id="exitConfirmBtn" type="button">হ্যাঁ, বের হবো</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Clean Closed Screen (no GitHub URL or error page) -->
-  <div class="exit-screen-overlay" id="exitClosedScreen">
-    <div style="background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:28px 24px; max-width:340px; width:100%; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
-      <div style="font-size:36px; margin-bottom:10px;">👋</div>
-      <h2 style="margin:0 0 8px; font-size:18px; color:var(--accent);">অ্যাপ বন্ধ করা হয়েছে</h2>
-      <p style="margin:0 0 20px; font-size:13px; color:var(--muted); line-height:1.5;">
-        PDF Studio ব্যবহার করার জন্য ধন্যবাদ। আপনি এখন এই ট্যাব বা অ্যাপটি কেটে দিতে পারেন।
-      </p>
-      <button class="btn active" id="reopenAppBtn" type="button" style="width:100%; padding:10px; font-size:13.5px;">আবার PDF Studio খুলুন</button>
-    </div>
-  </div>
-
-  <!-- Modern Document Scanner Studio Modal -->
+</div>
+<!-- Modern Document Scanner Studio Modal -->
   <div class="modal-backdrop" id="scannerModal">
     <div class="scanner-modal-card">
       <div class="modal-title">
@@ -1419,8 +1376,6 @@
   const deletePageBtn = document.getElementById("deletePageBtn");
   const removeBgBtn = document.getElementById("removeBgBtn");
   const sigPadBtn = document.getElementById("sigPadBtn");
-  const addTickBtn = document.getElementById("addTickBtn");
-  const addCrossBtn = document.getElementById("addCrossBtn");
   const miniLockBtn = document.getElementById("miniLockBtn");
   const netBadge = document.getElementById("netBadge");
 
@@ -2494,8 +2449,6 @@
     st.customTexts.push({ id, text: symbol, x: Math.round(pageWidthPx * 0.48), y: Math.round(pageHeightPx * 0.45), fontSize: 22, fontFamily: "sans-serif", color: colorHex, weightMode: "bold", toneLevel: 100, rotation: 0, locked: false, zIndex: nextZ(st) });
     selectedItem = { type: "customText", id }; renderOverlaysForPage(currentPage); showCornerDock("item");
   }
-  addTickBtn.addEventListener("click", () => insertQuickMark("✓", "#16a34a"));
-  addCrossBtn.addEventListener("click", () => insertQuickMark("✕", "#dc2626"));
 
   const sigCtx = sigCanvas.getContext("2d"); let isSigDrawing = false, sigHasInk = false;
   sigPadBtn.addEventListener("click", () => { if (!pdfDoc) return showToast("Open a PDF first"); sigCtx.clearRect(0,0,sigCanvas.width,sigCanvas.height); sigHasInk = false; sigModal.classList.add("open"); });
@@ -3305,57 +3258,6 @@
 
   const miniBackBtn = document.getElementById("miniBackBtn");
   if (miniBackBtn) miniBackBtn.addEventListener("click", (e) => { e.stopPropagation(); document.getElementById("cornerActionDock").classList.remove("visible"); });
-
-  // =========================================================================
-  // FIXED EXIT SYSTEM (Works reliably on Mobile Browser & Android APK WebView)
-  // =========================================================================
-  const exitAppBtn = document.getElementById("exitAppBtn");
-  const exitConfirmModal = document.getElementById("exitConfirmModal");
-  const exitModalCloseBtn = document.getElementById("exitModalCloseBtn");
-  const exitCancelBtn = document.getElementById("exitCancelBtn");
-  const exitConfirmBtn = document.getElementById("exitConfirmBtn");
-  const exitClosedScreen = document.getElementById("exitClosedScreen");
-  const reopenAppBtn = document.getElementById("reopenAppBtn");
-
-  function closeModalSafe(modal) {
-    if (modal) modal.classList.remove("open");
-  }
-
-  function performInstantExit() {
-    closeModalSafe(exitConfirmModal);
-    try { stopCamera(); } catch (_) {}
-
-    let nativeExited = false;
-    try { if (window.Android && typeof window.Android.exitApp === "function") { window.Android.exitApp(); nativeExited = true; } } catch (_) {}
-    try { if (!nativeExited && window.Android && typeof window.Android.closeApp === "function") { window.Android.closeApp(); nativeExited = true; } } catch (_) {}
-    try { if (!nativeExited && window.Android && typeof window.Android.finish === "function") { window.Android.finish(); nativeExited = true; } } catch (_) {}
-    try { if (!nativeExited && navigator.app && typeof navigator.app.exitApp === "function") { navigator.app.exitApp(); nativeExited = true; } } catch (_) {}
-    try { if (!nativeExited && navigator.device && typeof navigator.device.exitApp === "function") { navigator.device.exitApp(); nativeExited = true; } } catch (_) {}
-    try { if (!nativeExited && window.AppInventor && typeof window.AppInventor.setWebViewString === "function") { window.AppInventor.setWebViewString("EXIT_APP"); nativeExited = true; } } catch (_) {}
-    try { if (!nativeExited && window.median && window.median.window && typeof window.median.window.close === "function") { window.median.window.close(); nativeExited = true; } } catch (_) {}
-    try { if (!nativeExited && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.exit) { window.webkit.messageHandlers.exit.postMessage("exit"); nativeExited = true; } } catch (_) {}
-
-    if (exitClosedScreen) {
-      exitClosedScreen.classList.add("open");
-    }
-
-    if (!nativeExited) {
-      try { window.open("", "_self"); window.close(); } catch (_) {}
-    }
-  }
-
-  if (exitAppBtn) {
-    exitAppBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (exitConfirmModal) exitConfirmModal.classList.add("open");
-      else performInstantExit();
-    });
-  }
-  if (exitModalCloseBtn) exitModalCloseBtn.addEventListener("click", () => closeModalSafe(exitConfirmModal));
-  if (exitCancelBtn) exitCancelBtn.addEventListener("click", () => closeModalSafe(exitConfirmModal));
-  if (reopenAppBtn) reopenAppBtn.addEventListener("click", () => closeModalSafe(exitClosedScreen));
-  if (exitConfirmBtn) exitConfirmBtn.addEventListener("click", performInstantExit);
 })();
 </script>
 </body>
