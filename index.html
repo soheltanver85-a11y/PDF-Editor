@@ -1134,10 +1134,6 @@
   <div class="text-editor-popover" id="textEditorPopover">
     <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
       <div style="font-size:12px; font-weight:700; color:var(--accent);" id="popoverTitle">Edit Text</div>
-      <div style="display:flex; gap:4px;">
-        <button class="mini-btn" id="popoverBijoyBtn" type="button" title="Bijoy/SutonnyMJ ইংরেজি লেখা বাংলায় রূপান্তর করুন" style="background:rgba(245,158,11,0.2); border-color:#f59e0b; color:#fde68a;">Bijoy → বাংলা</button>
-        <button class="mini-btn" id="popoverOcrFixBtn" type="button" title="এলোমেলো লেখা হলে এই জায়গাটি স্ক্যান করে আসল বাংলা বের করুন" style="background:rgba(56,189,248,0.2); border-color:#38bdf8; color:#7dd3fc;">OCR এই লেখা</button>
-      </div>
     </div>
     <textarea id="popoverTextarea" placeholder="এখানে বাংলা বা ইংরেজি লিখুন..."></textarea>
     <div id="popoverFixHint" style="font-size:10.5px; color:#fde68a; display:none;"></div>
@@ -2284,15 +2280,8 @@
         const existingEdit = st.textEdits[key];
         const matched = sampleInkAndStyleAt(pageNum, left + width/2, top + height/2, { x: left, y: top, w: width, h: height });
         if (stylePickerArmed) { applyMatchedStyleEverywhere(matched); setStylePickerArmed(false); return; }
-        const styleObj = (textContent.styles && item.fontName) ? textContent.styles[item.fontName] : null;
-        const pdfFontName = (styleObj && styleObj.fontFamily) || item.fontName || "";
-        let initialTxt = existingEdit ? existingEdit.text : item.str;
-        let autoFixedMsg = "";
-        if (!existingEdit && (isBijoyFontName(pdfFontName) || looksLikeBijoyText(initialTxt))) {
-          initialTxt = bijoyToUnicode(initialTxt);
-          autoFixedMsg = "স্বয়ংক্রিয়ভাবে Bijoy → বাংলায় রূপান্তর করা হয়েছে। কোনো অক্ষর ভুল থাকলে 'OCR এই লেখা' চাপুন।";
-        }
-        openTextPopover({ kind: "pdfText", key, x: left, y: top, w: width, h: height, fontSize: existingEdit ? existingEdit.fontSize : matched.fontSize, fontFamily: matched.fontFamily, color: matched.color, initialText: initialTxt, autoFixedMsg, clientX: ev.clientX, clientY: ev.clientY });
+        const initialTxt = existingEdit ? existingEdit.text : item.str;
+        openTextPopover({ kind: "pdfText", key, x: left, y: top, w: width, h: height, fontSize: existingEdit ? existingEdit.fontSize : matched.fontSize, fontFamily: matched.fontFamily, color: matched.color, initialText: initialTxt, clientX: ev.clientX, clientY: ev.clientY });
       });
       textLayer.appendChild(span);
     });
@@ -2602,69 +2591,49 @@
     return out;
   }
 
-  const popoverBijoyBtn = document.getElementById("popoverBijoyBtn");
-  const popoverOcrFixBtn = document.getElementById("popoverOcrFixBtn");
-  const popoverFixHint = document.getElementById("popoverFixHint");
+  let popoverOcrToken = 0;
 
-  if (popoverBijoyBtn) {
-    popoverBijoyBtn.addEventListener("click", () => {
-      const converted = bijoyToUnicode(popoverTextarea.value || "");
-      popoverTextarea.value = converted;
-      if (popoverFixHint) {
-        popoverFixHint.textContent = "Bijoy/ANSI লেখা বাংলা ইউনিকোডে রূপান্তর করা হয়েছে।";
-        popoverFixHint.style.display = "block";
-      }
-      popoverTextarea.focus();
-    });
-  }
-
-  if (popoverOcrFixBtn) {
-    popoverOcrFixBtn.addEventListener("click", async () => {
-      if (!activeEditTarget || !pdfCanvas) return;
-      const x = Math.max(0, Math.floor((activeEditTarget.x || 0) - 4));
-      const y = Math.max(0, Math.floor((activeEditTarget.y || 0) - 4));
-      const w = Math.max(16, Math.ceil((activeEditTarget.w || 120) + 8));
-      const h = Math.max(16, Math.ceil((activeEditTarget.h || 32) + 8));
-      if (!window.Tesseract) {
-        if (popoverFixHint) { popoverFixHint.textContent = "OCR ইঞ্জিন লোড হয়নি (ইন্টারনেট চেক করুন)।"; popoverFixHint.style.display = "block"; }
-        return;
-      }
-      try {
-        popoverOcrFixBtn.disabled = true;
-        popoverOcrFixBtn.textContent = "স্ক্যান...";
-        if (popoverFixHint) { popoverFixHint.textContent = "এই অংশের বাংলা লেখা স্ক্যান করা হচ্ছে..."; popoverFixHint.style.display = "block"; }
-        const crop = document.createElement("canvas");
-        crop.width = w * 2;
-        crop.height = h * 2;
-        const cctx = crop.getContext("2d");
-        cctx.fillStyle = "#ffffff";
-        cctx.fillRect(0, 0, crop.width, crop.height);
-        cctx.drawImage(pdfCanvas, x, y, w, h, 0, 0, crop.width, crop.height);
-        const res = await Tesseract.recognize(crop.toDataURL("image/png"), "ben+eng");
-        const txt = (res.data && res.data.text ? res.data.text : "").replace(/\s+/g, " ").trim();
-        if (txt) {
-          popoverTextarea.value = txt;
-          if (popoverFixHint) popoverFixHint.textContent = "স্ক্যান সম্পন্ন! নিচে বাংলা লেখাটি দেখে Apply চাপুন।";
-        } else {
-          if (popoverFixHint) popoverFixHint.textContent = "স্পষ্ট লেখা পাওয়া যায়নি। নিজে বাংলা টাইপ করে Apply চাপুন।";
+  async function autoPopulateBanglaOcrInPopover(cfg, token) {
+    if (!window.Tesseract || !pdfCanvas) return;
+    const x = Math.max(0, Math.floor((cfg.x || 0) - 8));
+    const y = Math.max(0, Math.floor((cfg.y || 0) - 6));
+    const w = Math.max(24, Math.ceil((cfg.w || 120) + 16));
+    const h = Math.max(18, Math.ceil((cfg.h || 30) + 12));
+    try {
+      const crop = document.createElement("canvas");
+      crop.width = w * 2;
+      crop.height = h * 2;
+      const cctx = crop.getContext("2d");
+      cctx.fillStyle = "#ffffff";
+      cctx.fillRect(0, 0, crop.width, crop.height);
+      cctx.drawImage(pdfCanvas, x, y, w, h, 0, 0, crop.width, crop.height);
+      const res = await Tesseract.recognize(crop.toDataURL("image/png"), "ben+eng");
+      if (token !== popoverOcrToken || !activeEditTarget) return;
+      const txt = (res.data && res.data.text ? res.data.text : "").replace(/\s+/g, " ").trim();
+      if (txt) {
+        popoverTextarea.value = txt;
+        if (popoverFixHint) {
+          popoverFixHint.textContent = "বাংলা লেখা লোড হয়েছে।";
+          popoverFixHint.style.display = "block";
         }
-      } catch (err) {
-        if (popoverFixHint) popoverFixHint.textContent = "স্ক্যান ব্যর্থ: " + (err && err.message ? err.message : err);
-      } finally {
-        popoverOcrFixBtn.disabled = false;
-        popoverOcrFixBtn.textContent = "OCR এই লেখা";
-        popoverTextarea.focus();
       }
-    });
+    } catch (_) {}
   }
 
   function openTextPopover(cfg) {
     activeEditTarget = cfg;
+    const token = ++popoverOcrToken;
     popoverTitle.textContent = cfg.kind === "newSpotText" ? "Write Text" : "Edit Text";
-    popoverTextarea.value = cfg.initialText || "";
+    const rawTxt = cfg.initialText || "";
+    popoverTextarea.value = rawTxt;
+
+    const needsAutoBanglaOcr =
+      cfg.kind === "pdfText" &&
+      (!rawTxt || !/[\u0980-\u09FF]/.test(rawTxt));
+
     if (popoverFixHint) {
-      if (cfg.autoFixedMsg) {
-        popoverFixHint.textContent = cfg.autoFixedMsg;
+      if (needsAutoBanglaOcr) {
+        popoverFixHint.textContent = "বাংলা লেখা আনা হচ্ছে...";
         popoverFixHint.style.display = "block";
       } else {
         popoverFixHint.style.display = "none";
@@ -2675,6 +2644,10 @@
     textEditorPopover.style.left = left + "px"; textEditorPopover.style.top = top + "px";
     textEditorPopover.classList.add("open");
     setTimeout(() => popoverTextarea.focus(), 30);
+
+    if (needsAutoBanglaOcr) {
+      autoPopulateBanglaOcrInPopover(cfg, token);
+    }
   }
   function closeTextPopover() { textEditorPopover.classList.remove("open"); activeEditTarget = null; }
   popoverCancelBtn.addEventListener("click", closeTextPopover);
