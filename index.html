@@ -1043,6 +1043,15 @@
   .sc-status { font-size: 11.5px; color: #7dd3fc; min-height: 16px; font-weight: 600; }
   .sc-actions-row { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
   .btn.scanner-btn { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; color: #fff; }
+  .btn.unify-btn {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(34, 197, 94, 0.2));
+    border-color: rgba(56, 189, 248, 0.7);
+    color: #e0f2fe;
+  }
+  .btn.unify-btn:hover {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.36), rgba(34, 197, 94, 0.32));
+    border-color: #4ade80;
+  }
 
   .obj-action-bar {
     position: fixed;
@@ -1118,6 +1127,7 @@
         <input class="size-val-input" type="number" id="textSizeInput" min="6" max="160" value="16" />
         <button class="size-step-btn" id="sizePlusBtn" type="button" title="Size +1">+</button>
       </div>
+      <button class="btn unify-btn" id="unifyStyleBtn" type="button" title="বর্তমান পেজের সব লেখার কালার, ফন্ট ও টোন একরকম করুন (Long-press: সব পেজ)">Unify Style</button>
     </div>
     <button class="btn scanner-btn" id="openScannerBtn" type="button">Scanner</button>
     <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden />
@@ -3930,6 +3940,144 @@ const bijoyMap = {
   if (objDelBtn) objDelBtn.addEventListener("click", (e) => {
     e.stopPropagation(); window.__pdfStudioErasingObjId = null; performDeleteSelected();
   });
+
+  function computeDominantStyleForPage(pageNum) {
+    const st = getPageState(pageNum);
+    const items = [];
+    Object.values(st.textEdits || {}).forEach((ed) => items.push(ed));
+    (st.customTexts || []).forEach((ct) => items.push(ct));
+
+    if (items.length === 0) {
+      return {
+        color: textColorInput.value || "#111827",
+        fontFamily: fontFamilySelect.value || "sans-serif",
+        fontSize: Math.max(6, Math.min(160, parseInt(textSizeInput.value, 10) || 16)),
+        weightMode: activeWeightMode || "normal",
+        toneLevel: activeToneLevel !== undefined ? activeToneLevel : 100
+      };
+    }
+
+    const colorCounts = new Map();
+    const fontCounts = new Map();
+    const toneCounts = new Map();
+    const sizes = [];
+
+    for (const it of items) {
+      const col = (it.color || "#111827").toLowerCase();
+      colorCounts.set(col, (colorCounts.get(col) || 0) + 1);
+      const ff = it.fontFamily || "sans-serif";
+      fontCounts.set(ff, (fontCounts.get(ff) || 0) + 1);
+      const tl = it.toneLevel !== undefined ? it.toneLevel : 100;
+      toneCounts.set(tl, (toneCounts.get(tl) || 0) + 1);
+      if (it.fontSize) sizes.push(Number(it.fontSize));
+    }
+
+    const pickTop = (map, fallback) => {
+      let bestKey = fallback, bestCount = -1;
+      map.forEach((cnt, k) => { if (cnt > bestCount) { bestCount = cnt; bestKey = k; } });
+      return bestKey;
+    };
+
+    const avgSize = sizes.length
+      ? Math.max(6, Math.min(160, Math.round(sizes.reduce((a, b) => a + b, 0) / sizes.length)))
+      : (parseInt(textSizeInput.value, 10) || 16);
+
+    const toneLevel = pickTop(toneCounts, activeToneLevel !== undefined ? activeToneLevel : 100);
+    return {
+      color: pickTop(colorCounts, textColorInput.value || "#111827"),
+      fontFamily: pickTop(fontCounts, fontFamilySelect.value || "sans-serif"),
+      fontSize: avgSize,
+      toneLevel,
+      weightMode: toneLevel < 85 ? "soft" : (toneLevel > 110 ? "bold" : "normal")
+    };
+  }
+
+  function unifyPageTextStyles(pageNum, refStyle) {
+    const st = getPageState(pageNum);
+    let count = 0;
+    Object.values(st.textEdits || {}).forEach((ed) => {
+      ed.color = refStyle.color;
+      ed.fontFamily = refStyle.fontFamily;
+      ed.fontSize = refStyle.fontSize;
+      ed.toneLevel = refStyle.toneLevel;
+      ed.weightMode = refStyle.weightMode;
+      count++;
+    });
+    (st.customTexts || []).forEach((ct) => {
+      ct.color = refStyle.color;
+      ct.fontFamily = refStyle.fontFamily;
+      ct.fontSize = refStyle.fontSize;
+      ct.toneLevel = refStyle.toneLevel;
+      ct.weightMode = refStyle.weightMode;
+      count++;
+    });
+    return count;
+  }
+
+  async function runUnifyStyle(allPages = false) {
+    if (!pdfDoc) return showToast("আগে একটি PDF ওপেন করুন");
+    const selectedObj = getSelectedItemObject();
+    const isTextSelected = selectedItem && (selectedItem.type === "customText" || selectedItem.type === "pdfEdit") && selectedObj;
+
+    const refStyle = isTextSelected
+      ? {
+          color: selectedObj.color || textColorInput.value || "#111827",
+          fontFamily: selectedObj.fontFamily || fontFamilySelect.value || "sans-serif",
+          fontSize: Math.max(6, Math.min(160, parseInt(selectedObj.fontSize || textSizeInput.value, 10) || 16)),
+          toneLevel: selectedObj.toneLevel !== undefined ? selectedObj.toneLevel : (activeToneLevel ?? 100),
+          weightMode: selectedObj.weightMode || activeWeightMode || "normal"
+        }
+      : computeDominantStyleForPage(currentPage);
+
+    pushUndoSnapshot();
+    let totalUpdated = 0;
+    if (allPages) {
+      for (let p = 1; p <= totalPages; p++) {
+        totalUpdated += unifyPageTextStyles(p, refStyle);
+      }
+    } else {
+      totalUpdated += unifyPageTextStyles(currentPage, refStyle);
+    }
+
+    textColorInput.value = refStyle.color;
+    fontFamilySelect.value = refStyle.fontFamily;
+    textSizeInput.value = refStyle.fontSize;
+    activeWeightMode = refStyle.weightMode;
+    syncToneSliderUI(refStyle.toneLevel);
+
+    await renderOverlaysForPage(currentPage);
+    if (totalUpdated > 0) {
+      showToast(
+        allPages
+          ? `সব পেজের ${totalUpdated}টি লেখার কালার, ফন্ট ও সাইজ একরকম করা হয়েছে!`
+          : `এই পেজের ${totalUpdated}টি লেখার কালার, ফন্ট ও সাইজ একরকম করা হয়েছে!`,
+        3200
+      );
+    } else {
+      showToast("এডিট করা লেখা পাওয়া যায়নি; টপবারের স্টাইল সেট করা হয়েছে।");
+    }
+  }
+
+  const unifyStyleBtn = document.getElementById("unifyStyleBtn");
+  if (unifyStyleBtn) {
+    let unifyLpTimer = null, unifyLpFired = false;
+    unifyStyleBtn.addEventListener("pointerdown", () => {
+      unifyLpFired = false;
+      unifyLpTimer = setTimeout(() => {
+        unifyLpFired = true;
+        runUnifyStyle(true);
+      }, 550);
+    });
+    const clearUnifyLp = () => { if (unifyLpTimer) { clearTimeout(unifyLpTimer); unifyLpTimer = null; } };
+    unifyStyleBtn.addEventListener("pointerup", clearUnifyLp);
+    unifyStyleBtn.addEventListener("pointercancel", clearUnifyLp);
+    unifyStyleBtn.addEventListener("pointerleave", clearUnifyLp);
+    unifyStyleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (unifyLpFired) { unifyLpFired = false; return; }
+      runUnifyStyle(false);
+    });
+  }
 
   ensureLibraries().catch(() => {});
 
