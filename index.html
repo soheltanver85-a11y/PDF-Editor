@@ -2527,19 +2527,43 @@ const bijoyMap = {
   }
 
   function applyWeightStyleToElement(el, weightMode, toneLevel = 100) {
-    const tone = toneLevel !== undefined ? toneLevel : 100;
-    if (tone <= 0) { el.style.opacity = "0"; el.style.filter = "none"; el.style.textShadow = "none"; return; }
-    if (tone <= 100) {
-      el.style.opacity = String(Math.max(0.04, Math.min(1, tone / 100)));
-      el.style.fontWeight = tone < 65 ? "300" : (weightMode === "bold" ? "800" : "400");
-      el.style.filter = tone < 92 ? `grayscale(${Math.round(((92 - tone) / 92) * 95)}%)` : "none";
+    const tone = Math.max(0, Math.min(150, toneLevel !== undefined ? Number(toneLevel) : 100));
+    if (tone <= 0) {
+      el.style.opacity = "0";
+      el.style.filter = "none";
       el.style.textShadow = "none";
+      el.style.webkitTextStrokeWidth = "0px";
+      return;
+    }
+
+    // Smooth, crisp, premium ink-tone curve (no sudden jumps, no blurry text-shadow halo)
+    el.style.textShadow = "none";
+    if (tone <= 100) {
+      const t = tone / 100; // 0..1
+      // Gentle ease curve for natural ink fade without washing out abruptly
+      const opacity = Math.max(0.06, Math.min(1, Math.pow(t, 0.92)));
+      el.style.opacity = opacity.toFixed(3);
+      // Keep original weight unless clearly very light; avoid harsh 300/800 jumps
+      if (weightMode === "bold") {
+        el.style.fontWeight = t < 0.45 ? "500" : (t < 0.78 ? "600" : "700");
+      } else {
+        el.style.fontWeight = t < 0.35 ? "300" : "400";
+      }
+      el.style.webkitTextStrokeWidth = "0px";
+      el.style.filter = "none";
     } else {
-      const boost = (tone - 100) / 50;
+      // Smooth optical bolding above 100% using crisp hairline stroke instead of blurry shadow
+      const boost = (tone - 100) / 50; // 0..1
       el.style.opacity = "1";
-      el.style.fontWeight = boost > 0.45 ? "900" : "800";
-      el.style.textShadow = `0 0 ${(0.35 + boost * 0.85).toFixed(2)}px currentColor`;
-      el.style.filter = `contrast(${Math.round(100 + boost * 40)}%) saturate(${Math.round(100 + boost * 45)}%)`;
+      el.style.fontWeight = weightMode === "bold"
+        ? (boost < 0.45 ? "700" : "800")
+        : (boost < 0.25 ? "500" : (boost < 0.65 ? "600" : "700"));
+      const strokePx = (boost * 0.45).toFixed(2);
+      el.style.webkitTextStrokeWidth = strokePx + "px";
+      el.style.webkitTextStrokeColor = "currentColor";
+      // Subtle crispness boost only, no oversaturation or muddiness
+      const contrast = Math.round(100 + boost * 12);
+      el.style.filter = `contrast(${contrast}%)`;
     }
   }
 
