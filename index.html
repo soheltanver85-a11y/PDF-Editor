@@ -182,15 +182,40 @@
   .tone-slider-wrap {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 3px 8px;
+    gap: 4px;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.92));
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    border-radius: 999px;
+    padding: 2px 6px;
     font-size: 10.5px;
     color: var(--muted);
     white-space: nowrap;
     flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 12px rgba(2, 6, 23, 0.35);
+  }
+  .tone-step-btn {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(51, 65, 85, 0.85);
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.08s, background 0.15s, border-color 0.15s;
+  }
+  .tone-step-btn:hover {
+    background: #0284c7;
+    border-color: #38bdf8;
+  }
+  .tone-step-btn:active {
+    transform: scale(0.9);
   }
 
   .tone-slider-wrap input[type="range"] {
@@ -1009,6 +1034,15 @@
 
     <button class="btn primary" id="exportPdfBtn" type="button" disabled>Save PDF</button>
     <button class="btn" id="openPdfBtn" type="button">Open PDF</button>
+    <div class="style-group" id="toneControlGroup">
+      <div class="tone-slider-wrap">
+        <span>Tone</span>
+        <button class="tone-step-btn" id="toneMinusBtn" type="button" title="Tone -1">−</button>
+        <input type="range" id="textToneSlider" min="0" max="150" value="100" />
+        <button class="tone-step-btn" id="tonePlusBtn" type="button" title="Tone +1">+</button>
+        <span class="tone-val-badge" id="textToneVal">100%</span>
+      </div>
+    </div>
     <button class="btn scanner-btn" id="openScannerBtn" type="button">Scanner</button>
     <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden />
 
@@ -1040,13 +1074,7 @@
       <input type="color" id="textColorInput" value="#111827" />
     </div>
 
-    <div class="style-group">
-      <div class="tone-slider-wrap">
-        <span>Tone</span>
-        <input type="range" id="textToneSlider" min="0" max="150" value="100" />
-        <span class="tone-val-badge" id="textToneVal">100%</span>
-      </div>
-    </div>
+
 
     <div class="sep"></div>
 
@@ -1866,8 +1894,9 @@ const bijoyMap = {
       const m = longPressTarget;
       const matched = sampleInkAndStyleAt(currentPage, m.x + m.w / 2, m.y + m.h / 2, { x: m.x, y: m.y, w: m.w, h: m.h });
       const key = m.key;
+      const movedText = convertBijoyIfNeeded(m.text);
       st.textEdits[key] = {
-        text: m.text,
+        text: movedText,
         origX: m.x, origY: m.y,
         x: m.x, y: m.y,
         w: m.w, h: m.h,
@@ -2321,18 +2350,49 @@ const bijoyMap = {
     if (it) { it.fontFamily = fontFamilySelect.value; renderOverlaysForPage(currentPage); }
   });
 
+  function applyToneValue(val, recordUndo = true) {
+    const clamped = Math.max(0, Math.min(150, Math.round(val)));
+    syncToneSliderUI(clamped);
+    activeWeightMode = clamped < 85 ? "soft" : (clamped > 110 ? "bold" : "normal");
+    const it = getSelectedItemObject();
+    if (!it) return;
+    if (recordUndo) pushUndoSnapshot();
+    it.toneLevel = clamped;
+    it.weightMode = activeWeightMode;
+    renderOverlaysForPage(currentPage);
+  }
+
   let sliderSnapshotSaved = false;
   textToneSlider.addEventListener("pointerdown", () => { sliderSnapshotSaved = false; });
   textToneSlider.addEventListener("input", () => {
     const val = parseInt(textToneSlider.value, 10);
-    syncToneSliderUI(val);
-    activeWeightMode = val < 85 ? "soft" : (val > 110 ? "bold" : "normal");
-    const it = getSelectedItemObject();
-    if (!it) return;
-    if (!sliderSnapshotSaved) { pushUndoSnapshot(); sliderSnapshotSaved = true; }
-    it.toneLevel = val; it.weightMode = activeWeightMode;
-    renderOverlaysForPage(currentPage);
+    const shouldPush = !sliderSnapshotSaved;
+    sliderSnapshotSaved = true;
+    applyToneValue(val, shouldPush);
   });
+
+  const toneMinusBtn = document.getElementById("toneMinusBtn");
+  const tonePlusBtn = document.getElementById("tonePlusBtn");
+  function bindToneStep(btn, delta) {
+    if (!btn) return;
+    let t = null, iv = null;
+    const stop = () => { if (t) clearTimeout(t); if (iv) clearInterval(iv); t = null; iv = null; };
+    btn.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      stop();
+      applyToneValue((parseInt(textToneSlider.value, 10) || 100) + delta, true);
+      t = setTimeout(() => {
+        iv = setInterval(() => {
+          applyToneValue((parseInt(textToneSlider.value, 10) || 100) + delta, false);
+        }, 80);
+      }, 300);
+    });
+    btn.addEventListener("pointerup", stop);
+    btn.addEventListener("pointercancel", stop);
+    btn.addEventListener("pointerleave", stop);
+  }
+  bindToneStep(toneMinusBtn, -1);
+  bindToneStep(tonePlusBtn, 1);
 
   textSizeInput.addEventListener("change", () => {
     const sz = Math.max(6, Math.min(160, parseInt(textSizeInput.value, 10) || 16));
@@ -2796,13 +2856,18 @@ const bijoyMap = {
 
       const node = document.createElement("div");
       node.className = "custom-text-node" + (selectedItem && selectedItem.type === "pdfEdit" && selectedItem.id === key ? " selected" : "") + (ed.locked ? " locked-item" : "");
+      const safeEdText = convertBijoyIfNeeded(ed.text || "");
+      ed.text = safeEdText;
       node.style.left = ed.x + "px"; node.style.top = ed.y + "px";
-      node.style.fontSize = (ed.fontSize || 14) + "px"; node.style.fontFamily = resolveMatchFontStack(ed.fontFamily || "auto-match", ed.text);
+      node.style.fontSize = (ed.fontSize || 14) + "px"; node.style.fontFamily = resolveMatchFontStack(ed.fontFamily || "auto-match", safeEdText);
       node.style.color = ed.color || "#111827";
+      node.style.whiteSpace = "nowrap";
+      node.style.fontKerning = "normal";
+      node.style.textRendering = "optimizeLegibility";
       node.style.transform = `rotate(${ed.rotation || 0}deg)`;
       node.style.zIndex = ed.zIndex || 14;
       applyWeightStyleToElement(node, ed.weightMode || "normal", ed.toneLevel !== undefined ? ed.toneLevel : 100);
-      node.textContent = ed.text;
+      node.textContent = safeEdText;
       const mb = document.createElement("div"); mb.className = "move-badge"; mb.textContent = "✥ Move"; node.appendChild(mb);
       const rotH = document.createElement("div"); rotH.className = "rotate-handle"; rotH.textContent = "↻"; attachRotateHandle(rotH, ed, node); node.appendChild(rotH);
       const rh = document.createElement("div"); rh.className = "resize-handle"; attachResizeFontHandle(rh, ed, node); node.appendChild(rh);
@@ -2837,11 +2902,17 @@ const bijoyMap = {
     st.customTexts.forEach((ct) => {
       const node = document.createElement("div");
       node.className = "custom-text-node" + (selectedItem && selectedItem.type === "customText" && selectedItem.id === ct.id ? " selected" : "") + (ct.locked ? " locked-item" : "");
+      const safeCtText = convertBijoyIfNeeded(ct.text || "");
+      ct.text = safeCtText;
       node.style.left = ct.x + "px"; node.style.top = ct.y + "px";
-      node.style.fontSize = (ct.fontSize || 16) + "px"; node.style.fontFamily = resolveMatchFontStack(ct.fontFamily || "auto-match", ct.text);
-      node.style.color = ct.color || "#111827"; node.style.transform = `rotate(${ct.rotation || 0}deg)`; node.style.zIndex = ct.zIndex || 15;
+      node.style.fontSize = (ct.fontSize || 16) + "px"; node.style.fontFamily = resolveMatchFontStack(ct.fontFamily || "auto-match", safeCtText);
+      node.style.color = ct.color || "#111827";
+      node.style.whiteSpace = "nowrap";
+      node.style.fontKerning = "normal";
+      node.style.textRendering = "optimizeLegibility";
+      node.style.transform = `rotate(${ct.rotation || 0}deg)`; node.style.zIndex = ct.zIndex || 15;
       applyWeightStyleToElement(node, ct.weightMode || "normal", ct.toneLevel !== undefined ? ct.toneLevel : 100);
-      node.textContent = ct.text;
+      node.textContent = safeCtText;
 
       const mb = document.createElement("div"); mb.className = "move-badge"; mb.textContent = "✥ Move"; node.appendChild(mb);
       const rotH = document.createElement("div"); rotH.className = "rotate-handle"; rotH.textContent = "↻"; attachRotateHandle(rotH, ct, node); node.appendChild(rotH);
