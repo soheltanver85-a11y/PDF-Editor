@@ -261,6 +261,64 @@
     color: #e0f2fe;
   }
 
+  .size-stepper-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.92));
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 999px;
+    padding: 2px 6px;
+    font-size: 10.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 12px rgba(2, 6, 23, 0.35);
+  }
+  .size-step-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(51, 65, 85, 0.9);
+    color: #f8fafc;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.08s, background 0.15s, border-color 0.15s;
+  }
+  .size-step-btn:hover {
+    background: #0284c7;
+    border-color: #38bdf8;
+  }
+  .size-step-btn:active {
+    transform: scale(0.88);
+    background: #0369a1;
+  }
+  .size-val-input {
+    width: 34px;
+    background: transparent;
+    border: none;
+    color: #f8fafc;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-align: center;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+    padding: 0;
+  }
+  .size-val-input::-webkit-outer-spin-button,
+  .size-val-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
   .viewport {
     position: relative;
     flex: 1;
@@ -1054,6 +1112,12 @@
         <button class="tone-step-btn" id="tonePlusBtn" type="button" title="Tone +1">+</button>
         <span class="tone-val-badge" id="textToneVal">100%</span>
       </div>
+      <div class="size-stepper-wrap" id="sizeStepperWrap">
+        <span>Size</span>
+        <button class="size-step-btn" id="sizeMinusBtn" type="button" title="Size -1">−</button>
+        <input class="size-val-input" type="number" id="textSizeInput" min="6" max="160" value="16" />
+        <button class="size-step-btn" id="sizePlusBtn" type="button" title="Size +1">+</button>
+      </div>
     </div>
     <button class="btn scanner-btn" id="openScannerBtn" type="button">Scanner</button>
     <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden />
@@ -1074,11 +1138,6 @@
         <option value="serif">Serif (Times)</option>
         <option value="monospace">Monospace</option>
       </select>
-    </div>
-
-    <div class="top-control">
-      <span>Size</span>
-      <input type="number" id="textSizeInput" min="6" max="160" value="16" />
     </div>
 
     <div class="top-control">
@@ -2461,12 +2520,45 @@ const bijoyMap = {
   bindToneStep(toneMinusBtn, -1);
   bindToneStep(tonePlusBtn, 1);
 
-  textSizeInput.addEventListener("change", () => {
-    const sz = Math.max(6, Math.min(160, parseInt(textSizeInput.value, 10) || 16));
+  function applyFontSizeInstant(newSize, recordUndo = true) {
+    const sz = Math.max(6, Math.min(160, Math.round(newSize)));
     textSizeInput.value = sz;
     const it = getSelectedItemObject();
-    if (it) { pushUndoSnapshot(); it.fontSize = sz; renderOverlaysForPage(currentPage); }
+    if (it) {
+      if (recordUndo) pushUndoSnapshot();
+      it.fontSize = sz;
+      renderOverlaysForPage(currentPage);
+    }
+  }
+
+  textSizeInput.addEventListener("change", () => {
+    applyFontSizeInstant(parseInt(textSizeInput.value, 10) || 16, true);
   });
+
+  const sizeMinusBtn = document.getElementById("sizeMinusBtn");
+  const sizePlusBtn = document.getElementById("sizePlusBtn");
+  function bindSizeStep(btn, delta) {
+    if (!btn) return;
+    let t = null, iv = null;
+    const stop = () => { if (t) clearTimeout(t); if (iv) clearInterval(iv); t = null; iv = null; };
+    btn.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      stop();
+      const cur = parseInt(textSizeInput.value, 10) || 16;
+      applyFontSizeInstant(cur + delta, true);
+      t = setTimeout(() => {
+        iv = setInterval(() => {
+          const curNow = parseInt(textSizeInput.value, 10) || 16;
+          applyFontSizeInstant(curNow + delta, false);
+        }, 85);
+      }, 300);
+    });
+    btn.addEventListener("pointerup", stop);
+    btn.addEventListener("pointercancel", stop);
+    btn.addEventListener("pointerleave", stop);
+  }
+  bindSizeStep(sizeMinusBtn, -1);
+  bindSizeStep(sizePlusBtn, 1);
 
   textColorInput.addEventListener("input", () => {
     const it = getSelectedItemObject();
