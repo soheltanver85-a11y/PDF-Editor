@@ -340,6 +340,8 @@
     line-height: 1.1;
     white-space: pre;
     user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
     border-radius: 2px;
     transition: background 0.1s, outline 0.1s;
     font-family: "Noto Sans Bengali", "Hind Siliguri", "SolaimanLipi", "Kalpurush", sans-serif;
@@ -375,11 +377,13 @@
     border-radius: 4px;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-touch-callout: none;
     touch-action: none;
     white-space: pre-wrap;
     line-height: 1.18;
     min-width: 14px;
     min-height: 14px;
+    transform-origin: center center;
   }
   .custom-text-node:active { cursor: grabbing; }
   .custom-text-node:hover,
@@ -478,6 +482,48 @@
   .mini-btn.upload { background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.65); color: #7dd3fc; }
   .mini-btn.del { background: rgba(239, 68, 68, 0.22); border-color: rgba(239, 68, 68, 0.65); color: #fca5a5; }
 
+  /* Long-Press Context Menu */
+  .lp-context-menu {
+    position: fixed;
+    z-index: 160;
+    background: rgba(15, 23, 42, 0.97);
+    border: 1.5px solid var(--accent);
+    border-radius: 12px;
+    padding: 6px;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    animation: lpPop 0.14s ease-out;
+  }
+  .lp-context-menu.open { display: inline-flex; }
+  @keyframes lpPop {
+    from { transform: scale(0.88); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .lp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lp-btn:active { transform: scale(0.95); }
+  .lp-btn.copy { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; color: #bae6fd; }
+  .lp-btn.move { background: rgba(245, 158, 11, 0.25); border-color: #fbbf24; color: #fde68a; }
+  .lp-btn.paste { background: rgba(34, 197, 94, 0.25); border-color: #4ade80; color: #bbf7d0; }
+  .lp-btn.edit { background: rgba(99, 102, 241, 0.25); border-color: #818cf8; color: #e0e7ff; }
+  .lp-btn.close { padding: 7px 9px; background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+
   .text-editor-popover {
     position: fixed;
     z-index: 95;
@@ -515,7 +561,9 @@
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-touch-callout: none;
     border: 1.5px solid transparent;
+    transform-origin: center center;
   }
   .float-item:active { cursor: grabbing; }
   .float-item:hover { border-color: rgba(56, 189, 248, 0.65); }
@@ -552,22 +600,28 @@
 
   .rotate-handle {
     position: absolute;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     background: var(--warn);
     border: 2px solid #fff;
     border-radius: 50%;
-    top: -24px;
-    right: -6px;
+    top: -28px;
+    right: -8px;
     cursor: grab;
     touch-action: none;
     pointer-events: auto;
     display: none;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
     z-index: 22;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
   }
   .float-item.selected .rotate-handle,
-  .custom-text-node.selected .rotate-handle { display: block; }
+  .custom-text-node.selected .rotate-handle { display: flex; }
 
   .locked-item {
     border-style: solid !important;
@@ -654,7 +708,7 @@
 
   .quick-del-badge {
     position: absolute;
-    top: -24px;
+    top: -26px;
     right: 22px;
     width: 20px;
     height: 20px;
@@ -897,34 +951,6 @@
   .sc-actions-row { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
   .btn.scanner-btn { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; color: #fff; }
 
-  .btn.exit-btn {
-    background: linear-gradient(135deg, #ef4444, #b91c1c);
-    border: 1px solid rgba(252, 165, 165, 0.55);
-    color: #ffffff;
-    font-weight: 700;
-    padding: 5px 11px;
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(239, 68, 68, 0.35);
-    gap: 5px;
-    flex-shrink: 0;
-  }
-  .btn.exit-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
-
-  /* Fullscreen Clean Exit Overlay */
-  .exit-screen-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: var(--bg);
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    text-align: center;
-  }
-  .exit-screen-overlay.open { display: flex; }
-
   .obj-action-bar {
     position: fixed;
     left: 50%;
@@ -1039,7 +1065,7 @@
     <button class="btn active" id="bgMatchBtn" type="button">BG Match</button>
     <button class="btn" id="removeBgBtn" type="button">Cutout BG</button>
     <button class="btn" id="sigPadBtn" type="button">Sign</button>
-<div class="sep"></div>
+    <div class="sep"></div>
 
     <button class="btn" id="undoBtn" type="button" disabled>Undo</button>
     <button class="btn" id="redoBtn" type="button" disabled>Redo</button>
@@ -1050,7 +1076,7 @@
     <button class="btn" id="nextPageBtn" type="button" disabled>Next</button>
     <button class="btn" id="rotatePageBtn" type="button" disabled>↻ Rotate</button>
     <button class="btn danger" id="deletePageBtn" type="button" disabled>Del Page</button>
-</div>
+  </div>
 
   <div class="viewport" id="viewport">
     <div class="viewport-inner" id="viewportInner">
@@ -1083,6 +1109,15 @@
   </div>
 
   <div class="eraser-cursor" id="eraserCursor"></div>
+
+  <!-- Long-Press Context Menu -->
+  <div class="lp-context-menu" id="lpContextMenu">
+    <button class="lp-btn copy" id="lpCopyBtn" type="button">Copy</button>
+    <button class="lp-btn move" id="lpMoveBtn" type="button">Move</button>
+    <button class="lp-btn edit" id="lpEditBtn" type="button">Edit</button>
+    <button class="lp-btn paste" id="lpPasteBtn" type="button" style="display:none;">Paste</button>
+    <button class="lp-btn close" id="lpCloseBtn" type="button">✕</button>
+  </div>
 
   <div class="corner-action-dock" id="cornerActionDock">
     <button class="mini-btn" id="miniBackBtn" type="button">← Back</button>
@@ -1166,8 +1201,8 @@
       </div>
     </div>
   </div>
-</div>
-<!-- Modern Document Scanner Studio Modal -->
+
+  <!-- Modern Document Scanner Studio Modal -->
   <div class="modal-backdrop" id="scannerModal">
     <div class="scanner-modal-card">
       <div class="modal-title">
@@ -1415,6 +1450,13 @@
   const regionLayer = document.getElementById("regionLayer");
   const selectionBox = document.getElementById("selectionBox");
 
+  const lpContextMenu = document.getElementById("lpContextMenu");
+  const lpCopyBtn = document.getElementById("lpCopyBtn");
+  const lpMoveBtn = document.getElementById("lpMoveBtn");
+  const lpEditBtn = document.getElementById("lpEditBtn");
+  const lpPasteBtn = document.getElementById("lpPasteBtn");
+  const lpCloseBtn = document.getElementById("lpCloseBtn");
+
   const cornerActionDock = document.getElementById("cornerActionDock");
   const miniSnapBtn = document.getElementById("miniSnapBtn");
   const miniEditBtn = document.getElementById("miniEditBtn");
@@ -1436,6 +1478,7 @@
   const popoverTextarea = document.getElementById("popoverTextarea");
   const popoverCancelBtn = document.getElementById("popoverCancelBtn");
   const popoverApplyBtn = document.getElementById("popoverApplyBtn");
+  const popoverFixHint = document.getElementById("popoverFixHint");
   const toastEl = document.getElementById("toast");
 
   let pdfBytes = null;
@@ -1454,6 +1497,7 @@
   let activeWeightMode = "normal";
   let activeToneLevel = 100;
   let longPressTargetPos = null;
+  let longPressTarget = null;
   let replaceTargetObjId = null;
 
   const pageTextMetaMap = new Map();
@@ -1498,6 +1542,177 @@
     }
     return pageStateMap.get(pageNum);
   }
+
+  // =========================================================================
+  // Long-Press Context Menu (Copy / Move / Edit / Paste)
+  // =========================================================================
+  function hideLpMenu() {
+    if (lpContextMenu) lpContextMenu.classList.remove("open");
+  }
+
+  function showLpMenu(clientX, clientY, targetInfo) {
+    longPressTarget = targetInfo;
+    if (!lpContextMenu) return;
+
+    const isEmpty = targetInfo.kind === "empty";
+    lpCopyBtn.style.display = isEmpty ? "none" : "inline-flex";
+    lpMoveBtn.style.display = isEmpty ? "none" : "inline-flex";
+    lpEditBtn.style.display = (!isEmpty && targetInfo.kind !== "object") ? "inline-flex" : "none";
+    lpPasteBtn.style.display = itemClipboard ? "inline-flex" : "none";
+
+    if (isEmpty && !itemClipboard) {
+      showToast("আগে কোনো লেখা বা সিল Copy করুন, তারপর এখানে চাপ দিয়ে Paste করুন।");
+      return;
+    }
+
+    const menuW = 240, menuH = 48;
+    const left = Math.min(window.innerWidth - menuW - 10, Math.max(10, clientX - 80));
+    const top = Math.min(window.innerHeight - menuH - 12, Math.max(60, clientY - 58));
+    lpContextMenu.style.left = left + "px";
+    lpContextMenu.style.top = top + "px";
+    lpContextMenu.classList.add("open");
+    if (navigator.vibrate) try { navigator.vibrate(28); } catch (_) {}
+  }
+
+  if (lpCloseBtn) lpCloseBtn.addEventListener("click", (e) => { e.stopPropagation(); hideLpMenu(); });
+
+  if (lpCopyBtn) lpCopyBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!longPressTarget) return hideLpMenu();
+    const st = getPageState(currentPage);
+    if (longPressTarget.kind === "pdfText") {
+      const m = longPressTarget;
+      const matched = sampleInkAndStyleAt(currentPage, m.x + m.w / 2, m.y + m.h / 2, { x: m.x, y: m.y, w: m.w, h: m.h });
+      itemClipboard = {
+        kind: "customText",
+        data: {
+          text: m.text,
+          fontSize: matched.fontSize || m.fontSize || 14,
+          fontFamily: matched.fontFamily || m.fontFamily || "sans-serif",
+          color: matched.color || "#111827",
+          weightMode: matched.weightMode || "normal",
+          toneLevel: matched.toneLevel !== undefined ? matched.toneLevel : 100,
+          rotation: 0,
+          locked: false
+        }
+      };
+      showToast("কপি হয়েছে! অন্য জায়গায় কিছুক্ষণ চাপ দিয়ে ধরে Paste করুন।");
+    } else if (longPressTarget.kind === "pdfEdit") {
+      const ed = st.textEdits[longPressTarget.id];
+      if (ed) {
+        itemClipboard = { kind: "customText", data: JSON.parse(JSON.stringify(ed)) };
+        showToast("কপি হয়েছে! অন্য জায়গায় কিছুক্ষণ চাপ দিয়ে ধরে Paste করুন।");
+      }
+    } else if (longPressTarget.kind === "customText") {
+      const ct = st.customTexts.find((x) => x.id === longPressTarget.id);
+      if (ct) {
+        itemClipboard = { kind: "customText", data: JSON.parse(JSON.stringify(ct)) };
+        showToast("কপি হয়েছে! অন্য জায়গায় কিছুক্ষণ চাপ দিয়ে ধরে Paste করুন।");
+      }
+    } else if (longPressTarget.kind === "object") {
+      const obj = st.objects.find((x) => x.id === longPressTarget.id);
+      if (obj) {
+        itemClipboard = { kind: "object", data: JSON.parse(JSON.stringify(obj)) };
+        showToast("কপি হয়েছে! অন্য জায়গায় কিছুক্ষণ চাপ দিয়ে ধরে Paste করুন।");
+      }
+    }
+    hideLpMenu();
+  });
+
+  if (lpMoveBtn) lpMoveBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!longPressTarget) return hideLpMenu();
+    const st = getPageState(currentPage);
+    if (longPressTarget.kind === "pdfText") {
+      pushUndoSnapshot();
+      const m = longPressTarget;
+      const matched = sampleInkAndStyleAt(currentPage, m.x + m.w / 2, m.y + m.h / 2, { x: m.x, y: m.y, w: m.w, h: m.h });
+      const key = m.key;
+      st.textEdits[key] = {
+        text: m.text,
+        origX: m.x, origY: m.y,
+        x: m.x, y: m.y,
+        w: m.w, h: m.h,
+        fontSize: matched.fontSize || m.fontSize || 14,
+        fontFamily: matched.fontFamily || m.fontFamily || "sans-serif",
+        color: matched.color || "#111827",
+        weightMode: matched.weightMode || "normal",
+        toneLevel: matched.toneLevel !== undefined ? matched.toneLevel : 100,
+        rotation: 0,
+        locked: false,
+        zIndex: nextZ(st)
+      };
+      selectedItem = { type: "pdfEdit", id: key };
+      renderOverlaysForPage(currentPage);
+      showCornerDock("item");
+      showToast("এখন লেখাটি টেনে মুভ বা হলুদ বাটন দিয়ে রোটেট করুন!");
+    } else if (longPressTarget.kind === "pdfEdit") {
+      selectedItem = { type: "pdfEdit", id: longPressTarget.id };
+      renderOverlaysForPage(currentPage);
+      showCornerDock("item");
+      showToast("মুভ ও রোটেট করার জন্য প্রস্তুত!");
+    } else if (longPressTarget.kind === "customText") {
+      selectedItem = { type: "customText", id: longPressTarget.id };
+      renderOverlaysForPage(currentPage);
+      showCornerDock("item");
+      showToast("মুভ ও রোটেট করার জন্য প্রস্তুত!");
+    } else if (longPressTarget.kind === "object") {
+      selectedItem = { type: "object", id: longPressTarget.id };
+      renderOverlaysForPage(currentPage);
+      showCornerDock("item");
+      showToast("মুভ ও রোটেট করার জন্য প্রস্তুত!");
+    }
+    hideLpMenu();
+  });
+
+  if (lpEditBtn) lpEditBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!longPressTarget) return hideLpMenu();
+    const st = getPageState(currentPage);
+    const t = longPressTarget;
+    if (t.kind === "pdfText") {
+      const existingEdit = st.textEdits[t.key];
+      const matched = sampleInkAndStyleAt(currentPage, t.x + t.w / 2, t.y + t.h / 2, { x: t.x, y: t.y, w: t.w, h: t.h });
+      openTextPopover({
+        kind: "pdfText", key: t.key, x: t.x, y: t.y, w: t.w, h: t.h,
+        fontSize: existingEdit ? existingEdit.fontSize : matched.fontSize,
+        fontFamily: existingEdit ? existingEdit.fontFamily : matched.fontFamily,
+        color: existingEdit ? existingEdit.color : matched.color,
+        weightMode: existingEdit ? existingEdit.weightMode : matched.weightMode,
+        toneLevel: existingEdit ? existingEdit.toneLevel : matched.toneLevel,
+        initialText: existingEdit ? existingEdit.text : t.text,
+        clientX: t.clientX, clientY: t.clientY
+      });
+    } else if (t.kind === "pdfEdit") {
+      const ed = st.textEdits[t.id];
+      if (ed) openTextPopover({ kind: "pdfText", key: t.id, x: ed.x, y: ed.y, w: ed.w, h: ed.h, fontSize: ed.fontSize, fontFamily: ed.fontFamily, color: ed.color, weightMode: ed.weightMode, toneLevel: ed.toneLevel, initialText: ed.text, clientX: t.clientX, clientY: t.clientY });
+    } else if (t.kind === "customText") {
+      const ct = st.customTexts.find((x) => x.id === t.id);
+      if (ct) openTextPopover({ kind: "customText", id: ct.id, initialText: ct.text, clientX: t.clientX, clientY: t.clientY });
+    }
+    hideLpMenu();
+  });
+
+  if (lpPasteBtn) lpPasteBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!itemClipboard || !pdfDoc) return hideLpMenu();
+    pushUndoSnapshot();
+    const st = getPageState(currentPage);
+    const pos = longPressTargetPos || { x: 100, y: 100 };
+    if (itemClipboard.kind === "customText") {
+      const id = "ct_" + Date.now();
+      st.customTexts.push({ ...itemClipboard.data, id, x: pos.x, y: pos.y, zIndex: nextZ(st) });
+      selectedItem = { type: "customText", id };
+    } else {
+      const id = "obj_" + Date.now();
+      st.objects.push({ ...itemClipboard.data, id, x: pos.x, y: pos.y, zIndex: nextZ(st) });
+      selectedItem = { type: "object", id };
+    }
+    hideLpMenu();
+    renderOverlaysForPage(currentPage);
+    showCornerDock("item");
+    showToast("পেস্ট সম্পন্ন! প্রয়োজনে মুভ বা রোটেট করুন।");
+  });
 
   function hideAlignGuides() {
     if (alignGuideH) { alignGuideH.style.display = "none"; alignGuideH.classList.remove("snapped"); }
@@ -1593,7 +1808,7 @@
       const ed = st.textEdits[selectedItem.id];
       if (ed) {
         const res = updateSmartAlignGuides(ed.x, ed.y, ed.w || 60, ed.h || 18, ed.fontSize || 14, true, true);
-        ed.x = res.x; ed.y = res.y;
+        ed.x = res.x; ed.y = ed.y;
         renderOverlaysForPage(currentPage);
         showToast("Line matched");
       }
@@ -1705,13 +1920,14 @@
       const score = dist + sizeDiff;
       if (score < bestScore) { bestScore = score; best = it; }
     }
-    const fontFamily = (best && best.fontFamily) ? best.fontFamily : (baseStyle.fontFamily || "auto-match");
+    const fontFamily = (best && best.fontFamily) ? best.fontFamily : (baseStyle.fontFamily || "sans-serif");
     const fontSize = (best && best.fontSize && bestScore < 120) ? Math.max(8, Math.round(best.fontSize)) : baseStyle.fontSize;
     const weightMode = (best && best.weightMode) ? best.weightMode : baseStyle.weightMode;
     return {
       fontSize,
       fontFamily,
       weightMode,
+      toneLevel: baseStyle.toneLevel,
       color: baseStyle.color,
       fontStack: resolveMatchFontStack(fontFamily, textSample)
     };
@@ -1727,9 +1943,10 @@
     }
     const useNearest = nearest && (boxHint || bestDist <= 80);
     let fontSize = useNearest ? Math.max(8, Math.round(nearest.fontSize)) : (parseInt(textSizeInput.value, 10) || 16);
-    let fontFamily = useNearest ? nearest.fontFamily : (fontFamilySelect.value || "sans-serif");
-    let weightMode = useNearest ? nearest.weightMode : "normal";
+    let fontFamily = useNearest ? (nearest.fontFamily || "sans-serif") : (fontFamilySelect.value === "auto-match" ? "sans-serif" : fontFamilySelect.value);
+    let weightMode = useNearest ? (nearest.weightMode || "normal") : "normal";
     let color = textColorInput.value || "#111827";
+    let toneLevel = 100;
     try {
       const ctx = pdfCanvas.getContext("2d");
       const targetBox = boxHint || (useNearest ? nearest : { x: x - 14, y: y - 14, w: 28, h: 28 });
@@ -1740,14 +1957,19 @@
       const data = ctx.getImageData(sx, sy, sw, sh).data;
       const bgSample = sampleTargetBackgroundColor(sx, sy, sw, sh);
       let maxContrast = -1, bestR = 17, bestG = 24, bestB = 39;
+      let darkPixels = 0, totalPixels = Math.max(1, sw * sh);
       for (let i = 0; i < data.length; i += 4) {
         if (data[i + 3] < 80) continue;
         const contrast = Math.hypot(data[i] - bgSample.r, data[i + 1] - bgSample.g, data[i + 2] - bgSample.b);
+        if (contrast > 45) darkPixels++;
         if (contrast > maxContrast) { maxContrast = contrast; bestR = data[i]; bestG = data[i + 1]; bestB = data[i + 2]; }
       }
       if (maxContrast > 20) color = rgbToHex(bestR, bestG, bestB);
+      const density = darkPixels / totalPixels;
+      if (density > 0.32) { weightMode = "bold"; toneLevel = 115; }
+      else if (density < 0.08) { weightMode = "normal"; toneLevel = 92; }
     } catch (_) {}
-    return { fontSize, fontFamily, weightMode, color };
+    return { fontSize, fontFamily, weightMode, color, toneLevel };
   }
 
   function applyMatchedStyleEverywhere(matched) {
@@ -1755,6 +1977,7 @@
     textColorInput.value = matched.color;
     fontFamilySelect.value = matched.fontFamily;
     activeWeightMode = matched.weightMode;
+    syncToneSliderUI(matched.toneLevel !== undefined ? matched.toneLevel : 100);
     if (selectedItem) {
       const st = getPageState(currentPage);
       if (selectedItem.type === "customText") {
@@ -1794,7 +2017,7 @@
     pushUndoSnapshot();
     pageStateMap.clear(); matchedImageCache.clear();
     selectedItem = null; writeAnywhereArmed = false; setStylePickerArmed(false);
-    hideCornerDock(); hideAlignGuides(); closeTextPopover(); clearRegionSelection();
+    hideCornerDock(); hideLpMenu(); hideAlignGuides(); closeTextPopover(); clearRegionSelection();
     setMode("text"); await renderPage(currentPage, true);
     showToast("Page refreshed");
   });
@@ -1812,9 +2035,6 @@
     setStylePickerArmed(!stylePickerArmed);
   });
 
-  // =========================================================================
-  // NEW: Direct Bengali OCR Scan for any PDF Page (including scanned/image PDFs)
-  // =========================================================================
   async function runOcrOnCurrentPage(autoSilent = false) {
     if (!pdfDoc || !window.Tesseract) {
       if (!autoSilent) showToast("আগে একটি PDF ওপেন করুন");
@@ -1889,7 +2109,7 @@
     pageRotations.clear();
     Object.entries(snap.rotations || {}).forEach(([k, v]) => pageRotations.set(parseInt(k, 10), v));
     if (Array.isArray(snap.order) && snap.order.length > 0) { pageOrder = snap.order.slice(); totalPages = pageOrder.length; }
-    selectedItem = null; hideCornerDock(); hideAlignGuides(); closeTextPopover(); clearRegionSelection();
+    selectedItem = null; hideCornerDock(); hideLpMenu(); hideAlignGuides(); closeTextPopover(); clearRegionSelection();
     matchedImageCache.clear(); updateUndoButtonState();
     currentPage = Math.min(Math.max(1, snap.page || 1), Math.max(1, totalPages));
     updateNavButtons(); renderPage(currentPage, false);
@@ -1936,6 +2156,7 @@
     modeEraserBtn.classList.toggle("eraser-active", mode === "eraser");
     eraserSizeWrap.style.display = mode === "eraser" ? "inline-flex" : "none";
     eraserCursor.style.display = "none";
+    hideLpMenu();
     syncNudgePadVisibility();
     if (mode !== "text") { writeAnywhereArmed = false; writeSpotBtn.classList.remove("active"); setStylePickerArmed(false); closeTextPopover(); }
     if (mode !== "region") clearRegionSelection();
@@ -1993,7 +2214,7 @@
       if (ct) openTextPopover({ kind: "customText", id: ct.id, initialText: ct.text, clientX: e.clientX, clientY: e.clientY });
     } else if (selectedItem.type === "pdfEdit") {
       const ed = st.textEdits[selectedItem.id];
-      if (ed) openTextPopover({ kind: "pdfText", key: selectedItem.id, x: ed.x, y: ed.y, w: ed.w, h: ed.h, fontSize: ed.fontSize, fontFamily: ed.fontFamily, color: ed.color, initialText: ed.text, clientX: e.clientX, clientY: e.clientY });
+      if (ed) openTextPopover({ kind: "pdfText", key: selectedItem.id, x: ed.x, y: ed.y, w: ed.w, h: ed.h, fontSize: ed.fontSize, fontFamily: ed.fontFamily, color: ed.color, weightMode: ed.weightMode, toneLevel: ed.toneLevel, initialText: ed.text, clientX: e.clientX, clientY: e.clientY });
     }
   });
   miniCopyBtn.addEventListener("click", (e) => {
@@ -2097,7 +2318,7 @@
       totalPages = pdfDoc.numPages; pageOrder = Array.from({ length: totalPages }, (_, i) => i + 1);
       pageRotations.clear(); currentPage = 1; pageStateMap.clear(); pageTextMetaMap.clear();
       undoStack.length = 0; matchedImageCache.clear(); updateUndoButtonState();
-      selectedItem = null; hideCornerDock(); hideAlignGuides(); closeTextPopover(); clearRegionSelection();
+      selectedItem = null; hideCornerDock(); hideLpMenu(); hideAlignGuides(); closeTextPopover(); clearRegionSelection();
       emptyState.style.display = "none"; pageOuter.style.display = "block"; exportPdfBtn.disabled = false;
       updateNavButtons(); await renderPage(currentPage, true); setMode("text"); showToast("PDF loaded");
       window.dispatchEvent(new CustomEvent("pdfstudio:loaded", { detail: { page: currentPage } }));
@@ -2114,8 +2335,8 @@
     rotatePageBtn.disabled = !pdfDoc;
     deletePageBtn.disabled = !pdfDoc || totalPages <= 1;
   }
-  prevPageBtn.addEventListener("click", async () => { if (currentPage > 1) { currentPage--; selectedItem = null; hideCornerDock(); updateNavButtons(); await renderPage(currentPage, false); } });
-  nextPageBtn.addEventListener("click", async () => { if (currentPage < totalPages) { currentPage++; selectedItem = null; hideCornerDock(); updateNavButtons(); await renderPage(currentPage, false); } });
+  prevPageBtn.addEventListener("click", async () => { if (currentPage > 1) { currentPage--; selectedItem = null; hideCornerDock(); hideLpMenu(); updateNavButtons(); await renderPage(currentPage, false); } });
+  nextPageBtn.addEventListener("click", async () => { if (currentPage < totalPages) { currentPage++; selectedItem = null; hideCornerDock(); hideLpMenu(); updateNavButtons(); await renderPage(currentPage, false); } });
   rotatePageBtn.addEventListener("click", async () => {
     if (!pdfDoc) return; pushUndoSnapshot();
     const orig = pageOrder[currentPage - 1] || currentPage;
@@ -2126,7 +2347,7 @@
     if (!pdfDoc || totalPages <= 1) return; pushUndoSnapshot();
     pageOrder.splice(currentPage - 1, 1); totalPages = pageOrder.length;
     if (currentPage > totalPages) currentPage = totalPages;
-    selectedItem = null; hideCornerDock(); updateNavButtons(); await renderPage(currentPage, true);
+    selectedItem = null; hideCornerDock(); hideLpMenu(); updateNavButtons(); await renderPage(currentPage, true);
   });
 
   function sampleTargetBackgroundColor(x, y, w, h) {
@@ -2204,6 +2425,59 @@
     window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", onUp);
   });
 
+  // Helper to attach long-press detection to PDF text items
+  function attachPdfTextLongPress(span, info) {
+    let lpTimer = null;
+    let startX = 0, startY = 0;
+    let triggered = false;
+    const clear = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } };
+
+    span.addEventListener("pointerdown", (e) => {
+      if (currentMode !== "text") return;
+      startX = e.clientX; startY = e.clientY;
+      triggered = false;
+      clear();
+      lpTimer = setTimeout(() => {
+        triggered = true;
+        showLpMenu(e.clientX, e.clientY, { ...info, clientX: e.clientX, clientY: e.clientY });
+      }, 460);
+    });
+    span.addEventListener("pointermove", (e) => {
+      if (lpTimer && Math.hypot(e.clientX - startX, e.clientY - startY) > 10) clear();
+    });
+    span.addEventListener("pointerup", clear);
+    span.addEventListener("pointercancel", clear);
+    span.addEventListener("contextmenu", (e) => {
+      if (currentMode !== "text") return;
+      e.preventDefault(); e.stopPropagation();
+      clear();
+      showLpMenu(e.clientX, e.clientY, { ...info, clientX: e.clientX, clientY: e.clientY });
+    });
+    span.addEventListener("click", (ev) => {
+      if (currentMode !== "text") return;
+      if (triggered) { ev.stopPropagation(); ev.preventDefault(); triggered = false; return; }
+      ev.stopPropagation();
+      hideLpMenu();
+      const st = getPageState(currentPage);
+      const existingEdit = st.textEdits[info.key];
+      const matched = sampleInkAndStyleAt(currentPage, info.x + info.w / 2, info.y + info.h / 2, { x: info.x, y: info.y, w: info.w, h: info.h });
+      if (stylePickerArmed) { applyMatchedStyleEverywhere(matched); setStylePickerArmed(false); return; }
+      const initialTxt = existingEdit ? existingEdit.text : info.text;
+      openTextPopover({
+        kind: "pdfText",
+        key: info.key,
+        x: info.x, y: info.y, w: info.w, h: info.h,
+        fontSize: existingEdit ? existingEdit.fontSize : matched.fontSize,
+        fontFamily: existingEdit ? existingEdit.fontFamily : matched.fontFamily,
+        color: existingEdit ? existingEdit.color : matched.color,
+        weightMode: existingEdit ? existingEdit.weightMode : matched.weightMode,
+        toneLevel: existingEdit ? existingEdit.toneLevel : matched.toneLevel,
+        initialText: initialTxt,
+        clientX: ev.clientX, clientY: ev.clientY
+      });
+    });
+  }
+
   async function renderPage(pageNum, shouldFit) {
     if (!pdfDoc) return;
     const origPageNum = pageOrder[pageNum - 1] || pageNum;
@@ -2216,7 +2490,6 @@
 
     textLayer.innerHTML = "";
     const textContent = await page.getTextContent();
-    const st = getPageState(pageNum);
     const metaList = [];
 
     textContent.items.forEach((item, idx) => {
@@ -2230,14 +2503,7 @@
       span.className = "pdf-text-item"; span.style.left = left + "px"; span.style.top = top + "px";
       span.style.width = width + "px"; span.style.height = height + "px"; span.style.fontSize = fontHeight + "px";
       span.textContent = item.str;
-      span.addEventListener("click", (ev) => {
-        if (currentMode !== "text") return; ev.stopPropagation();
-        const existingEdit = st.textEdits[key];
-        const matched = sampleInkAndStyleAt(pageNum, left + width/2, top + height/2, { x: left, y: top, w: width, h: height });
-        if (stylePickerArmed) { applyMatchedStyleEverywhere(matched); setStylePickerArmed(false); return; }
-        const initialTxt = existingEdit ? existingEdit.text : item.str;
-        openTextPopover({ kind: "pdfText", key, x: left, y: top, w: width, h: height, fontSize: existingEdit ? existingEdit.fontSize : matched.fontSize, fontFamily: matched.fontFamily, color: matched.color, initialText: initialTxt, clientX: ev.clientX, clientY: ev.clientY });
-      });
+      attachPdfTextLongPress(span, { kind: "pdfText", key, x: left, y: top, w: width, h: height, fontSize: fontHeight, fontFamily: "sans-serif", text: item.str });
       textLayer.appendChild(span);
     });
     pageTextMetaMap.set(pageNum, metaList);
@@ -2273,18 +2539,38 @@
       node.className = "custom-text-node" + (selectedItem && selectedItem.type === "pdfEdit" && selectedItem.id === key ? " selected" : "") + (ed.locked ? " locked-item" : "");
       node.style.left = ed.x + "px"; node.style.top = ed.y + "px";
       node.style.fontSize = (ed.fontSize || 14) + "px"; node.style.fontFamily = resolveMatchFontStack(ed.fontFamily || "auto-match", ed.text);
-      node.style.color = ed.color || "#111827"; node.style.zIndex = ed.zIndex || 14;
+      node.style.color = ed.color || "#111827";
+      node.style.transform = `rotate(${ed.rotation || 0}deg)`;
+      node.style.zIndex = ed.zIndex || 14;
       applyWeightStyleToElement(node, ed.weightMode || "normal", ed.toneLevel !== undefined ? ed.toneLevel : 100);
       node.textContent = ed.text;
       const mb = document.createElement("div"); mb.className = "move-badge"; mb.textContent = "✥ Move"; node.appendChild(mb);
+      const rotH = document.createElement("div"); rotH.className = "rotate-handle"; rotH.textContent = "↻"; attachRotateHandle(rotH, ed, node); node.appendChild(rotH);
+      const rh = document.createElement("div"); rh.className = "resize-handle"; attachResizeFontHandle(rh, ed, node); node.appendChild(rh);
 
       attachUnifiedDragAndSelect(node, {
+        ignoreTargets: [rh, rotH],
         isLocked: () => Boolean(ed.locked),
-        onSelect: () => { selectedItem = { type: "pdfEdit", id: key }; textSizeInput.value = ed.fontSize || 14; textColorInput.value = ed.color || "#111827"; renderOverlaysForPage(currentPage); showCornerDock("item"); },
+        onSelect: () => {
+          selectedItem = { type: "pdfEdit", id: key };
+          textSizeInput.value = ed.fontSize || 14; textColorInput.value = ed.color || "#111827";
+          fontFamilySelect.value = ed.fontFamily || "sans-serif";
+          syncToneSliderUI(ed.toneLevel !== undefined ? ed.toneLevel : 100);
+          renderOverlaysForPage(currentPage); showCornerDock("item");
+        },
         onDragStart: () => pushUndoSnapshot(),
-        onDragDelta: (dx, dy) => { ed.x += dx; ed.y += dy; node.style.left = ed.x + "px"; node.style.top = ed.y + "px"; },
-        onDragEnd: () => showCornerDock("item"),
-        onDoubleTap: (ev) => openTextPopover({ kind: "pdfText", key, x: ed.x, y: ed.y, w: ed.w, h: ed.h, fontSize: ed.fontSize, fontFamily: ed.fontFamily, color: ed.color, initialText: ed.text, clientX: ev.clientX, clientY: ev.clientY })
+        onDragDelta: (dx, dy) => {
+          ed.x += dx; ed.y += dy;
+          const snapped = updateSmartAlignGuides(ed.x, ed.y, node.offsetWidth || 30, node.offsetHeight || 16, ed.fontSize || 14, true);
+          node.style.left = snapped.x + "px"; node.style.top = snapped.y + "px";
+        },
+        onDragEnd: () => {
+          const snapped = updateSmartAlignGuides(ed.x, ed.y, node.offsetWidth || 30, node.offsetHeight || 16, ed.fontSize || 14, true);
+          ed.x = snapped.x; ed.y = snapped.y; node.style.left = ed.x + "px"; node.style.top = ed.y + "px";
+          showCornerDock("item");
+        },
+        onLongPress: (ev) => showLpMenu(ev.clientX, ev.clientY, { kind: "pdfEdit", id: key, clientX: ev.clientX, clientY: ev.clientY }),
+        onDoubleTap: (ev) => openTextPopover({ kind: "pdfText", key, x: ed.x, y: ed.y, w: ed.w, h: ed.h, fontSize: ed.fontSize, fontFamily: ed.fontFamily, color: ed.color, weightMode: ed.weightMode, toneLevel: ed.toneLevel, initialText: ed.text, clientX: ev.clientX, clientY: ev.clientY })
       });
       objectLayer.appendChild(node);
     });
@@ -2299,7 +2585,7 @@
       node.textContent = ct.text;
 
       const mb = document.createElement("div"); mb.className = "move-badge"; mb.textContent = "✥ Move"; node.appendChild(mb);
-      const rotH = document.createElement("div"); rotH.className = "rotate-handle"; attachRotateHandle(rotH, ct, node); node.appendChild(rotH);
+      const rotH = document.createElement("div"); rotH.className = "rotate-handle"; rotH.textContent = "↻"; attachRotateHandle(rotH, ct, node); node.appendChild(rotH);
       const rh = document.createElement("div"); rh.className = "resize-handle"; attachResizeFontHandle(rh, ct, node); node.appendChild(rh);
 
       attachUnifiedDragAndSelect(node, {
@@ -2323,6 +2609,7 @@
           ct.x = snapped.x; ct.y = snapped.y; node.style.left = ct.x + "px"; node.style.top = ct.y + "px";
           showCornerDock("item");
         },
+        onLongPress: (ev) => showLpMenu(ev.clientX, ev.clientY, { kind: "customText", id: ct.id, clientX: ev.clientX, clientY: ev.clientY }),
         onDoubleTap: (ev) => openTextPopover({ kind: "customText", id: ct.id, initialText: ct.text, clientX: ev.clientX, clientY: ev.clientY })
       });
       objectLayer.appendChild(node);
@@ -2358,7 +2645,7 @@
       const delBadge = document.createElement("button"); delBadge.type = "button"; delBadge.className = "quick-del-badge"; delBadge.textContent = "✕";
       delBadge.addEventListener("click", (ev) => { ev.stopPropagation(); selectedItem = { type: "object", id: obj.id }; performDeleteSelected(); });
       box.appendChild(delBadge);
-      const rotH = document.createElement("div"); rotH.className = "rotate-handle"; attachRotateHandle(rotH, obj, box); box.appendChild(rotH);
+      const rotH = document.createElement("div"); rotH.className = "rotate-handle"; rotH.textContent = "↻"; attachRotateHandle(rotH, obj, box); box.appendChild(rotH);
       const resH = document.createElement("div"); resH.className = "resize-handle"; attachResizeBoxHandle(resH, obj, box); box.appendChild(resH);
       attachUnifiedDragAndSelect(box, {
         ignoreTargets: [resH, rotH, delBadge, erasePad],
@@ -2366,7 +2653,8 @@
         onSelect: () => { selectedItem = { type: "object", id: obj.id }; renderOverlaysForPage(currentPage); showCornerDock("item"); syncObjActionBar(); },
         onDragStart: () => pushUndoSnapshot(),
         onDragDelta: (dx, dy) => { obj.x += dx; obj.y += dy; box.style.left = obj.x + "px"; box.style.top = obj.y + "px"; },
-        onDragEnd: () => { showCornerDock("item"); syncObjActionBar(); }
+        onDragEnd: () => { showCornerDock("item"); syncObjActionBar(); },
+        onLongPress: (ev) => showLpMenu(ev.clientX, ev.clientY, { kind: "object", id: obj.id, clientX: ev.clientX, clientY: ev.clientY })
       });
       objectLayer.appendChild(box);
     }
@@ -2376,22 +2664,47 @@
 
   function attachUnifiedDragAndSelect(el, opts) {
     let lastTapTime = 0;
+    let lpTimer = null;
+    let lpFired = false;
+    el.addEventListener("contextmenu", (e) => {
+      if (opts.onLongPress) {
+        e.preventDefault(); e.stopPropagation();
+        if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
+        opts.onLongPress(e);
+      }
+    });
     el.addEventListener("pointerdown", (e) => {
       if (currentMode === "region" || currentMode === "eraser") return;
       if (opts.ignoreTargets && opts.ignoreTargets.includes(e.target)) return;
       e.stopPropagation();
+      hideLpMenu();
       const startX = e.clientX, startY = e.clientY;
       let lastX = startX, lastY = startY, dragging = false;
+      lpFired = false;
+      if (opts.onLongPress) {
+        lpTimer = setTimeout(() => {
+          if (!dragging) {
+            lpFired = true;
+            opts.onLongPress(e);
+          }
+        }, 480);
+      }
       const onMove = (ev) => {
         if (opts.isLocked && opts.isLocked()) return;
-        if (!dragging && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 3) { dragging = true; if (opts.onDragStart) opts.onDragStart(ev); }
+        if (!dragging && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 4) {
+          dragging = true;
+          if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
+          if (opts.onDragStart) opts.onDragStart(ev);
+        }
         if (!dragging) return;
         const dx = (ev.clientX - lastX) / zoomFactor, dy = (ev.clientY - lastY) / zoomFactor;
         lastX = ev.clientX; lastY = ev.clientY;
         if (opts.onDragDelta) opts.onDragDelta(dx, dy);
       };
       const onUp = (ev) => {
+        if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
         window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onUp);
+        if (lpFired) { lpFired = false; return; }
         if (dragging) { if (opts.onDragEnd) opts.onDragEnd(ev); }
         else {
           const now = Date.now();
@@ -2432,22 +2745,16 @@
 
   function attachRotateHandle(handle, obj, box) {
     handle.addEventListener("pointerdown", (e) => {
-      e.stopPropagation(); pushUndoSnapshot();
+      e.stopPropagation(); e.preventDefault(); pushUndoSnapshot();
       const rect = box.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
       const onMove = (ev) => {
         obj.rotation = Math.round((Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI) + 90;
-        box.style.transform = `rotate(${obj.rotation}deg)`;
+        const scaleX = obj.flipX ? -1 : 1;
+        box.style.transform = `rotate(${obj.rotation}deg) scaleX(${scaleX})`;
       };
       const onUp = () => { window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); };
       window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", onUp);
     });
-  }
-
-  function insertQuickMark(symbol, colorHex) {
-    if (!pdfDoc) return showToast("Open a PDF first"); pushUndoSnapshot(); setMode("text");
-    const st = getPageState(currentPage), id = "ct_" + Date.now();
-    st.customTexts.push({ id, text: symbol, x: Math.round(pageWidthPx * 0.48), y: Math.round(pageHeightPx * 0.45), fontSize: 22, fontFamily: "sans-serif", color: colorHex, weightMode: "bold", toneLevel: 100, rotation: 0, locked: false, zIndex: nextZ(st) });
-    selectedItem = { type: "customText", id }; renderOverlaysForPage(currentPage); showCornerDock("item");
   }
 
   const sigCtx = sigCanvas.getContext("2d"); let isSigDrawing = false, sigHasInk = false;
@@ -2487,63 +2794,6 @@
     reader.readAsDataURL(file);
   });
 
-
-  // =========================================================================
-  // Bijoy (ANSI / SutonnyMJ) -> Unicode Bangla Converter & Auto-Detector
-  // =========================================================================
-  const BIJOY_FONT_RE = /sutonny|bijoy|kongsho|tonny|sulekha|banglamj|mj|adorshipi/i;
-  const BIJOY_MAP = {
-    "Av":"আ", "A":"অ", "B":"ই", "C":"ঈ", "D":"উ", "E":"ঊ", "F":"ঋ", "G":"এ", "H":"ঐ", "I":"ও", "J":"ঔ",
-    "K":"ক", "L":"খ", "M":"গ", "N":"ঘ", "O":"ঙ", "P":"চ", "Q":"ছ", "R":"জ", "S":"ঝ", "T":"ঞ",
-    "U":"ট", "V":"ঠ", "W":"ড", "X":"ঢ", "Y":"ণ", "Z":"ত", "_":"থ", "`":"দ", "a":"ধ", "b":"ন",
-    "c":"প", "d":"ফ", "e":"ব", "f":"ভ", "g":"ম", "h":"য", "i":"র", "j":"ল", "k":"শ", "l":"ষ",
-    "m":"স", "n":"হ", "o":"ড়", "p":"ঢ়", "q":"য়", "r":"ৎ", "s":"ং", "t":"ঃ", "u":"ঁ",
-    "v":"া", "w":"ি", "x":"ী", "y":"ু", "z":"ূ", "~":"ূ", "„":"ৃ", "‡":"ে", "†":"ে", "‰":"ৈ",
-    "Š":"ো", "Œ":"ৌ", "¢":"্‌", "£":"্য", "¤":"্র", "¥":"র্", "¦":"্র", "§":"্য", "¨":"্য",
-    "©":"র্", "ª":"্র", "«":"্র", "¬":"্ল", "®":"ষ্", "¯":"স্", "°":"ক্ক", "±":"ক্ট", "²":"ক্ত",
-    "³":"ক্ম", "´":"ক্র", "µ":"ক্র", "¶":"ক্ষ", "·":"ক্স", "¸":"গু", "¹":"ঙ্গ", "º":"জ্ঞ",
-    "»":"ঞ্চ", "¼":"ঞ্জ", "½":"ট্ট", "¾":"ড্ড", "¿":"ণ্ঠ", "À":"ণ্ড", "Á":"ত্ত", "Â":"ত্থ",
-    "Ã":"ত্র", "Ä":"দ্দ", "Å":"দ্ধ", "Æ":"দ্ব", "Ç":"দ্ম", "È":"ন্ট", "É":"ন্ঠ", "Ê":"ন্ড",
-    "Ë":"ন্ত", "Ì":"ন্থ", "Í":"ন্দ", "Î":"ন্ধ", "Ï":"ন্ন", "Ð":"ন্ম", "Ñ":"ন্স", "Ò":"প্ট",
-    "Ó":"প্ত", "Ô":"প্প", "Õ":"প্স", "Ö":"ব্দ", "×":"ব্ধ", "Ø":"ব্ব", "Ù":"ভ্র", "Ú":"ম্প",
-    "Û":"ম্ফ", "Ü":"ম্ব", "Ý":"ম্ভ", "Þ":"ম্ম", "ß":"ম্ল", "à":"ল্ক", "á":"ল্গ", "â":"ল্ট",
-    "ã":"ল্ড", "ä":"ল্প", "å":"ল্ফ", "æ":"ল্ব", "ç":"ল্ম", "è":"ল্ল", "é":"শ্চ", "ê":"শ্ছ",
-    "ë":"শ্ন", "ì":"শ্ব", "í":"শ্ম", "î":"শ্ল", "ï":"ষ্ক", "ð":"ষ্ট", "ñ":"ষ্ঠ", "ò":"ষ্ণ",
-    "ó":"ষ্প", "ô":"ষ্ফ", "õ":"ষ্ম", "ö":"স্ক", "÷":"স্ট", "ø":"স্ত", "ù":"স্থ", "ú":"স্ন",
-    "û":"স্প", "ü":"স্ফ", "ý":"স্ব", "þ":"স্ম", "ÿ":"স্ল", "0":"০", "1":"১", "2":"২", "3":"৩",
-    "4":"৪", "5":"৫", "6":"৬", "7":"৭", "8":"৮", "9":"৯", "|":"।", "–":"-", "—":"-"
-  };
-
-  function isBijoyFontName(fontName) {
-    return Boolean(fontName && BIJOY_FONT_RE.test(String(fontName)));
-  }
-
-  function looksLikeBijoyText(str) {
-    if (!str || /[ঀ-৿]/.test(str)) return false;
-    // Common Bijoy extended ANSI glyphs or patterns like Avgvi, evsjv, †, ‡, ‰
-    return /[†‡‰ŠŒ¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ]/.test(str);
-  }
-
-  function bijoyToUnicode(input) {
-    if (!input) return "";
-    let s = String(input);
-    // Replace multi-char Bijoy sequences first
-    s = s.replace(/Av/g, "আ");
-    s = s.replace(/A/g, "অ");
-    let out = "";
-    for (let i = 0; i < s.length; i++) {
-      const ch = s[i];
-      out += Object.prototype.hasOwnProperty.call(BIJOY_MAP, ch) ? BIJOY_MAP[ch] : ch;
-    }
-    // Reorder pre-base vowels (ি, ে, ৈ) placed before consonant in Bijoy
-    out = out.replace(/([িেৈ])([ক-হড়ঢ়য়](?:্[ক-হড়ঢ়য়])*)/g, "$2$1");
-    // Reorder reph (র্) placed after consonant
-    out = out.replace(/([ক-হড়ঢ়য়](?:্[ক-হড়ঢ়য়])*[া-ৌ]?)র্/g, "র্$1");
-    // Fix ে + া -> ো, ে + ৗ -> ৌ
-    out = out.replace(/ো/g, "ো").replace(/ৌ/g, "ৌ");
-    return out;
-  }
-
   let popoverOcrToken = 0;
 
   async function autoPopulateBanglaOcrInPopover(cfg, token) {
@@ -2566,7 +2816,7 @@
       if (txt) {
         popoverTextarea.value = txt;
         if (popoverFixHint) {
-          popoverFixHint.textContent = "বাংলা লেখা লোড হয়েছে।";
+          popoverFixHint.textContent = "বাংলা লেখা লোড হয়েছে (অরিজিনাল স্টাইল ম্যাচ করা হয়েছে)।";
           popoverFixHint.style.display = "block";
         }
       }
@@ -2576,9 +2826,18 @@
   function openTextPopover(cfg) {
     activeEditTarget = cfg;
     const token = ++popoverOcrToken;
-    popoverTitle.textContent = cfg.kind === "newSpotText" ? "Write Text" : "Edit Text";
+    popoverTitle.textContent = cfg.kind === "newSpotText" ? "Write Text (Auto Match)" : "Edit Text (Original Style Matched)";
     const rawTxt = cfg.initialText || "";
     popoverTextarea.value = rawTxt;
+
+    // Immediately sync UI controls to matched original style when editing existing PDF text
+    if (cfg.kind === "pdfText") {
+      if (cfg.fontSize) textSizeInput.value = Math.round(cfg.fontSize);
+      if (cfg.color) textColorInput.value = cfg.color;
+      if (cfg.fontFamily) fontFamilySelect.value = cfg.fontFamily;
+      if (cfg.weightMode) activeWeightMode = cfg.weightMode;
+      if (cfg.toneLevel !== undefined) syncToneSliderUI(cfg.toneLevel);
+    }
 
     const needsAutoBanglaOcr =
       cfg.kind === "pdfText" &&
@@ -2587,6 +2846,9 @@
     if (popoverFixHint) {
       if (needsAutoBanglaOcr) {
         popoverFixHint.textContent = "বাংলা লেখা আনা হচ্ছে...";
+        popoverFixHint.style.display = "block";
+      } else if (cfg.kind === "pdfText") {
+        popoverFixHint.textContent = "আপনি পাশে যা লিখবেন তা অরিজিনাল লেখার ফন্ট, সাইজ ও রঙ ম্যাচ করে বসবে।";
         popoverFixHint.style.display = "block";
       } else {
         popoverFixHint.style.display = "none";
@@ -2615,16 +2877,34 @@
       const sz = (uiFont === "auto-match") ? matchedSpot.fontSize : Math.max(6, Math.min(160, uiSize || matchedSpot.fontSize || 16));
       const ff = (uiFont === "auto-match") ? matchedSpot.fontFamily : uiFont;
       const col = (uiFont === "auto-match" && matchedSpot.color) ? matchedSpot.color : (textColorInput.value || "#111827");
-      st.customTexts.push({ id, text: val, x: activeEditTarget.x, y: activeEditTarget.y, fontSize: sz, fontFamily: ff, color: col, weightMode: matchedSpot.weightMode || activeWeightMode, toneLevel: activeToneLevel || 100, rotation: 0, zIndex: nextZ(st) });
+      const wm = (uiFont === "auto-match") ? matchedSpot.weightMode : activeWeightMode;
+      const tl = (uiFont === "auto-match") ? (matchedSpot.toneLevel !== undefined ? matchedSpot.toneLevel : 100) : (activeToneLevel || 100);
+      st.customTexts.push({ id, text: val, x: activeEditTarget.x, y: activeEditTarget.y, fontSize: sz, fontFamily: ff, color: col, weightMode: wm, toneLevel: tl, rotation: 0, zIndex: nextZ(st) });
       selectedItem = { type: "customText", id }; writeAnywhereArmed = false; writeSpotBtn.classList.remove("active");
     } else if (activeEditTarget.kind === "pdfText") {
       const prev = st.textEdits[activeEditTarget.key];
       const sz = prev ? prev.fontSize : (activeEditTarget.fontSize || matchedSpot.fontSize || 14);
-      const ff = prev ? prev.fontFamily : (activeEditTarget.fontFamily || matchedSpot.fontFamily || "auto-match");
+      const ff = prev ? prev.fontFamily : (activeEditTarget.fontFamily || matchedSpot.fontFamily || "sans-serif");
       const col = prev ? prev.color : (activeEditTarget.color || matchedSpot.color || "#111827");
-      const wm = prev ? prev.weightMode : (matchedSpot.weightMode || activeWeightMode);
-      const tl = prev ? prev.toneLevel : (activeToneLevel || 100);
-      st.textEdits[activeEditTarget.key] = { text: val, origX: prev ? prev.origX : activeEditTarget.x, origY: prev ? prev.origY : activeEditTarget.y, x: prev ? prev.x : activeEditTarget.x, y: prev ? prev.y : activeEditTarget.y, w: activeEditTarget.w, h: activeEditTarget.h, fontSize: sz, fontFamily: ff, color: col, weightMode: wm, toneLevel: tl, zIndex: nextZ(st) };
+      const wm = prev ? prev.weightMode : (activeEditTarget.weightMode || matchedSpot.weightMode || activeWeightMode);
+      const tl = prev ? prev.toneLevel : (activeEditTarget.toneLevel !== undefined ? activeEditTarget.toneLevel : (matchedSpot.toneLevel !== undefined ? matchedSpot.toneLevel : 100));
+      st.textEdits[activeEditTarget.key] = {
+        text: val,
+        origX: prev ? prev.origX : activeEditTarget.x,
+        origY: prev ? prev.origY : activeEditTarget.y,
+        x: prev ? prev.x : activeEditTarget.x,
+        y: prev ? prev.y : activeEditTarget.y,
+        w: activeEditTarget.w,
+        h: activeEditTarget.h,
+        fontSize: sz,
+        fontFamily: ff,
+        color: col,
+        weightMode: wm,
+        toneLevel: tl,
+        rotation: prev ? (prev.rotation || 0) : 0,
+        locked: prev ? Boolean(prev.locked) : false,
+        zIndex: nextZ(st)
+      };
       selectedItem = { type: "pdfEdit", id: activeEditTarget.key };
     } else if (activeEditTarget.kind === "customText") {
       const ct = st.customTexts.find((x) => x.id === activeEditTarget.id);
@@ -2640,6 +2920,8 @@
     closeTextPopover(); renderOverlaysForPage(currentPage); if (selectedItem) showCornerDock("item");
   });
 
+  // Long-press on empty PDF stage to show Paste menu
+  let stageLpTimer = null, stageLpStartX = 0, stageLpStartY = 0;
   pageStage.addEventListener("pointerdown", (e) => {
     if (!pdfDoc || currentMode !== "text") return;
     if (e.target === pageStage || e.target === pdfCanvas || e.target === textLayer) {
@@ -2648,7 +2930,35 @@
       const stageY = Math.max(0, Math.min(pageHeightPx, Math.round((e.clientY - rect.top) / zoomFactor)));
       if (stylePickerArmed) { applyMatchedStyleEverywhere(sampleInkAndStyleAt(currentPage, stageX, stageY, null)); setStylePickerArmed(false); return; }
       if (writeAnywhereArmed) { openTextPopover({ kind: "newSpotText", x: stageX, y: stageY, initialText: "", clientX: e.clientX, clientY: e.clientY }); return; }
+
+      hideLpMenu();
       selectedItem = null; hideCornerDock(); hideAlignGuides(); renderOverlaysForPage(currentPage);
+
+      longPressTargetPos = { x: stageX, y: stageY };
+      stageLpStartX = e.clientX; stageLpStartY = e.clientY;
+      if (stageLpTimer) clearTimeout(stageLpTimer);
+      stageLpTimer = setTimeout(() => {
+        showLpMenu(e.clientX, e.clientY, { kind: "empty", x: stageX, y: stageY });
+      }, 480);
+    }
+  });
+  pageStage.addEventListener("pointermove", (e) => {
+    if (stageLpTimer && Math.hypot(e.clientX - stageLpStartX, e.clientY - stageLpStartY) > 10) {
+      clearTimeout(stageLpTimer); stageLpTimer = null;
+    }
+  });
+  const clearStageLp = () => { if (stageLpTimer) { clearTimeout(stageLpTimer); stageLpTimer = null; } };
+  pageStage.addEventListener("pointerup", clearStageLp);
+  pageStage.addEventListener("pointercancel", clearStageLp);
+  pageStage.addEventListener("contextmenu", (e) => {
+    if (!pdfDoc || currentMode !== "text") return;
+    if (e.target === pageStage || e.target === pdfCanvas || e.target === textLayer) {
+      e.preventDefault();
+      const rect = pageStage.getBoundingClientRect();
+      const stageX = Math.max(0, Math.min(pageWidthPx, Math.round((e.clientX - rect.left) / zoomFactor)));
+      const stageY = Math.max(0, Math.min(pageHeightPx, Math.round((e.clientY - rect.top) / zoomFactor)));
+      longPressTargetPos = { x: stageX, y: stageY };
+      showLpMenu(e.clientX, e.clientY, { kind: "empty", x: stageX, y: stageY });
     }
   });
 
@@ -2731,6 +3041,7 @@
           octx.fillStyle = bgMatchEnabled ? "#ffffff" : "#ffffff";
           octx.fillRect(((ed.origX !== undefined ? ed.origX : ed.x) - 1) * sx, ((ed.origY !== undefined ? ed.origY : ed.y) - 1) * sy, (ed.w + 4) * sx, (ed.h + 3) * sy);
           octx.save(); octx.translate(ed.x * sx, ed.y * sy);
+          if (ed.rotation) octx.rotate((ed.rotation * Math.PI) / 180);
           octx.fillStyle = ed.color || "#111827"; octx.textBaseline = "top";
           octx.font = `${ed.weightMode === "bold" ? 700 : 400} ${(ed.fontSize || 14) * sy}px ${resolveMatchFontStack(ed.fontFamily || "auto-match", ed.text)}`;
           octx.fillText(ed.text || "", 0, 0); octx.restore();
@@ -2745,6 +3056,7 @@
           const im = await loadImageElement(obj.dataUrl); octx.save();
           octx.translate(obj.x * sx + (obj.w * sx)/2, obj.y * sy + (obj.h * sy)/2);
           if (obj.rotation) octx.rotate((obj.rotation * Math.PI) / 180);
+          if (obj.flipX) octx.scale(-1, 1);
           octx.drawImage(im, -(obj.w * sx)/2, -(obj.h * sy)/2, obj.w * sx, obj.h * sy); octx.restore();
         }
         const pngBytes = dataUrlToUint8Array(off.toDataURL("image/png"));
@@ -2796,34 +3108,10 @@
       span.style.width = w + "px";
       span.style.height = h + "px";
       span.style.fontSize = fontSize + "px";
-      span.title = "ক্লিক করে এডিট করুন: " + rawTxt;
+      span.title = "ক্লিক করে এডিট করুন বা চাপ দিয়ে ধরে Copy/Move করুন: " + rawTxt;
       span.textContent = rawTxt;
 
-      span.addEventListener("click", (ev) => {
-        if (currentMode !== "text") return;
-        ev.stopPropagation();
-        const existingEdit = st.textEdits[key];
-        const matched = sampleInkAndStyleAt(currentPage, x + w / 2, y + h / 2, { x, y, w, h });
-        if (stylePickerArmed) {
-          applyMatchedStyleEverywhere(matched);
-          setStylePickerArmed(false);
-          return;
-        }
-        openTextPopover({
-          kind: "pdfText",
-          key,
-          x,
-          y,
-          w,
-          h,
-          fontSize: existingEdit ? existingEdit.fontSize : matched.fontSize,
-          fontFamily: matched.fontFamily,
-          color: matched.color,
-          initialText: existingEdit ? existingEdit.text : rawTxt,
-          clientX: ev.clientX,
-          clientY: ev.clientY
-        });
-      });
+      attachPdfTextLongPress(span, { kind: "pdfText", key, x, y, w, h, fontSize, fontFamily: "sans-serif", text: rawTxt });
 
       textLayer.appendChild(span);
       added++;
@@ -2831,7 +3119,7 @@
 
     pageTextMetaMap.set(currentPage, metaList);
     setMode("text");
-    showToast(`${added} টি ${modeLabel === "word" ? "শব্দ" : "লাইন"} প্রস্তুত — যেকোনো বাংলা লেখায় ক্লিক করে এডিট করুন।`, 3800);
+    showToast(`${added} টি ${modeLabel === "word" ? "শব্দ" : "লাইন"} প্রস্তুত — ক্লিক করে এডিট বা চাপ দিয়ে ধরে Copy/Move করুন।`, 3800);
   };
 
   const objActionBar = document.getElementById("objActionBar");
