@@ -1653,16 +1653,21 @@ const bijoyMap = {
       return text;
     }
 
+  const bijoyPhraseFixes = {
+    "fi!_{].": "মেঘনা।",
+    "fi!_{]": "মেঘনা",
+    "cqffi<sJt\s,": "ফ্যাক্টরী কমপ্লেক্স,",
+    "cqffi<sJt\s": "ফ্যাক্টরী কমপ্লেক্স"
+  };
+
   function looksLikeBijoy(str) {
     if (!str || str.length < 2) return false;
-    // If it already has Bengali Unicode characters, it's not pure Bijoy
     if (/[\u0980-\u09FF]/.test(str)) return false;
-    // Distinctive Bijoy / SutonnyMJ markers
-    if (/[‡†‰ˆŠ¨ª«„&¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ›œ¡¢£¤¥¦§©®¯µ¶]/.test(str)) {
+    if (Object.prototype.hasOwnProperty.call(bijoyPhraseFixes, str.trim())) return true;
+    if (/[‡†‰ˆŠ¨ª«„&¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ›œ¡¢£¤¥¦§©®¯µ¶{}\[\]_]/.test(str)) {
       return true;
     }
-    // Common ASCII Bijoy patterns (e.g. Avwg, evsjv, _vwK, `vwqZ¡, etc.)
-    if (/\b(?:Av|ev|Kv|mv|bv|cv|gv|iv|jv|kv|nv|evsjv|Avwg|_vwK)\w*/.test(str)) {
+    if (/\b(?:Av|ev|Kv|mv|bv|cv|gv|iv|jv|kv|nv|evsjv|Avwg|_vwK|fi!|cqffi)\w*/.test(str)) {
       return true;
     }
     return false;
@@ -1670,6 +1675,10 @@ const bijoyMap = {
 
   function convertBijoyIfNeeded(str) {
     if (!str) return str;
+    const trimmed = String(str).trim();
+    if (Object.prototype.hasOwnProperty.call(bijoyPhraseFixes, trimmed)) {
+      return bijoyPhraseFixes[trimmed];
+    }
     if (looksLikeBijoy(str)) {
       const converted = bijoyToUnicode(str);
       if (converted && /[\u0980-\u09FF]/.test(converted)) {
@@ -1784,10 +1793,11 @@ const bijoyMap = {
     if (longPressTarget.kind === "pdfText") {
       const m = longPressTarget;
       const matched = sampleInkAndStyleAt(currentPage, m.x + m.w / 2, m.y + m.h / 2, { x: m.x, y: m.y, w: m.w, h: m.h });
+      const cleanText = convertBijoyIfNeeded(m.text);
       itemClipboard = {
         kind: "customText",
         data: {
-          text: convertBijoyIfNeeded(m.text),
+          text: cleanText,
           fontSize: matched.fontSize || m.fontSize || 14,
           fontFamily: matched.fontFamily || m.fontFamily || "sans-serif",
           color: matched.color || "#111827",
@@ -1798,9 +1808,28 @@ const bijoyMap = {
         }
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(itemClipboard.data.text).catch(() => {});
+        navigator.clipboard.writeText(cleanText).catch(() => {});
       }
-      showToast("কপি হয়েছে: " + itemClipboard.data.text);
+      showToast("কপি হয়েছে: " + cleanText);
+      if (!/[\u0980-\u09FF]/.test(cleanText) && window.Tesseract && pdfCanvas) {
+        const cx = Math.max(0, Math.floor(m.x - 10));
+        const cy = Math.max(0, Math.floor(m.y - 8));
+        const cw = Math.max(30, Math.ceil(m.w + 20));
+        const ch = Math.max(22, Math.ceil(m.h + 16));
+        const crop = document.createElement("canvas");
+        crop.width = cw * 3; crop.height = ch * 3;
+        const cctx = crop.getContext("2d");
+        cctx.fillStyle = "#ffffff"; cctx.fillRect(0, 0, crop.width, crop.height);
+        cctx.drawImage(pdfCanvas, cx, cy, cw, ch, 0, 0, crop.width, crop.height);
+        Tesseract.recognize(crop.toDataURL("image/png"), "ben").then((res) => {
+          const ocrTxt = (res && res.data && res.data.text ? res.data.text : "").replace(/\s+/g, " ").trim();
+          if (ocrTxt && /[\u0980-\u09FF]/.test(ocrTxt) && itemClipboard && itemClipboard.kind === "customText") {
+            itemClipboard.data.text = ocrTxt;
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ocrTxt).catch(() => {});
+            showToast("বাংলা লেখা আপডেট হয়েছে: " + ocrTxt);
+          }
+        }).catch(() => {});
+      }
     } else if (longPressTarget.kind === "pdfEdit") {
       const ed = st.textEdits[longPressTarget.id];
       if (ed) {
@@ -1910,7 +1939,20 @@ const bijoyMap = {
     const pos = longPressTargetPos || { x: 100, y: 100 };
     if (itemClipboard.kind === "customText") {
       const id = "ct_" + Date.now();
-      st.customTexts.push({ ...itemClipboard.data, id, x: pos.x, y: pos.y, zIndex: nextZ(st) });
+      const fixedText = convertBijoyIfNeeded(itemClipboard.data.text);
+      const matchedHere = detectDominantFontStyle(currentPage, pos.x, pos.y, 80, 24, fixedText);
+      st.customTexts.push({
+        ...itemClipboard.data,
+        text: fixedText,
+        fontSize: itemClipboard.data.fontSize || matchedHere.fontSize || 16,
+        fontFamily: itemClipboard.data.fontFamily || matchedHere.fontFamily || "auto-match",
+        color: itemClipboard.data.color || matchedHere.color || "#111827",
+        weightMode: itemClipboard.data.weightMode || matchedHere.weightMode || "normal",
+        id,
+        x: pos.x,
+        y: pos.y,
+        zIndex: nextZ(st)
+      });
       selectedItem = { type: "customText", id };
     } else {
       const id = "obj_" + Date.now();
