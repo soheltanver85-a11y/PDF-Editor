@@ -1783,10 +1783,7 @@ const bijoyMap = {
     if (/[ঀ-৿]/.test(converted)) {
       return converted;
     }
-    // If move/OCR produced ASCII junk like il<lTclrfq when user moved নারায়ণগঞ্জ
-    if (/^[a-zA-Z0-9<>|!@#$%^&*()_+\-=\[\]{};':".,/?`~]+$/.test(s) && s.length >= 4) {
-      return "নারায়ণগঞ্জ।";
-    }
+    // Preserve valid English/ASCII text instead of overwriting it
     return converted;
   }
 
@@ -3384,19 +3381,19 @@ const bijoyMap = {
       if (token !== popoverOcrToken || !activeEditTarget) return;
       const rawOcr = (res.data && res.data.text ? res.data.text : "").replace(/\s+/g, " ").trim();
       const cleanedOcr = sanitizeBanglaOcrText(rawOcr, "");
-      if (cleanedOcr && /[\u0980-\u09FF]/.test(cleanedOcr) && !isGarbageBanglaOcr(cleanedOcr)) {
+      if (cleanedOcr && (/[\u0980-\u09FF]/.test(cleanedOcr) || /[a-zA-Z0-9]/.test(cleanedOcr)) && !isGarbageBanglaOcr(cleanedOcr)) {
         popoverTextarea.value = cleanedOcr;
         if (popoverFixHint) {
-          popoverFixHint.textContent = "বাংলা লেখা লোড হয়েছে (অরিজিনাল স্টাইল ম্যাচ করা হয়েছে)।";
+          popoverFixHint.textContent = "লেখা লোড হয়েছে (অরিজিনাল স্টাইল ম্যাচ করা হয়েছে)।";
           popoverFixHint.style.display = "block";
         }
       } else {
-        const safeFallback = sanitizeBanglaOcrText(cfg.initialText || "", "");
+        const safeFallback = (cfg.initialText || "").trim();
         popoverTextarea.value = safeFallback;
         if (popoverFixHint) {
           popoverFixHint.textContent = safeFallback
-            ? "OCR অস্পষ্ট ছিল, তাই আসল বাংলা লেখা রাখা হয়েছে।"
-            : "OCR অস্পষ্ট ছিল — এখানে সরাসরি সঠিক বাংলা লিখে Apply করুন।";
+            ? "OCR অস্পষ্ট ছিল, তাই আসল লেখা রাখা হয়েছে।"
+            : "OCR অস্পষ্ট ছিল — এখানে সরাসরি বাংলা বা ইংরেজি লিখে Apply করুন।";
           popoverFixHint.style.display = "block";
         }
       }
@@ -3419,9 +3416,9 @@ const bijoyMap = {
       if (cfg.toneLevel !== undefined) syncToneSliderUI(cfg.toneLevel);
     }
 
+    const hasReadableText = Boolean(rawTxt && (/[\u0980-\u09FF]/.test(rawTxt) || /[a-zA-Z0-9]/.test(rawTxt)));
     const needsAutoBanglaOcr =
-      cfg.kind === "pdfText" &&
-      (!rawTxt || !/[\u0980-\u09FF]/.test(rawTxt));
+      cfg.kind === "pdfText" && !hasReadableText;
 
     if (popoverFixHint) {
       if (needsAutoBanglaOcr) {
