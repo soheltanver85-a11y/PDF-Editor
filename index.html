@@ -1055,21 +1055,22 @@
 
   .obj-action-bar {
     position: fixed;
-    left: 50%;
-    bottom: 16px;
-    transform: translateX(-50%);
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
     z-index: 72;
     display: none;
-    align-items: center;
-    gap: 5px;
-    flex-wrap: wrap;
-    justify-content: center;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
     background: rgba(15, 23, 42, 0.96);
     border: 1px solid var(--accent);
-    border-radius: 11px;
-    padding: 6px 8px;
+    border-radius: 12px;
+    padding: 8px;
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
-    max-width: 96vw;
+    width: 124px;
+    max-height: 82vh;
+    overflow-y: auto;
   }
   .obj-action-bar.visible { display: flex; }
   .obj-mini-btn {
@@ -1435,6 +1436,7 @@
 
   <div class="obj-action-bar" id="objActionBar">
     <span style="font-size:11px;color:#7dd3fc;font-weight:700;">Image Tool:</span>
+    <button class="obj-mini-btn" id="objEditTextBtn" type="button" style="background:rgba(56,189,248,0.22);border-color:#38bdf8;color:#e0f2fe;">Edit Text</button>
     <button class="obj-mini-btn" id="objCutoutBtn" type="button">BG Remove</button>
     <button class="obj-mini-btn" id="objEraseBtn" type="button">Erase Area</button>
     <button class="obj-mini-btn" id="objEditBtn" type="button">Edit / Filter</button>
@@ -3779,6 +3781,7 @@ const bijoyMap = {
   };
 
   const objActionBar = document.getElementById("objActionBar");
+  const objEditTextBtn = document.getElementById("objEditTextBtn");
   const objCutoutBtn = document.getElementById("objCutoutBtn");
   const objEraseBtn = document.getElementById("objEraseBtn");
   const objEditBtn = document.getElementById("objEditBtn");
@@ -3896,7 +3899,129 @@ const bijoyMap = {
     window.addEventListener("pointercancel", commitErase);
   }
 
-  if (objCutoutBtn) objCutoutBtn.addEventListener("click", async (e) => {
+  function sampleInkColorFromCanvas(canvas, x, y, w, h) {
+    try {
+      const ctx = canvas.getContext("2d");
+      const sx = Math.max(0, Math.min(canvas.width - 1, Math.floor(x)));
+      const sy = Math.max(0, Math.min(canvas.height - 1, Math.floor(y)));
+      const sw = Math.max(1, Math.min(canvas.width - sx, Math.ceil(w)));
+      const sh = Math.max(1, Math.min(canvas.height - sy, Math.ceil(h)));
+      const data = ctx.getImageData(sx, sy, sw, sh).data;
+      let rSum = 0, gSum = 0, bSum = 0, cnt = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 60) continue;
+        const lum = (data[i] + data[i + 1] + data[i + 2]) / 3;
+        if (lum < 150) {
+          rSum += data[i]; gSum += data[i + 1]; bSum += data[i + 2]; cnt++;
+        }
+      }
+      if (!cnt) return "#111827";
+      const toHex = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
+      return "#" + toHex(rSum / cnt) + toHex(gSum / cnt) + toHex(bSum / cnt);
+    } catch (_) {
+      return "#111827";
+    }
+  }
+
+  async function enableEditTextOnImageObject(obj) {
+    if (!obj || !obj.dataUrl) return;
+    if (!window.Tesseract) {
+      showToast("OCR লাইব্রেরি লোড হয়নি, একটু পরে চেষ্টা করুন।");
+      return;
+    }
+    const origLabel = objEditTextBtn ? objEditTextBtn.textContent : "Edit Text";
+    try {
+      if (objEditTextBtn) { objEditTextBtn.disabled = true; objEditTextBtn.textContent = "Scanning..."; }
+      showToast("কপি করা অংশের লেখা স্ক্যান করা হচ্ছে...", 3000);
+
+      const im = await loadImageElement(obj.dataUrl);
+      const work = document.createElement("canvas");
+      const scale = Math.max(1.5, Math.min(3, 1000 / Math.max(1, im.naturalWidth || obj.w)));
+      work.width = Math.max(64, Math.round((im.naturalWidth || obj.w) * scale));
+      work.height = Math.max(64, Math.round((im.naturalHeight || obj.h) * scale));
+      const wctx = work.getContext("2d");
+      wctx.fillStyle = "#ffffff";
+      wctx.fillRect(0, 0, work.width, work.height);
+      wctx.drawImage(im, 0, 0, work.width, work.height);
+
+      const res = await Tesseract.recognize(work.toDataURL("image/png"), "ben+eng", {
+        preserve_interword_spaces: "1"
+      });
+      const words = (res.data && Array.isArray(res.data.words)) ? res.data.words : [];
+      const lines = (res.data && Array.isArray(res.data.lines)) ? res.data.lines : [];
+      const blocks = (words.length ? words : lines).filter((b) => b && b.text && b.bbox && b.text.trim().length > 0);
+
+      if (!blocks.length) {
+        showToast("এই অংশে কোনো এডিটেবল লেখা পাওয়া যায়নি।");
+        return;
+      }
+
+      pushUndoSnapshot();
+      const st = getPageState(currentPage);
+      const bgSample = sampleTargetBackgroundColor(obj.x, obj.y, obj.w, obj.h);
+
+      // Mask original text regions inside the copied image box
+      const maskCanvas = document.createElement("canvas");
+      maskCanvas.width = im.naturalWidth || Math.max(1, Math.round(obj.w));
+      maskCanvas.height = im.naturalHeight || Math.max(1, Math.round(obj.h));
+      const mctx = maskCanvas.getContext("2d");
+      mctx.drawImage(im, 0, 0, maskCanvas.width, maskCanvas.height);
+
+      const sx = maskCanvas.width / work.width;
+      const sy = maskCanvas.height / work.height;
+      const px = obj.w / maskCanvas.width;
+      const py = obj.h / maskCanvas.height;
+
+      let added = 0;
+      for (const blk of blocks) {
+        const rawTxt = sanitizeBanglaOcrText(convertBijoyIfNeeded(blk.text), blk.text).trim();
+        if (!rawTxt) continue;
+        const bx0 = blk.bbox.x0 * sx;
+        const by0 = blk.bbox.y0 * sy;
+        const bw = Math.max(4, (blk.bbox.x1 - blk.bbox.x0) * sx);
+        const bh = Math.max(4, (blk.bbox.y1 - blk.bbox.y0) * sy);
+
+        const inkColor = sampleInkColorFromCanvas(work, blk.bbox.x0, blk.bbox.y0, blk.bbox.x1 - blk.bbox.x0, blk.bbox.y1 - blk.bbox.y0);
+        mctx.fillStyle = bgMatchEnabled ? bgSample.css : "#ffffff";
+        mctx.fillRect(bx0 - 1, by0 - 1, bw + 2, bh + 2);
+
+        const fontSize = Math.max(8, Math.min(96, Math.round(bh * py * 0.82)));
+        const id = "ct_" + Date.now() + "_" + added;
+        st.customTexts.push({
+          id,
+          text: rawTxt,
+          x: obj.x + bx0 * px,
+          y: obj.y + by0 * py,
+          fontSize,
+          fontFamily: "auto-match",
+          color: inkColor,
+          weightMode: "normal",
+          toneLevel: 100,
+          rotation: obj.rotation || 0,
+          zIndex: nextZ(st)
+        });
+        added++;
+      }
+
+      obj.dataUrl = maskCanvas.toDataURL("image/png");
+      matchedImageCache.clear();
+      renderOverlaysForPage(currentPage);
+      showToast(`${added}টি লেখা আলাদা এডিটেবল হয়েছে — যেকোনো লেখায় ক্লিক করে এডিট করুন।`, 3600);
+    } catch (err) {
+      showToast("টেক্সট স্ক্যান ব্যর্থ: " + (err && err.message ? err.message : err), 3200);
+    } finally {
+      if (objEditTextBtn) { objEditTextBtn.disabled = false; objEditTextBtn.textContent = origLabel; }
+    }
+  }
+
+  if (objEditTextBtn) objEditTextBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const obj = getActiveImageObject();
+    if (!obj) return;
+    enableEditTextOnImageObject(obj);
+  });
+
+    if (objCutoutBtn) objCutoutBtn.addEventListener("click", async (e) => {
     e.stopPropagation();
     const obj = getActiveImageObject(); if (!obj) return;
     pushUndoSnapshot();
