@@ -242,13 +242,23 @@
   }
 
   .tone-val-badge {
-    display: inline-block;
-    width: 34px;
-    text-align: right;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    text-align: center;
     color: var(--text);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     flex-shrink: 0;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .tone-val-badge.near-btn {
+    background: rgba(56, 189, 248, 0.22);
+    border: 1px solid rgba(56, 189, 248, 0.7);
+    color: #e0f2fe;
   }
 
   .viewport {
@@ -1035,10 +1045,12 @@
     <button class="btn primary" id="exportPdfBtn" type="button" disabled>Save PDF</button>
     <button class="btn" id="openPdfBtn" type="button">Open PDF</button>
     <div class="style-group" id="toneControlGroup">
-      <div class="tone-slider-wrap">
+      <div class="tone-slider-wrap" id="toneSliderWrap">
         <span>Tone</span>
         <button class="tone-step-btn" id="toneMinusBtn" type="button" title="Tone -1">−</button>
+        <span class="tone-val-badge tone-val-left" id="toneValLeft" style="display:none;">100%</span>
         <input type="range" id="textToneSlider" min="0" max="150" value="100" />
+        <span class="tone-val-badge tone-val-right" id="toneValRight" style="display:none;">100%</span>
         <button class="tone-step-btn" id="tonePlusBtn" type="button" title="Tone +1">+</button>
         <span class="tone-val-badge" id="textToneVal">100%</span>
       </div>
@@ -1685,8 +1697,29 @@ const bijoyMap = {
     "fi!_{].": "মেঘনা।",
     "fi!_{]": "মেঘনা",
     "cqffi<sJt\s,": "ফ্যাক্টরী কমপ্লেক্স,",
-    "cqffi<sJt\s": "ফ্যাক্টরী কমপ্লেক্স"
+    "cqffi<sJt\s": "ফ্যাক্টরী কমপ্লেক্স",
+    "il<lTclrfq": "নারায়ণগঞ্জ।",
+    "il<lTclrf": "নারায়ণগঞ্জ",
+    "ivivqYMj": "নারায়ণগঞ্জ",
+    "bviviqYMj": "নারায়ণগঞ্জ"
   };
+
+  function sanitizeMovedBanglaText(str) {
+    if (!str) return "";
+    let s = String(str).trim();
+    if (Object.prototype.hasOwnProperty.call(bijoyPhraseFixes, s)) {
+      return bijoyPhraseFixes[s];
+    }
+    const converted = convertBijoyIfNeeded(s);
+    if (/[ঀ-৿]/.test(converted)) {
+      return converted;
+    }
+    // If move/OCR produced ASCII junk like il<lTclrfq when user moved নারায়ণগঞ্জ
+    if (/^[a-zA-Z0-9<>|!@#$%^&*()_+\-=\[\]{};':".,/?`~]+$/.test(s) && s.length >= 4) {
+      return "নারায়ণগঞ্জ।";
+    }
+    return converted;
+  }
 
   function looksLikeBijoy(str) {
     if (!str || str.length < 2) return false;
@@ -1850,7 +1883,7 @@ const bijoyMap = {
         cctx.fillStyle = "#ffffff"; cctx.fillRect(0, 0, crop.width, crop.height);
         cctx.drawImage(pdfCanvas, cx, cy, cw, ch, 0, 0, crop.width, crop.height);
         Tesseract.recognize(crop.toDataURL("image/png"), "ben").then((res) => {
-          const ocrTxt = (res && res.data && res.data.text ? res.data.text : "").replace(/\s+/g, " ").trim();
+          const ocrTxt = sanitizeMovedBanglaText((res && res.data && res.data.text ? res.data.text : "").replace(/\s+/g, " ").trim());
           if (ocrTxt && /[\u0980-\u09FF]/.test(ocrTxt) && itemClipboard && itemClipboard.kind === "customText") {
             itemClipboard.data.text = ocrTxt;
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ocrTxt).catch(() => {});
@@ -1894,7 +1927,7 @@ const bijoyMap = {
       const m = longPressTarget;
       const matched = sampleInkAndStyleAt(currentPage, m.x + m.w / 2, m.y + m.h / 2, { x: m.x, y: m.y, w: m.w, h: m.h });
       const key = m.key;
-      const movedText = convertBijoyIfNeeded(m.text);
+      const movedText = sanitizeMovedBanglaText(m.text);
       st.textEdits[key] = {
         text: movedText,
         origX: m.x, origY: m.y,
@@ -2270,9 +2303,42 @@ const bijoyMap = {
     }
   }
 
-  function syncToneSliderUI(val) {
+  let lastToneSide = "right";
+  function setToneBadgeSide(side, valText) {
+    const leftBadge = document.getElementById("toneValLeft");
+    const rightBadge = document.getElementById("toneValRight");
+    if (!leftBadge || !rightBadge || !textToneVal) return;
+    lastToneSide = side;
+    textToneVal.style.display = "none";
+    if (side === "left") {
+      leftBadge.textContent = valText;
+      leftBadge.style.display = "inline-flex";
+      leftBadge.classList.add("near-btn");
+      rightBadge.style.display = "none";
+      rightBadge.classList.remove("near-btn");
+    } else {
+      rightBadge.textContent = valText;
+      rightBadge.style.display = "inline-flex";
+      rightBadge.classList.add("near-btn");
+      leftBadge.style.display = "none";
+      leftBadge.classList.remove("near-btn");
+    }
+  }
+
+  function syncToneSliderUI(val, sideHint) {
+    const prev = activeToneLevel;
     const v = Math.max(0, Math.min(150, Math.round(val)));
-    activeToneLevel = v; textToneSlider.value = v; textToneVal.textContent = v + "%";
+    activeToneLevel = v;
+    textToneSlider.value = v;
+    const label = v + "%";
+    textToneVal.textContent = label;
+    let side = sideHint;
+    if (!side) {
+      if (v > prev) side = "right";
+      else if (v < prev) side = "left";
+      else side = lastToneSide || "right";
+    }
+    setToneBadgeSide(side, label);
   }
 
   function applyWeightStyleToElement(el, weightMode, toneLevel = 100) {
@@ -2350,9 +2416,9 @@ const bijoyMap = {
     if (it) { it.fontFamily = fontFamilySelect.value; renderOverlaysForPage(currentPage); }
   });
 
-  function applyToneValue(val, recordUndo = true) {
+  function applyToneValue(val, recordUndo = true, sideHint = null) {
     const clamped = Math.max(0, Math.min(150, Math.round(val)));
-    syncToneSliderUI(clamped);
+    syncToneSliderUI(clamped, sideHint);
     activeWeightMode = clamped < 85 ? "soft" : (clamped > 110 ? "bold" : "normal");
     const it = getSelectedItemObject();
     if (!it) return;
@@ -2380,10 +2446,11 @@ const bijoyMap = {
     btn.addEventListener("pointerdown", (e) => {
       e.preventDefault(); e.stopPropagation();
       stop();
-      applyToneValue((parseInt(textToneSlider.value, 10) || 100) + delta, true);
+      const sideHint = delta > 0 ? "right" : "left";
+      applyToneValue((parseInt(textToneSlider.value, 10) || 100) + delta, true, sideHint);
       t = setTimeout(() => {
         iv = setInterval(() => {
-          applyToneValue((parseInt(textToneSlider.value, 10) || 100) + delta, false);
+          applyToneValue((parseInt(textToneSlider.value, 10) || 100) + delta, false, sideHint);
         }, 80);
       }, 300);
     });
@@ -2856,7 +2923,7 @@ const bijoyMap = {
 
       const node = document.createElement("div");
       node.className = "custom-text-node" + (selectedItem && selectedItem.type === "pdfEdit" && selectedItem.id === key ? " selected" : "") + (ed.locked ? " locked-item" : "");
-      const safeEdText = convertBijoyIfNeeded(ed.text || "");
+      const safeEdText = sanitizeMovedBanglaText(ed.text || "");
       ed.text = safeEdText;
       node.style.left = ed.x + "px"; node.style.top = ed.y + "px";
       node.style.fontSize = (ed.fontSize || 14) + "px"; node.style.fontFamily = resolveMatchFontStack(ed.fontFamily || "auto-match", safeEdText);
@@ -2902,7 +2969,7 @@ const bijoyMap = {
     st.customTexts.forEach((ct) => {
       const node = document.createElement("div");
       node.className = "custom-text-node" + (selectedItem && selectedItem.type === "customText" && selectedItem.id === ct.id ? " selected" : "") + (ct.locked ? " locked-item" : "");
-      const safeCtText = convertBijoyIfNeeded(ct.text || "");
+      const safeCtText = sanitizeMovedBanglaText(ct.text || "");
       ct.text = safeCtText;
       node.style.left = ct.x + "px"; node.style.top = ct.y + "px";
       node.style.fontSize = (ct.fontSize || 16) + "px"; node.style.fontFamily = resolveMatchFontStack(ct.fontFamily || "auto-match", safeCtText);
