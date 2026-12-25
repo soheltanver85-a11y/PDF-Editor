@@ -3218,27 +3218,50 @@ const bijoyMap = {
 
   let popoverOcrToken = 0;
 
+  function isGarbageBanglaOcr(str) {
+    if (!str) return true;
+    const s = String(str).trim();
+    if (!s) return true;
+    // Reject noise symbols
+    if (/[{}\[\]<>|~`^_\\]/.test(s)) return true;
+    // Reject repeated character/syllable loops like য়য়ষয়ডৎৎৎডৎ
+    if (/([\u0980-\u09FF])\1{2,}/.test(s)) return true;
+    const chars = Array.from(s.replace(/\s+/g, ""));
+    if (chars.length >= 5) {
+      const freq = {};
+      let maxFreq = 0;
+      for (const ch of chars) {
+        freq[ch] = (freq[ch] || 0) + 1;
+        if (freq[ch] > maxFreq) maxFreq = freq[ch];
+      }
+      if (maxFreq / chars.length >= 0.36) return true;
+    }
+    // Reject abnormally long single-click OCR strings
+    if (s.length > 55) return true;
+    return false;
+  }
+
   function sanitizeBanglaOcrText(raw, fallbackText) {
-    if (!raw) return fallbackText || "";
+    const fb = (fallbackText || "").trim();
+    if (!raw) return isGarbageBanglaOcr(fb) ? "" : fb;
     let s = String(raw).trim();
-    // Common OCR misreads on Bangla legal/office PDFs
     const fixes = [
       [/অনুমোদত/g, "অনুমোদিত"],
       [/অনুমোদিত\s*অনুমোদিত/g, "অনুমোদিত"],
       [/নারায়ণগঞ্জ/g, "নারায়ণগঞ্জ"],
-      [/বাৎসরিক/g, "বাৎসরিক"]
+      [/বাৎসরিক/g, "বাৎসরিক"],
+      [/মহান\s*বিজয়\s*দিবস/g, "মহান বিজয় দিবস"]
     ];
     for (const [re, rep] of fixes) s = s.replace(re, rep);
-    // Reject obvious noise strings like য়-{পভডরভংউ
-    if (/[{}\[\]<>|~`^_\\]/.test(s) || s.length > 40) {
-      if (fallbackText && /[\u0980-\u09FF]/.test(fallbackText)) return fallbackText;
+    if (isGarbageBanglaOcr(s)) {
+      return isGarbageBanglaOcr(fb) ? "" : fb;
     }
     const banglaOnly = s.match(/[\u0980-\u09FF\s।,()-]+/g);
     if (banglaOnly) {
       const joined = banglaOnly.join(" ").replace(/\s+/g, " ").trim();
-      if (joined.length >= 2) return joined;
+      if (joined.length >= 2 && !isGarbageBanglaOcr(joined)) return joined;
     }
-    return fallbackText || s;
+    return isGarbageBanglaOcr(fb) ? "" : fb;
   }
 
   async function autoPopulateBanglaOcrInPopover(cfg, token) {
@@ -3258,17 +3281,20 @@ const bijoyMap = {
       const res = await Tesseract.recognize(crop.toDataURL("image/png"), "ben+eng");
       if (token !== popoverOcrToken || !activeEditTarget) return;
       const rawOcr = (res.data && res.data.text ? res.data.text : "").replace(/\s+/g, " ").trim();
-      const cleanedOcr = sanitizeBanglaOcrText(rawOcr, cfg.initialText || "");
-      if (cleanedOcr && /[\u0980-\u09FF]/.test(cleanedOcr)) {
+      const cleanedOcr = sanitizeBanglaOcrText(rawOcr, "");
+      if (cleanedOcr && /[\u0980-\u09FF]/.test(cleanedOcr) && !isGarbageBanglaOcr(cleanedOcr)) {
         popoverTextarea.value = cleanedOcr;
         if (popoverFixHint) {
           popoverFixHint.textContent = "বাংলা লেখা লোড হয়েছে (অরিজিনাল স্টাইল ম্যাচ করা হয়েছে)।";
           popoverFixHint.style.display = "block";
         }
-      } else if (cfg.initialText && /[\u0980-\u09FF]/.test(cfg.initialText)) {
-        popoverTextarea.value = cfg.initialText;
+      } else {
+        const safeFallback = sanitizeBanglaOcrText(cfg.initialText || "", "");
+        popoverTextarea.value = safeFallback;
         if (popoverFixHint) {
-          popoverFixHint.textContent = "OCR অস্পষ্ট ছিল, তাই আসল বাংলা লেখা রাখা হয়েছে।";
+          popoverFixHint.textContent = safeFallback
+            ? "OCR অস্পষ্ট ছিল, তাই আসল বাংলা লেখা রাখা হয়েছে।"
+            : "OCR অস্পষ্ট ছিল — এখানে সরাসরি সঠিক বাংলা লিখে Apply করুন।";
           popoverFixHint.style.display = "block";
         }
       }
