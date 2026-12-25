@@ -353,11 +353,11 @@
     background: #0369a1;
   }
   .size-val-input {
-    width: 34px;
+    width: 48px;
     background: transparent;
     border: none;
     color: #f8fafc;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 800;
     text-align: center;
     outline: none;
@@ -1294,7 +1294,7 @@
     <div class="size-stepper-wrap" id="sizeStepperWrap">
       <span>Size</span>
       <button class="size-step-btn" id="sizeMinusBtn" type="button" title="Size -1">−</button>
-      <input class="size-val-input" type="number" id="textSizeInput" min="6" max="160" value="16" />
+      <input class="size-val-input" type="text" inputmode="numeric" id="textSizeInput" value="100%" title="Text Size (%) — Manual or +/-" />
       <button class="size-step-btn" id="sizePlusBtn" type="button" title="Size +1">+</button>
     </div>
   </div>
@@ -2670,19 +2670,91 @@ const bijoyMap = {
   bindToneStep(toneMinusBtn, -1);
   bindToneStep(tonePlusBtn, 1);
 
-  function applyFontSizeInstant(newSize, recordUndo = true) {
-    const sz = Math.max(6, Math.min(160, Math.round(newSize)));
-    textSizeInput.value = sz;
+  function ensureBaseFontSize(item, fallbackPx = 16) {
+    if (!item) return fallbackPx;
+    const cur = Math.max(6, Math.min(160, Number(item.fontSize) || fallbackPx));
+    if (!item.baseFontSize || !Number.isFinite(Number(item.baseFontSize))) {
+      item.baseFontSize = cur;
+    }
+    return Math.max(6, Math.min(160, Number(item.baseFontSize)));
+  }
+
+  function getItemSizePercent(item, fallbackPx = 16) {
+    if (!item) return 100;
+    const base = ensureBaseFontSize(item, fallbackPx);
+    const cur = Math.max(6, Math.min(160, Number(item.fontSize) || base));
+    return Math.max(25, Math.min(400, Math.round((cur / base) * 100)));
+  }
+
+  function parseSizePercentInput(rawVal, fallbackPct = 100) {
+    const cleaned = String(rawVal || "").replace(/[^0-9.]/g, "");
+    if (!cleaned) return fallbackPct;
+    const n = parseFloat(cleaned);
+    if (!Number.isFinite(n)) return fallbackPct;
+    return Math.max(25, Math.min(400, Math.round(n)));
+  }
+
+  function syncSizePercentUI(pct) {
+    const clamped = Math.max(25, Math.min(400, Math.round(pct)));
+    if (textSizeInput) textSizeInput.value = clamped + "%";
+  }
+
+  function applySizePercentToItem(item, pct, recordUndo = true) {
+    const clampedPct = Math.max(25, Math.min(400, Math.round(pct)));
+    syncSizePercentUI(clampedPct);
+    if (!item) return;
+    const base = ensureBaseFontSize(item, Number(item.fontSize) || 16);
+    const nextPx = Math.max(6, Math.min(160, Math.round((base * clampedPct) / 100)));
+    if (item.fontSize === nextPx) return;
+    if (recordUndo) pushUndoSnapshot();
+    item.fontSize = nextPx;
+    renderOverlaysForPage(currentPage);
+  }
+
+  function applyFontSizeInstant(newSizeOrPct, recordUndo = true, isPercent = true) {
     const it = getSelectedItemObject();
+    if (isPercent) {
+      const pct = parseSizePercentInput(newSizeOrPct, it ? getItemSizePercent(it) : 100);
+      if (it) {
+        applySizePercentToItem(it, pct, recordUndo);
+      } else {
+        syncSizePercentUI(pct);
+      }
+      return;
+    }
+    const sz = Math.max(6, Math.min(160, Math.round(newSizeOrPct)));
     if (it) {
       if (recordUndo) pushUndoSnapshot();
       it.fontSize = sz;
+      const pct = getItemSizePercent(it);
+      syncSizePercentUI(pct);
       renderOverlaysForPage(currentPage);
+    } else {
+      syncSizePercentUI(100);
     }
   }
 
+  textSizeInput.addEventListener("focus", () => {
+    const it = getSelectedItemObject();
+    const pct = it ? getItemSizePercent(it) : parseSizePercentInput(textSizeInput.value, 100);
+    textSizeInput.value = String(pct);
+    try { textSizeInput.select(); } catch (_) {}
+  });
   textSizeInput.addEventListener("change", () => {
-    applyFontSizeInstant(parseInt(textSizeInput.value, 10) || 16, true);
+    const it = getSelectedItemObject();
+    const pct = parseSizePercentInput(textSizeInput.value, it ? getItemSizePercent(it) : 100);
+    applyFontSizeInstant(pct, true, true);
+  });
+  textSizeInput.addEventListener("blur", () => {
+    const it = getSelectedItemObject();
+    const pct = parseSizePercentInput(textSizeInput.value, it ? getItemSizePercent(it) : 100);
+    applyFontSizeInstant(pct, true, true);
+  });
+  textSizeInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      textSizeInput.blur();
+    }
   });
 
   const sizeMinusBtn = document.getElementById("sizeMinusBtn");
@@ -2694,12 +2766,14 @@ const bijoyMap = {
     btn.addEventListener("pointerdown", (e) => {
       e.preventDefault(); e.stopPropagation();
       stop();
-      const cur = parseInt(textSizeInput.value, 10) || 16;
-      applyFontSizeInstant(cur + delta, true);
+      const it = getSelectedItemObject();
+      const curPct = it ? getItemSizePercent(it) : parseSizePercentInput(textSizeInput.value, 100);
+      applyFontSizeInstant(curPct + delta, true, true);
       t = setTimeout(() => {
         iv = setInterval(() => {
-          const curNow = parseInt(textSizeInput.value, 10) || 16;
-          applyFontSizeInstant(curNow + delta, false);
+          const itNow = getSelectedItemObject();
+          const curNow = itNow ? getItemSizePercent(itNow) : parseSizePercentInput(textSizeInput.value, 100);
+          applyFontSizeInstant(curNow + delta, false, true);
         }, 85);
       }, 300);
     });
@@ -2707,8 +2781,8 @@ const bijoyMap = {
     btn.addEventListener("pointercancel", stop);
     btn.addEventListener("pointerleave", stop);
   }
-  bindSizeStep(sizeMinusBtn, -1);
-  bindSizeStep(sizePlusBtn, 1);
+  bindSizeStep(sizeMinusBtn, -2);
+  bindSizeStep(sizePlusBtn, 2);
 
   textColorInput.addEventListener("input", () => {
     const it = getSelectedItemObject();
@@ -3087,6 +3161,12 @@ const bijoyMap = {
       const existingEdit = st.textEdits[info.key];
       const matched = sampleInkAndStyleAt(currentPage, info.x + info.w / 2, info.y + info.h / 2, { x: info.x, y: info.y, w: info.w, h: info.h });
       if (stylePickerArmed) { applyMatchedStyleEverywhere(matched); setStylePickerArmed(false); return; }
+      if (existingEdit) {
+        ensureBaseFontSize(existingEdit, info.fontSize || existingEdit.fontSize || 14);
+        syncSizePercentUI(getItemSizePercent(existingEdit));
+      } else {
+        syncSizePercentUI(100);
+      }
       const initialTxt = existingEdit ? existingEdit.text : info.text;
       openTextPopover({
         kind: "pdfText",
@@ -3192,7 +3272,7 @@ const bijoyMap = {
         isLocked: () => Boolean(ed.locked),
         onSelect: () => {
           selectedItem = { type: "pdfEdit", id: key };
-          textSizeInput.value = ed.fontSize || 14; textColorInput.value = ed.color || "#111827";
+          ensureBaseFontSize(ed, ed.fontSize || 14); syncSizePercentUI(getItemSizePercent(ed)); textColorInput.value = ed.color || "#111827";
           fontFamilySelect.value = ed.fontFamily || "sans-serif";
           syncToneSliderUI(ed.toneLevel !== undefined ? ed.toneLevel : 100);
           renderOverlaysForPage(currentPage); showCornerDock("item");
@@ -3239,7 +3319,7 @@ const bijoyMap = {
         isLocked: () => Boolean(ct.locked),
         onSelect: () => {
           selectedItem = { type: "customText", id: ct.id };
-          textSizeInput.value = ct.fontSize || 16; textColorInput.value = ct.color || "#111827";
+          ensureBaseFontSize(ct, ct.fontSize || 16); syncSizePercentUI(getItemSizePercent(ct)); textColorInput.value = ct.color || "#111827";
           fontFamilySelect.value = ct.fontFamily || "sans-serif";
           syncToneSliderUI(ct.toneLevel !== undefined ? ct.toneLevel : 100);
           renderOverlaysForPage(currentPage); showCornerDock("item");
@@ -3382,7 +3462,7 @@ const bijoyMap = {
       const startY = e.clientY, origSize = ct.fontSize;
       const onMove = (ev) => {
         ct.fontSize = Math.max(6, Math.min(160, Math.round(origSize + ((ev.clientY - startY) / zoomFactor) * 0.4)));
-        node.style.fontSize = ct.fontSize + "px"; textSizeInput.value = ct.fontSize;
+        node.style.fontSize = ct.fontSize + "px"; syncSizePercentUI(getItemSizePercent(ct));
       };
       const onUp = () => { window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); };
       window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", onUp);
@@ -3559,7 +3639,7 @@ const bijoyMap = {
 
     // Immediately sync UI controls to matched original style when editing existing PDF text
     if (cfg.kind === "pdfText") {
-      if (cfg.fontSize) textSizeInput.value = Math.round(cfg.fontSize);
+      if (cfg.fontSize) { const baseRef = cfg.baseFontSize || cfg.fontSize; syncSizePercentUI(Math.round((cfg.fontSize / Math.max(6, baseRef)) * 100)); }
       if (cfg.color) textColorInput.value = cfg.color;
       if (cfg.fontFamily) fontFamilySelect.value = cfg.fontFamily;
       if (cfg.weightMode) activeWeightMode = cfg.weightMode;
@@ -4416,7 +4496,7 @@ const bijoyMap = {
       if (Array.from(fontFamilySelect.options).some((o) => o.value === refStyle.fontFamily)) {
         fontFamilySelect.value = refStyle.fontFamily;
       }
-      textSizeInput.value = refStyle.fontSize;
+      syncSizePercentUI(100);
       activeWeightMode = refStyle.weightMode;
       syncToneSliderUI(refStyle.toneLevel);
 
