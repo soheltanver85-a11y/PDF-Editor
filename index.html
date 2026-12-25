@@ -597,7 +597,7 @@
 
   .corner-action-dock {
     position: fixed;
-    top: 46px;
+    top: 86px;
     right: 10px;
     z-index: 68;
     display: none;
@@ -608,7 +608,11 @@
     border-radius: 9px;
     padding: 4px 6px;
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+    max-width: calc(100vw - 16px);
+    overflow-x: auto;
+    scrollbar-width: none;
   }
+  .corner-action-dock::-webkit-scrollbar { display: none; }
   .corner-action-dock.visible { display: inline-flex; }
   .mini-btn {
     padding: 3px 7px;
@@ -2778,6 +2782,11 @@ const bijoyMap = {
       miniUploadBtn.style.display = isObj ? "inline-block" : "none";
       miniDownloadBtn.style.display = isObj ? "inline-block" : "none";
       miniDeleteBtn.style.display = selectedItem ? "inline-block" : "none";
+    }
+    const tsBar = document.getElementById("toneSizeBar");
+    if (tsBar) {
+      const rect = tsBar.getBoundingClientRect();
+      cornerActionDock.style.top = Math.round(rect.bottom + 6) + "px";
     }
     cornerActionDock.classList.add("visible");
     syncNudgePadVisibility();
