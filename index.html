@@ -1294,7 +1294,7 @@
     <div class="size-stepper-wrap" id="sizeStepperWrap">
       <span>Size</span>
       <button class="size-step-btn" id="sizeMinusBtn" type="button" title="Size -1">−</button>
-      <input class="size-val-input" type="text" inputmode="numeric" id="textSizeInput" value="100%" title="Text Size (%) — Manual or +/-" />
+      <input class="size-val-input" type="text" inputmode="numeric" id="textSizeInput" value="100%" title="Text Size (%) — 0% to Unlimited (Manual or +/-)" />
       <button class="size-step-btn" id="sizePlusBtn" type="button" title="Size +1">+</button>
     </div>
   </div>
@@ -2682,8 +2682,8 @@ const bijoyMap = {
   function getItemSizePercent(item, fallbackPx = 16) {
     if (!item) return 100;
     const base = ensureBaseFontSize(item, fallbackPx);
-    const cur = Math.max(6, Math.min(160, Number(item.fontSize) || base));
-    return Math.max(25, Math.min(400, Math.round((cur / base) * 100)));
+    const cur = Math.max(0, Number(item.fontSize) ?? base);
+    return Math.max(0, Math.round((cur / base) * 100));
   }
 
   function parseSizePercentInput(rawVal, fallbackPct = 100) {
@@ -2691,20 +2691,20 @@ const bijoyMap = {
     if (!cleaned) return fallbackPct;
     const n = parseFloat(cleaned);
     if (!Number.isFinite(n)) return fallbackPct;
-    return Math.max(25, Math.min(400, Math.round(n)));
+    return Math.max(0, Math.round(n));
   }
 
   function syncSizePercentUI(pct) {
-    const clamped = Math.max(25, Math.min(400, Math.round(pct)));
+    const clamped = Math.max(0, Math.round(Number(pct) || 0));
     if (textSizeInput) textSizeInput.value = clamped + "%";
   }
 
   function applySizePercentToItem(item, pct, recordUndo = true) {
-    const clampedPct = Math.max(25, Math.min(400, Math.round(pct)));
+    const clampedPct = Math.max(0, Math.round(Number(pct) || 0));
     syncSizePercentUI(clampedPct);
     if (!item) return;
     const base = ensureBaseFontSize(item, Number(item.fontSize) || 16);
-    const nextPx = Math.max(6, Math.min(160, Math.round((base * clampedPct) / 100)));
+    const nextPx = Math.max(0, Math.round((base * clampedPct) / 100));
     if (item.fontSize === nextPx) return;
     if (recordUndo) pushUndoSnapshot();
     item.fontSize = nextPx;
@@ -2722,7 +2722,7 @@ const bijoyMap = {
       }
       return;
     }
-    const sz = Math.max(6, Math.min(160, Math.round(newSizeOrPct)));
+    const sz = Math.max(0, Math.round(newSizeOrPct));
     if (it) {
       if (recordUndo) pushUndoSnapshot();
       it.fontSize = sz;
@@ -2781,8 +2781,8 @@ const bijoyMap = {
     btn.addEventListener("pointercancel", stop);
     btn.addEventListener("pointerleave", stop);
   }
-  bindSizeStep(sizeMinusBtn, -2);
-  bindSizeStep(sizePlusBtn, 2);
+  bindSizeStep(sizeMinusBtn, -1);
+  bindSizeStep(sizePlusBtn, 1);
 
   textColorInput.addEventListener("input", () => {
     const it = getSelectedItemObject();
