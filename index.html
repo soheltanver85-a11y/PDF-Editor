@@ -1100,6 +1100,34 @@
   .float-item.erasing-obj .resize-handle,
   .float-item.erasing-obj .rotate-handle,
   .float-item.erasing-obj .quick-del-badge { display: none !important; }
+  .inline-edit-overlay {
+    position: absolute;
+    z-index: 40;
+    pointer-events: auto;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    background: transparent;
+    border: none;
+    outline: 1px dashed rgba(56, 189, 248, 0.55);
+    border-radius: 2px;
+  }
+  .inline-edit-input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    white-space: pre;
+    overflow: visible;
+    caret-color: currentColor;
+    letter-spacing: inherit;
+    font-kerning: normal;
+    text-rendering: optimizeLegibility;
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
@@ -1449,8 +1477,7 @@
       </div>
     </div>
   </div>
-
-  <div class="toast" id="toast"></div>
+<div class="toast" id="toast"></div>
 </div>
 
 <script id="pdfjs-script" src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -3017,7 +3044,7 @@ const bijoyMap = {
       cover.style.left = ((ed.origX !== undefined ? ed.origX : ed.x) - 1) + "px";
       cover.style.top = ((ed.origY !== undefined ? ed.origY : ed.y) - 1) + "px";
       cover.style.width = (ed.w + 4) + "px"; cover.style.height = (ed.h + 3) + "px";
-      cover.style.background = bgMatchEnabled ? sampleTargetBackgroundColor(ed.origX || ed.x, ed.origY || ed.y, ed.w, ed.h).css : "#ffffff";
+      cover.style.background = ed.bgColor || (bgMatchEnabled ? sampleTargetBackgroundColor(ed.origX || ed.x, ed.origY || ed.y, ed.w, ed.h).css : "#ffffff");
       patchLayer.appendChild(cover);
 
       const node = document.createElement("div");
@@ -3033,6 +3060,7 @@ const bijoyMap = {
       node.style.transform = `rotate(${ed.rotation || 0}deg)`;
       node.style.zIndex = ed.zIndex || 14;
       applyWeightStyleToElement(node, ed.weightMode || "normal", ed.toneLevel !== undefined ? ed.toneLevel : 100);
+      if (ed.strike) node.style.textDecoration = 'line-through';
       node.textContent = safeEdText;
       const mb = document.createElement("div"); mb.className = "move-badge"; mb.textContent = "✥ Move"; node.appendChild(mb);
       const rotH = document.createElement("div"); rotH.className = "rotate-handle"; rotH.textContent = "↻"; attachRotateHandle(rotH, ed, node); node.appendChild(rotH);
@@ -3078,6 +3106,7 @@ const bijoyMap = {
       node.style.textRendering = "optimizeLegibility";
       node.style.transform = `rotate(${ct.rotation || 0}deg)`; node.style.zIndex = ct.zIndex || 15;
       applyWeightStyleToElement(node, ct.weightMode || "normal", ct.toneLevel !== undefined ? ct.toneLevel : 100);
+      if (ct.strike) node.style.textDecoration = 'line-through';
       node.textContent = safeCtText;
 
       const mb = document.createElement("div"); mb.className = "move-badge"; mb.textContent = "✥ Move"; node.appendChild(mb);
@@ -4171,6 +4200,184 @@ const bijoyMap = {
       runUnifyStyle(true);
     });
   }
+
+
+  // =========================================================================
+  // Seamless In-Place Inline Text Editor (Auto-matched to existing text)
+  // =========================================================================
+  let activeInlineSession = null;
+
+  function closeInlineEditor(commit = true) {
+    if (!activeInlineSession) return;
+    const sess = activeInlineSession;
+    activeInlineSession = null;
+    if (sess.overlay && sess.overlay.parentNode) sess.overlay.parentNode.removeChild(sess.overlay);
+    if (!commit) return;
+
+    const val = sess.input.value;
+    pushUndoSnapshot();
+    const st = getPageState(currentPage);
+    const cfg = sess.cfg;
+    const bgSample = sampleTargetBackgroundColor(
+      (cfg.x || 0) - 1,
+      (cfg.y || 0) - 1,
+      Math.max(24, (cfg.w || 60) + 12),
+      Math.max(16, (cfg.h || 20) + 4)
+    );
+
+    if (cfg.kind === "pdfText") {
+      const prev = st.textEdits[cfg.key] || {};
+      st.textEdits[cfg.key] = {
+        text: val,
+        origX: prev.origX !== undefined ? prev.origX : cfg.x,
+        origY: prev.origY !== undefined ? prev.origY : cfg.y,
+        x: prev.x !== undefined ? prev.x : cfg.x,
+        y: prev.y !== undefined ? prev.y : cfg.y,
+        w: Math.max(cfg.w || 24, (val.length * (sess.fontSize || 14) * 0.56)),
+        h: cfg.h || Math.max(14, (sess.fontSize || 14) * 1.15),
+        bgColor: bgMatchEnabled ? bgSample.css : "#ffffff",
+        fontSize: sess.fontSize,
+        fontFamily: sess.fontFamily,
+        color: sess.color,
+        weightMode: sess.weightMode,
+        toneLevel: sess.toneLevel,
+        rotation: prev.rotation || 0,
+        locked: Boolean(prev.locked),
+        zIndex: nextZ(st)
+      };
+      selectedItem = { type: "pdfEdit", id: cfg.key };
+    } else if (cfg.kind === "customText") {
+      const ct = st.customTexts.find((x) => x.id === cfg.id);
+      if (ct) {
+        ct.text = val;
+        ct.fontSize = sess.fontSize;
+        ct.fontFamily = sess.fontFamily;
+        ct.color = sess.color;
+        ct.weightMode = sess.weightMode;
+        ct.toneLevel = sess.toneLevel;
+      }
+    } else if (cfg.kind === "newSpotText" && val.trim()) {
+      const id = "ct_" + Date.now();
+      st.customTexts.push({
+        id,
+        text: val,
+        x: cfg.x,
+        y: cfg.y,
+        fontSize: sess.fontSize,
+        fontFamily: sess.fontFamily,
+        color: sess.color,
+        weightMode: sess.weightMode,
+        toneLevel: sess.toneLevel,
+        rotation: 0,
+        zIndex: nextZ(st)
+      });
+      selectedItem = { type: "customText", id };
+      writeAnywhereArmed = false;
+      writeSpotBtn.classList.remove("active");
+    }
+    renderOverlaysForPage(currentPage);
+    if (selectedItem) showCornerDock("item");
+  }
+
+  function openInlineEditor(cfg) {
+    closeInlineEditor(false);
+    closeTextPopover();
+    hideLpMenu();
+
+    const matched = detectDominantFontStyle(
+      currentPage,
+      cfg.x || 0,
+      cfg.y || 0,
+      cfg.w || 40,
+      cfg.h || 18,
+      cfg.initialText || ""
+    );
+    const bgSample = sampleTargetBackgroundColor(
+      (cfg.x || 0) - 2,
+      (cfg.y || 0) - 2,
+      Math.max(30, (cfg.w || 60) + 12),
+      Math.max(16, (cfg.h || 20) + 6)
+    );
+
+    const fontSize = Math.round(cfg.fontSize || matched.fontSize || 14);
+    const fontFamily = cfg.fontFamily || matched.fontFamily || "auto-match";
+    const color = cfg.color || matched.color || "#111827";
+    const weightMode = cfg.weightMode || matched.weightMode || "normal";
+    const toneLevel = cfg.toneLevel !== undefined ? cfg.toneLevel : (matched.toneLevel !== undefined ? matched.toneLevel : 100);
+    const initialText = convertBijoyIfNeeded(cfg.initialText || "");
+
+    const overlay = document.createElement("div");
+    overlay.className = "inline-edit-overlay";
+    const left = Math.max(0, cfg.x || 0);
+    const top = Math.max(0, cfg.y || 0);
+    const minW = Math.max((cfg.w || 40) + 12, Math.ceil(initialText.length * fontSize * 0.58) + 16, 60);
+    const height = Math.max(cfg.h || 18, Math.ceil(fontSize * 1.18));
+
+    overlay.style.left = left + "px";
+    overlay.style.top = top + "px";
+    overlay.style.minWidth = minW + "px";
+    overlay.style.height = height + "px";
+    overlay.style.background = bgMatchEnabled ? bgSample.css : "#ffffff";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "inline-edit-input";
+    input.value = initialText;
+    input.style.fontSize = fontSize + "px";
+    input.style.fontFamily = resolveMatchFontStack(fontFamily, initialText);
+    input.style.color = color;
+    input.style.lineHeight = "1.15";
+    input.style.minWidth = minW + "px";
+    applyWeightStyleToElement(input, weightMode, toneLevel);
+
+    overlay.appendChild(input);
+    objectLayer.appendChild(overlay);
+
+    activeInlineSession = {
+      cfg,
+      overlay,
+      input,
+      fontSize,
+      fontFamily,
+      color,
+      weightMode,
+      toneLevel
+    };
+
+    const syncWidth = () => {
+      if (!activeInlineSession) return;
+      const neededW = Math.max(minW, Math.ceil(input.value.length * fontSize * 0.6) + 20);
+      overlay.style.width = neededW + "px";
+    };
+
+    input.addEventListener("input", syncWidth);
+    input.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") { ev.preventDefault(); closeInlineEditor(true); }
+      if (ev.key === "Escape") { ev.preventDefault(); closeInlineEditor(false); }
+    });
+    input.addEventListener("blur", () => {
+      setTimeout(() => {
+        if (activeInlineSession && activeInlineSession.input === input) {
+          closeInlineEditor(true);
+        }
+      }, 120);
+    });
+
+    setTimeout(() => {
+      input.focus();
+      const len = input.value.length;
+      try { input.setSelectionRange(len, len); } catch (_) {}
+    }, 20);
+  }
+
+  const __origOpenTextPopover = openTextPopover;
+  openTextPopover = function(cfg) {
+    if (cfg && (cfg.kind === "pdfText" || cfg.kind === "customText" || cfg.kind === "newSpotText")) {
+      openInlineEditor(cfg);
+      return;
+    }
+    return __origOpenTextPopover(cfg);
+  };
 
   ensureLibraries().catch(() => {});
 
