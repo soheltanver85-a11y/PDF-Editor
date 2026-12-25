@@ -3218,6 +3218,29 @@ const bijoyMap = {
 
   let popoverOcrToken = 0;
 
+  function sanitizeBanglaOcrText(raw, fallbackText) {
+    if (!raw) return fallbackText || "";
+    let s = String(raw).trim();
+    // Common OCR misreads on Bangla legal/office PDFs
+    const fixes = [
+      [/অনুমোদত/g, "অনুমোদিত"],
+      [/অনুমোদিত\s*অনুমোদিত/g, "অনুমোদিত"],
+      [/নারায়ণগঞ্জ/g, "নারায়ণগঞ্জ"],
+      [/বাৎসরিক/g, "বাৎসরিক"]
+    ];
+    for (const [re, rep] of fixes) s = s.replace(re, rep);
+    // Reject obvious noise strings like য়-{পভডরভংউ
+    if (/[{}\[\]<>|~`^_\\]/.test(s) || s.length > 40) {
+      if (fallbackText && /[\u0980-\u09FF]/.test(fallbackText)) return fallbackText;
+    }
+    const banglaOnly = s.match(/[\u0980-\u09FF\s।,()-]+/g);
+    if (banglaOnly) {
+      const joined = banglaOnly.join(" ").replace(/\s+/g, " ").trim();
+      if (joined.length >= 2) return joined;
+    }
+    return fallbackText || s;
+  }
+
   async function autoPopulateBanglaOcrInPopover(cfg, token) {
     if (!window.Tesseract || !pdfCanvas) return;
     const x = Math.max(0, Math.floor((cfg.x || 0) - 8));
@@ -3234,11 +3257,18 @@ const bijoyMap = {
       cctx.drawImage(pdfCanvas, x, y, w, h, 0, 0, crop.width, crop.height);
       const res = await Tesseract.recognize(crop.toDataURL("image/png"), "ben+eng");
       if (token !== popoverOcrToken || !activeEditTarget) return;
-      const txt = (res.data && res.data.text ? res.data.text : "").replace(/\s+/g, " ").trim();
-      if (txt) {
-        popoverTextarea.value = txt;
+      const rawOcr = (res.data && res.data.text ? res.data.text : "").replace(/\s+/g, " ").trim();
+      const cleanedOcr = sanitizeBanglaOcrText(rawOcr, cfg.initialText || "");
+      if (cleanedOcr && /[\u0980-\u09FF]/.test(cleanedOcr)) {
+        popoverTextarea.value = cleanedOcr;
         if (popoverFixHint) {
           popoverFixHint.textContent = "বাংলা লেখা লোড হয়েছে (অরিজিনাল স্টাইল ম্যাচ করা হয়েছে)।";
+          popoverFixHint.style.display = "block";
+        }
+      } else if (cfg.initialText && /[\u0980-\u09FF]/.test(cfg.initialText)) {
+        popoverTextarea.value = cfg.initialText;
+        if (popoverFixHint) {
+          popoverFixHint.textContent = "OCR অস্পষ্ট ছিল, তাই আসল বাংলা লেখা রাখা হয়েছে।";
           popoverFixHint.style.display = "block";
         }
       }
@@ -3249,7 +3279,7 @@ const bijoyMap = {
     activeEditTarget = cfg;
     const token = ++popoverOcrToken;
     popoverTitle.textContent = cfg.kind === "newSpotText" ? "Write Text (Auto Match)" : "Edit Text (Original Style Matched)";
-    const rawTxt = convertBijoyIfNeeded(cfg.initialText || "");
+    const rawTxt = sanitizeBanglaOcrText(convertBijoyIfNeeded(cfg.initialText || ""), cfg.initialText || "");
     popoverTextarea.value = rawTxt;
 
     // Immediately sync UI controls to matched original style when editing existing PDF text
@@ -3537,7 +3567,7 @@ const bijoyMap = {
     let added = 0;
 
     function pushWordSpan(wordTxt, bx0, by0, bx1, by1, tagIdx) {
-      const cleanWord = convertBijoyIfNeeded(String(wordTxt || "").replace(/[|~`^_\<>]/g, " ").trim());
+      const cleanWord = sanitizeBanglaOcrText(convertBijoyIfNeeded(String(wordTxt || "").replace(/[|~`^_\<>{}\[\]]/g, " ").trim()), "");
       if (!cleanWord) return;
       const x = Math.max(0, Math.round(bx0 * scaleX));
       const y = Math.max(0, Math.round(by0 * scaleY));
