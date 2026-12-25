@@ -58,48 +58,55 @@
   .topbar::-webkit-scrollbar { display: none; }
 
   .sub-topbar {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
     align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding: 8px 12px;
+    gap: 6px;
+    padding: 5px 6px;
+    width: 100%;
     background: #152033;
     border-bottom: 1px solid var(--border);
-    overflow-x: auto;
-    scrollbar-width: none;
     z-index: 29;
     flex-shrink: 0;
   }
   .sub-topbar::-webkit-scrollbar { display: none; }
   .sub-topbar .tone-slider-wrap,
   .sub-topbar .size-stepper-wrap {
-    padding: 5px 10px;
-    gap: 7px;
-    font-size: 13px;
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+    padding: 3px 6px;
+    gap: 3px;
+    font-size: 10.5px;
     font-weight: 700;
   }
   .sub-topbar .tone-step-btn,
   .sub-topbar .size-step-btn {
-    width: 28px;
-    height: 28px;
-    font-size: 17px;
+    width: 20px;
+    height: 20px;
+    font-size: 13px;
+    flex-shrink: 0;
   }
   .sub-topbar .tone-slider-wrap input[type="range"] {
-    width: 112px;
-    height: 6px;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 36px;
+    height: 4px;
   }
   .sub-topbar .tone-slider-wrap input[type="range"]::-webkit-slider-thumb {
-    width: 18px;
-    height: 18px;
+    width: 13px;
+    height: 13px;
   }
   .sub-topbar .tone-val-badge {
-    min-width: 44px;
-    font-size: 12.5px;
-    padding: 2px 7px;
+    min-width: 34px;
+    font-size: 10px;
+    padding: 1px 4px;
+    flex-shrink: 0;
   }
   .sub-topbar .size-val-input {
-    width: 42px;
-    font-size: 14px;
+    width: 28px;
+    font-size: 11px;
+    flex-shrink: 0;
   }
 
   .brand {
