@@ -1127,7 +1127,7 @@
         <input class="size-val-input" type="number" id="textSizeInput" min="6" max="160" value="16" />
         <button class="size-step-btn" id="sizePlusBtn" type="button" title="Size +1">+</button>
       </div>
-      <button class="btn unify-btn" id="unifyStyleBtn" type="button" title="বর্তমান পেজের সব লেখার কালার, ফন্ট ও টোন একরকম করুন (Long-press: সব পেজ)">Unify Style</button>
+      <button class="btn unify-btn" id="unifyStyleBtn" type="button" title="পুরো PDF স্ক্যান করে সব পেজের লেখার কালার, ফন্ট, সাইজ ও টোন একরকম করুন (Long-press: শুধু বর্তমান পেজ)">Unify Style</button>
     </div>
     <button class="btn scanner-btn" id="openScannerBtn" type="button">Scanner</button>
     <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden />
@@ -3649,15 +3649,21 @@ const bijoyMap = {
           octx.fillRect(((ed.origX !== undefined ? ed.origX : ed.x) - 1) * sx, ((ed.origY !== undefined ? ed.origY : ed.y) - 1) * sy, (ed.w + 4) * sx, (ed.h + 3) * sy);
           octx.save(); octx.translate(ed.x * sx, ed.y * sy);
           if (ed.rotation) octx.rotate((ed.rotation * Math.PI) / 180);
+          const edTone = ed.toneLevel !== undefined ? ed.toneLevel : 100;
+          octx.globalAlpha = edTone <= 0 ? 0 : Math.max(0.05, Math.min(1, edTone / 100));
           octx.fillStyle = ed.color || "#111827"; octx.textBaseline = "top";
-          octx.font = `${ed.weightMode === "bold" ? 700 : 400} ${(ed.fontSize || 14) * sy}px ${resolveMatchFontStack(ed.fontFamily || "auto-match", ed.text)}`;
-          octx.fillText(ed.text || "", 0, 0); octx.restore();
+          const edWeight = edTone > 110 || ed.weightMode === "bold" ? 700 : (edTone < 65 ? 300 : 400);
+          octx.font = `${edWeight} ${(ed.fontSize || 14) * sy}px ${resolveMatchFontStack(ed.fontFamily || "auto-match", ed.text)}`;
+          octx.fillText(ed.text || "", 0, 0); octx.globalAlpha = 1; octx.restore();
         });
         st.customTexts.forEach((ct) => {
           octx.save(); octx.translate((ct.x + 2) * sx, (ct.y + 2) * sy); if (ct.rotation) octx.rotate((ct.rotation * Math.PI) / 180);
+          const ctTone = ct.toneLevel !== undefined ? ct.toneLevel : 100;
+          octx.globalAlpha = ctTone <= 0 ? 0 : Math.max(0.05, Math.min(1, ctTone / 100));
           octx.fillStyle = ct.color || "#111827"; octx.textBaseline = "top";
-          octx.font = `${ct.weightMode === "bold" ? 700 : 400} ${(ct.fontSize || 14) * sy}px ${resolveMatchFontStack(ct.fontFamily || "auto-match", ct.text)}`;
-          octx.fillText(ct.text, 0, 0); octx.restore();
+          const ctWeight = ctTone > 110 || ct.weightMode === "bold" ? 700 : (ctTone < 65 ? 300 : 400);
+          octx.font = `${ctWeight} ${(ct.fontSize || 14) * sy}px ${resolveMatchFontStack(ct.fontFamily || "auto-match", ct.text)}`;
+          octx.fillText(ct.text, 0, 0); octx.globalAlpha = 1; octx.restore();
         });
         for (const obj of st.objects) {
           const im = await loadImageElement(obj.dataUrl); octx.save();
@@ -3941,19 +3947,67 @@ const bijoyMap = {
     e.stopPropagation(); window.__pdfStudioErasingObjId = null; performDeleteSelected();
   });
 
-  function computeDominantStyleForPage(pageNum) {
-    const st = getPageState(pageNum);
-    const items = [];
-    Object.values(st.textEdits || {}).forEach((ed) => items.push(ed));
-    (st.customTexts || []).forEach((ct) => items.push(ct));
+  function normalizeHexColor(col, fallback = "#111827") {
+    if (!col) return fallback;
+    const s = String(col).trim().toLowerCase();
+    if (/^#[0-9a-f]{6}$/.test(s)) return s;
+    if (/^#[0-9a-f]{3}$/.test(s)) {
+      return "#" + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+    }
+    const m = s.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+    if (m) return rgbToHex(+m[1], +m[2], +m[3]);
+    return fallback;
+  }
 
-    if (items.length === 0) {
+  function pickMedianSize(sizes, fallback = 16) {
+    if (!sizes || !sizes.length) return fallback;
+    const sorted = sizes.map(Number).filter((n) => Number.isFinite(n) && n >= 6 && n <= 160).sort((a, b) => a - b);
+    if (!sorted.length) return fallback;
+    const mid = Math.floor(sorted.length / 2);
+    return Math.round(sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2);
+  }
+
+  async function scanAllPagesForTextMeta(onProgress) {
+    if (!pdfDoc) return;
+    for (let p = 1; p <= totalPages; p++) {
+      if (typeof onProgress === "function") onProgress(p, totalPages);
+      if (pageTextMetaMap.has(p)) continue;
+      const origPageNum = pageOrder[p - 1] || p;
+      try {
+        const page = await pdfDoc.getPage(origPageNum);
+        const vp = page.getViewport({ scale: baseScale, rotation: pageRotations.get(origPageNum) || 0 });
+        const tc = await page.getTextContent();
+        const list = [];
+        (tc.items || []).forEach((item, idx) => {
+          if (!item.str || !item.str.trim()) return;
+          const tx = window.pdfjsLib.Util.transform(vp.transform, item.transform);
+          const fontHeight = Math.hypot(tx[2], tx[3]) || Math.abs(tx[0]) || 12;
+          const left = tx[4];
+          const top = tx[5] - fontHeight;
+          const width = Math.max(12, (item.width || 0) * baseScale);
+          const height = Math.max(12, fontHeight * 1.15);
+          const fontName = String(item.fontName || "").toLowerCase();
+          const fontFamily = fontName.includes("mono") || fontName.includes("courier")
+            ? "monospace"
+            : (fontName.includes("times") || fontName.includes("serif") ? "serif" : "sans-serif");
+          const weightMode = fontName.includes("bold") || fontName.includes("black") ? "bold" : "normal";
+          list.push({ x: left, y: top, w: width, h: height, fontSize: fontHeight, fontFamily, weightMode, text: item.str.trim(), idx });
+        });
+        pageTextMetaMap.set(p, list);
+      } catch (_) {}
+    }
+  }
+
+  function computeDominantStyleAcrossScope(pageNums, selectedObj) {
+    if (selectedObj) {
+      const tl = selectedObj.toneLevel !== undefined ? Number(selectedObj.toneLevel) : (activeToneLevel ?? 100);
+      const rawFont = selectedObj.fontFamily || fontFamilySelect.value || "sans-serif";
       return {
-        color: textColorInput.value || "#111827",
-        fontFamily: fontFamilySelect.value || "sans-serif",
-        fontSize: Math.max(6, Math.min(160, parseInt(textSizeInput.value, 10) || 16)),
-        weightMode: activeWeightMode || "normal",
-        toneLevel: activeToneLevel !== undefined ? activeToneLevel : 100
+        color: normalizeHexColor(selectedObj.color, textColorInput.value || "#111827"),
+        fontFamily: rawFont === "auto-match" ? "sans-serif" : rawFont,
+        fontSize: Math.max(6, Math.min(160, parseInt(selectedObj.fontSize || textSizeInput.value, 10) || 16)),
+        toneLevel: Math.max(0, Math.min(150, Math.round(tl))),
+        weightMode: selectedObj.weightMode || (tl < 85 ? "soft" : (tl > 110 ? "bold" : "normal"))
       };
     }
 
@@ -3961,15 +4015,33 @@ const bijoyMap = {
     const fontCounts = new Map();
     const toneCounts = new Map();
     const sizes = [];
+    let editedCount = 0;
 
-    for (const it of items) {
-      const col = (it.color || "#111827").toLowerCase();
-      colorCounts.set(col, (colorCounts.get(col) || 0) + 1);
-      const ff = it.fontFamily || "sans-serif";
-      fontCounts.set(ff, (fontCounts.get(ff) || 0) + 1);
-      const tl = it.toneLevel !== undefined ? it.toneLevel : 100;
-      toneCounts.set(tl, (toneCounts.get(tl) || 0) + 1);
-      if (it.fontSize) sizes.push(Number(it.fontSize));
+    for (const p of pageNums) {
+      const st = getPageState(p);
+      const editedItems = [
+        ...Object.values(st.textEdits || {}),
+        ...(st.customTexts || [])
+      ];
+      editedCount += editedItems.length;
+      for (const it of editedItems) {
+        const col = normalizeHexColor(it.color, "#111827");
+        colorCounts.set(col, (colorCounts.get(col) || 0) + 2);
+        const ff = (!it.fontFamily || it.fontFamily === "auto-match") ? "sans-serif" : it.fontFamily;
+        fontCounts.set(ff, (fontCounts.get(ff) || 0) + 2);
+        const tl = it.toneLevel !== undefined ? Number(it.toneLevel) : 100;
+        toneCounts.set(tl, (toneCounts.get(tl) || 0) + 2);
+        if (it.fontSize) sizes.push(Number(it.fontSize));
+      }
+
+      if (editedItems.length === 0) {
+        const meta = pageTextMetaMap.get(p) || [];
+        for (const m of meta) {
+          const ff = (!m.fontFamily || m.fontFamily === "auto-match") ? "sans-serif" : m.fontFamily;
+          fontCounts.set(ff, (fontCounts.get(ff) || 0) + 1);
+          if (m.fontSize) sizes.push(Number(m.fontSize));
+        }
+      }
     }
 
     const pickTop = (map, fallback) => {
@@ -3978,15 +4050,13 @@ const bijoyMap = {
       return bestKey;
     };
 
-    const avgSize = sizes.length
-      ? Math.max(6, Math.min(160, Math.round(sizes.reduce((a, b) => a + b, 0) / sizes.length)))
-      : (parseInt(textSizeInput.value, 10) || 16);
-
+    const uiFont = fontFamilySelect.value;
+    const defaultFont = (uiFont && uiFont !== "auto-match") ? uiFont : "sans-serif";
     const toneLevel = pickTop(toneCounts, activeToneLevel !== undefined ? activeToneLevel : 100);
     return {
-      color: pickTop(colorCounts, textColorInput.value || "#111827"),
-      fontFamily: pickTop(fontCounts, fontFamilySelect.value || "sans-serif"),
-      fontSize: avgSize,
+      color: editedCount > 0 ? pickTop(colorCounts, normalizeHexColor(textColorInput.value, "#111827")) : normalizeHexColor(textColorInput.value, "#111827"),
+      fontFamily: pickTop(fontCounts, defaultFont),
+      fontSize: pickMedianSize(sizes, parseInt(textSizeInput.value, 10) || 16),
       toneLevel,
       weightMode: toneLevel < 85 ? "soft" : (toneLevel > 110 ? "bold" : "normal")
     };
@@ -3994,7 +4064,9 @@ const bijoyMap = {
 
   function unifyPageTextStyles(pageNum, refStyle) {
     const st = getPageState(pageNum);
+    st.unifiedStyle = { ...refStyle };
     let count = 0;
+
     Object.values(st.textEdits || {}).forEach((ed) => {
       ed.color = refStyle.color;
       ed.fontFamily = refStyle.fontFamily;
@@ -4003,6 +4075,7 @@ const bijoyMap = {
       ed.weightMode = refStyle.weightMode;
       count++;
     });
+
     (st.customTexts || []).forEach((ct) => {
       ct.color = refStyle.color;
       ct.fontFamily = refStyle.fontFamily;
@@ -4011,50 +4084,73 @@ const bijoyMap = {
       ct.weightMode = refStyle.weightMode;
       count++;
     });
-    return count;
-  }
 
-  async function runUnifyStyle(allPages = false) {
-    if (!pdfDoc) return showToast("আগে একটি PDF ওপেন করুন");
-    const selectedObj = getSelectedItemObject();
-    const isTextSelected = selectedItem && (selectedItem.type === "customText" || selectedItem.type === "pdfEdit") && selectedObj;
-
-    const refStyle = isTextSelected
-      ? {
-          color: selectedObj.color || textColorInput.value || "#111827",
-          fontFamily: selectedObj.fontFamily || fontFamilySelect.value || "sans-serif",
-          fontSize: Math.max(6, Math.min(160, parseInt(selectedObj.fontSize || textSizeInput.value, 10) || 16)),
-          toneLevel: selectedObj.toneLevel !== undefined ? selectedObj.toneLevel : (activeToneLevel ?? 100),
-          weightMode: selectedObj.weightMode || activeWeightMode || "normal"
-        }
-      : computeDominantStyleForPage(currentPage);
-
-    pushUndoSnapshot();
-    let totalUpdated = 0;
-    if (allPages) {
-      for (let p = 1; p <= totalPages; p++) {
-        totalUpdated += unifyPageTextStyles(p, refStyle);
-      }
-    } else {
-      totalUpdated += unifyPageTextStyles(currentPage, refStyle);
+    const metaList = pageTextMetaMap.get(pageNum) || [];
+    for (const m of metaList) {
+      m.fontFamily = refStyle.fontFamily;
+      m.weightMode = refStyle.weightMode;
     }
 
-    textColorInput.value = refStyle.color;
-    fontFamilySelect.value = refStyle.fontFamily;
-    textSizeInput.value = refStyle.fontSize;
-    activeWeightMode = refStyle.weightMode;
-    syncToneSliderUI(refStyle.toneLevel);
+    return { editedCount: count, scannedCount: metaList.length };
+  }
 
-    await renderOverlaysForPage(currentPage);
-    if (totalUpdated > 0) {
+  async function runUnifyStyle(allPages = true) {
+    if (!pdfDoc) return showToast("আগে একটি PDF ওপেন করুন");
+    const unifyBtn = document.getElementById("unifyStyleBtn");
+    const origLabel = unifyBtn ? unifyBtn.textContent : "Unify Style";
+
+    try {
+      if (unifyBtn) {
+        unifyBtn.disabled = true;
+        unifyBtn.textContent = "Scanning...";
+      }
+
+      const pagesToScan = allPages
+        ? Array.from({ length: totalPages }, (_, i) => i + 1)
+        : [currentPage];
+
+      if (allPages && totalPages > 1) {
+        showToast(`পুরো PDF স্ক্যান করা হচ্ছে (1/${totalPages})...`, 4000);
+      }
+
+      await scanAllPagesForTextMeta((p, tot) => {
+        if (unifyBtn && tot > 1) unifyBtn.textContent = `Scan ${p}/${tot}`;
+      });
+
+      const selectedObj = getSelectedItemObject();
+      const isTextSelected = selectedItem && (selectedItem.type === "customText" || selectedItem.type === "pdfEdit") && selectedObj;
+      const refStyle = computeDominantStyleAcrossScope(pagesToScan, isTextSelected ? selectedObj : null);
+
+      pushUndoSnapshot();
+      let totalEdited = 0;
+      let totalScanned = 0;
+
+      for (const p of pagesToScan) {
+        const res = unifyPageTextStyles(p, refStyle);
+        totalEdited += res.editedCount;
+        totalScanned += res.scannedCount;
+      }
+
+      textColorInput.value = refStyle.color;
+      if (Array.from(fontFamilySelect.options).some((o) => o.value === refStyle.fontFamily)) {
+        fontFamilySelect.value = refStyle.fontFamily;
+      }
+      textSizeInput.value = refStyle.fontSize;
+      activeWeightMode = refStyle.weightMode;
+      syncToneSliderUI(refStyle.toneLevel);
+
+      await renderOverlaysForPage(currentPage);
+
+      const scopeText = allPages ? `পুরো PDF (${totalPages} পেজ)` : `পেজ ${currentPage}`;
       showToast(
-        allPages
-          ? `সব পেজের ${totalUpdated}টি লেখার কালার, ফন্ট ও সাইজ একরকম করা হয়েছে!`
-          : `এই পেজের ${totalUpdated}টি লেখার কালার, ফন্ট ও সাইজ একরকম করা হয়েছে!`,
-        3200
+        `${scopeText} স্ক্যান সম্পন্ন! ${totalEdited}টি এডিটেড ও ${totalScanned}টি টেক্সট ব্লক একরকম করা হয়েছে।`,
+        3800
       );
-    } else {
-      showToast("এডিট করা লেখা পাওয়া যায়নি; টপবারের স্টাইল সেট করা হয়েছে।");
+    } finally {
+      if (unifyBtn) {
+        unifyBtn.disabled = false;
+        unifyBtn.textContent = origLabel;
+      }
     }
   }
 
@@ -4065,7 +4161,7 @@ const bijoyMap = {
       unifyLpFired = false;
       unifyLpTimer = setTimeout(() => {
         unifyLpFired = true;
-        runUnifyStyle(true);
+        runUnifyStyle(false);
       }, 550);
     });
     const clearUnifyLp = () => { if (unifyLpTimer) { clearTimeout(unifyLpTimer); unifyLpTimer = null; } };
@@ -4075,7 +4171,7 @@ const bijoyMap = {
     unifyStyleBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       if (unifyLpFired) { unifyLpFired = false; return; }
-      runUnifyStyle(false);
+      runUnifyStyle(true);
     });
   }
 
