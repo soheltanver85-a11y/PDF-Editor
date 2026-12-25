@@ -1797,12 +1797,20 @@ const bijoyMap = {
           locked: false
         }
       };
-      showToast("কপি হয়েছে! অন্য জায়গায় কিছুক্ষণ চাপ দিয়ে ধরে Paste করুন।");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(itemClipboard.data.text).catch(() => {});
+      }
+      showToast("কপি হয়েছে: " + itemClipboard.data.text);
     } else if (longPressTarget.kind === "pdfEdit") {
       const ed = st.textEdits[longPressTarget.id];
       if (ed) {
-        itemClipboard = { kind: "customText", data: JSON.parse(JSON.stringify(ed)) };
-        showToast("কপি হয়েছে! অন্য জায়গায় কিছুক্ষণ চাপ দিয়ে ধরে Paste করুন।");
+        const copyData = JSON.parse(JSON.stringify(ed));
+        copyData.text = convertBijoyIfNeeded(copyData.text);
+        itemClipboard = { kind: "customText", data: copyData };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(copyData.text).catch(() => {});
+        }
+        showToast("বাংলা লেখা কপি হয়েছে: " + copyData.text);
       }
     } else if (longPressTarget.kind === "customText") {
       const ct = st.customTexts.find((x) => x.id === longPressTarget.id);
@@ -2698,15 +2706,22 @@ const bijoyMap = {
       const tx = window.pdfjsLib.Util.transform(vp.transform, item.transform);
       const fontHeight = Math.hypot(tx[2], tx[3]) || Math.abs(tx[0]) || 12;
       const left = tx[4], top = tx[5] - fontHeight, width = Math.max(12, (item.width || 0) * baseScale), height = Math.max(12, fontHeight * 1.15);
-      const key = `p${pageNum}_t${idx}`;
-      metaList.push({ x: left, y: top, w: width, h: height, fontSize: fontHeight, fontFamily: "sans-serif", weightMode: "normal" });
-      const span = document.createElement("div");
-      span.className = "pdf-text-item"; span.style.left = left + "px"; span.style.top = top + "px";
-      span.style.width = width + "px"; span.style.height = height + "px"; span.style.fontSize = fontHeight + "px";
-      const cleanStr = convertBijoyIfNeeded(item.str);
-      span.textContent = cleanStr;
-      attachPdfTextLongPress(span, { kind: "pdfText", key, x: left, y: top, w: width, h: height, fontSize: fontHeight, fontFamily: "sans-serif", text: cleanStr });
-      textLayer.appendChild(span);
+      const fullClean = convertBijoyIfNeeded(item.str).trim();
+      const tokens = fullClean.split(/\s+/).filter(Boolean);
+      const totalLen = Math.max(1, fullClean.length);
+      let curX = left;
+      tokens.forEach((tok, tIdx) => {
+        const segW = tokens.length > 1 ? Math.max(12, width * (tok.length / totalLen)) : width;
+        const key = `p${pageNum}_t${idx}_${tIdx}`;
+        metaList.push({ x: curX, y: top, w: segW, h: height, fontSize: fontHeight, fontFamily: "sans-serif", weightMode: "normal" });
+        const span = document.createElement("div");
+        span.className = "pdf-text-item"; span.style.left = curX + "px"; span.style.top = top + "px";
+        span.style.width = segW + "px"; span.style.height = height + "px"; span.style.fontSize = fontHeight + "px";
+        span.textContent = tok;
+        attachPdfTextLongPress(span, { kind: "pdfText", key, x: curX, y: top, w: segW, h: height, fontSize: fontHeight, fontFamily: "sans-serif", text: tok });
+        textLayer.appendChild(span);
+        curX += segW + Math.max(2, fontHeight * 0.25);
+      });
     });
     pageTextMetaMap.set(pageNum, metaList);
     await renderOverlaysForPage(pageNum);
@@ -2948,14 +2963,39 @@ const bijoyMap = {
   function attachRotateHandle(handle, obj, box) {
     handle.addEventListener("pointerdown", (e) => {
       e.stopPropagation(); e.preventDefault(); pushUndoSnapshot();
-      const rect = box.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+      const rect = box.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const startAngle = (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI;
+      const baseRot = obj.rotation || 0;
+      const badge = document.createElement("div");
+      badge.style.cssText = "position:fixed;z-index:220;padding:3px 8px;border-radius:999px;background:#0f172a;color:#fde68a;border:1px solid #f59e0b;font-size:11px;font-weight:700;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,0.5);";
+      document.body.appendChild(badge);
       const onMove = (ev) => {
-        obj.rotation = Math.round((Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI) + 90;
+        const curAngle = (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI;
+        let nextRot = Math.round(baseRot + (curAngle - startAngle));
+        // Snap cleanly to 0, 90, 180, 270 within 3 deg, or 15 deg steps with Shift
+        if (ev.shiftKey) {
+          nextRot = Math.round(nextRot / 15) * 15;
+        } else {
+          for (const card of [-180, -90, 0, 90, 180, 270, 360]) {
+            if (Math.abs((nextRot % 360) - card) <= 3) { nextRot = card; break; }
+          }
+        }
+        obj.rotation = nextRot;
         const scaleX = obj.flipX ? -1 : 1;
         box.style.transform = `rotate(${obj.rotation}deg) scaleX(${scaleX})`;
+        badge.textContent = `${obj.rotation}°`;
+        badge.style.left = (ev.clientX + 12) + "px";
+        badge.style.top = (ev.clientY - 26) + "px";
       };
-      const onUp = () => { window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); };
-      window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", onUp);
+      const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        if (badge.parentNode) badge.parentNode.removeChild(badge);
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
     });
   }
 
@@ -3316,18 +3356,15 @@ const bijoyMap = {
     const metaList = pageTextMetaMap.get(currentPage) || [];
     let added = 0;
 
-    ocrItems.forEach((item, idx) => {
-      if (!item || !item.bbox || !item.text) return;
-      const rawTxt = item.text.replace(/[|~`^_\<>]/g, " ").replace(/\s+/g, " ").trim();
-      if (!rawTxt) return;
-
-      const x = Math.max(0, Math.round(item.bbox.x0 * scaleX));
-      const y = Math.max(0, Math.round(item.bbox.y0 * scaleY));
-      const w = Math.max(14, Math.round((item.bbox.x1 - item.bbox.x0) * scaleX));
-      const h = Math.max(12, Math.round((item.bbox.y1 - item.bbox.y0) * scaleY));
+    function pushWordSpan(wordTxt, bx0, by0, bx1, by1, tagIdx) {
+      const cleanWord = convertBijoyIfNeeded(String(wordTxt || "").replace(/[|~`^_\<>]/g, " ").trim());
+      if (!cleanWord) return;
+      const x = Math.max(0, Math.round(bx0 * scaleX));
+      const y = Math.max(0, Math.round(by0 * scaleY));
+      const w = Math.max(12, Math.round((bx1 - bx0) * scaleX));
+      const h = Math.max(12, Math.round((by1 - by0) * scaleY));
       const fontSize = Math.max(9, Math.min(64, Math.round(h * 0.82)));
-
-      const key = "ocr_p" + currentPage + "_" + modeLabel + "_" + idx + "_" + x + "_" + y;
+      const key = "ocr_p" + currentPage + "_" + tagIdx + "_" + x + "_" + y;
       metaList.push({ x, y, w, h, fontSize, fontFamily: "sans-serif", weightMode: "normal" });
 
       const span = document.createElement("div");
@@ -3337,13 +3374,33 @@ const bijoyMap = {
       span.style.width = w + "px";
       span.style.height = h + "px";
       span.style.fontSize = fontSize + "px";
-      span.title = "ক্লিক করে এডিট করুন বা চাপ দিয়ে ধরে Copy/Move করুন: " + rawTxt;
-      span.textContent = rawTxt;
-
-      attachPdfTextLongPress(span, { kind: "pdfText", key, x, y, w, h, fontSize, fontFamily: "sans-serif", text: rawTxt });
-
+      span.title = "ক্লিক করে এডিট করুন বা চাপ দিয়ে ধরে Copy/Move করুন: " + cleanWord;
+      span.textContent = cleanWord;
+      attachPdfTextLongPress(span, { kind: "pdfText", key, x, y, w, h, fontSize, fontFamily: "sans-serif", text: cleanWord });
       textLayer.appendChild(span);
       added++;
+    }
+
+    ocrItems.forEach((item, idx) => {
+      if (!item || !item.bbox || !item.text) return;
+      const rawTxt = item.text.replace(/[|~`^_\<>]/g, " ").replace(/\s+/g, " ").trim();
+      if (!rawTxt) return;
+      const parts = rawTxt.split(" ").filter(Boolean);
+      if (parts.length > 1) {
+        const totalChars = Math.max(1, rawTxt.length);
+        const boxW = Math.max(10, item.bbox.x1 - item.bbox.x0);
+        let cursor = item.bbox.x0;
+        parts.forEach((part, pIdx) => {
+          const frac = part.length / totalChars;
+          const segW = Math.max(8, boxW * frac);
+          const x0 = cursor;
+          const x1 = Math.min(item.bbox.x1, x0 + segW);
+          pushWordSpan(part, x0, item.bbox.y0, x1, item.bbox.y1, `${idx}_${pIdx}`);
+          cursor = x1 + (boxW / totalChars) * 0.6;
+        });
+      } else {
+        pushWordSpan(rawTxt, item.bbox.x0, item.bbox.y0, item.bbox.x1, item.bbox.y1, `${idx}_0`);
+      }
     });
 
     pageTextMetaMap.set(currentPage, metaList);
