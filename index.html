@@ -57,6 +57,51 @@
   }
   .topbar::-webkit-scrollbar { display: none; }
 
+  .sub-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: #152033;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+    z-index: 29;
+    flex-shrink: 0;
+  }
+  .sub-topbar::-webkit-scrollbar { display: none; }
+  .sub-topbar .tone-slider-wrap,
+  .sub-topbar .size-stepper-wrap {
+    padding: 5px 10px;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .sub-topbar .tone-step-btn,
+  .sub-topbar .size-step-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 17px;
+  }
+  .sub-topbar .tone-slider-wrap input[type="range"] {
+    width: 112px;
+    height: 6px;
+  }
+  .sub-topbar .tone-slider-wrap input[type="range"]::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+  }
+  .sub-topbar .tone-val-badge {
+    min-width: 44px;
+    font-size: 12.5px;
+    padding: 2px 7px;
+  }
+  .sub-topbar .size-val-input {
+    width: 42px;
+    font-size: 14px;
+  }
+
   .brand {
     font-weight: 700;
     font-size: 13px;
@@ -1166,24 +1211,7 @@
 
     <button class="btn primary" id="exportPdfBtn" type="button" disabled>Save PDF</button>
     <button class="btn" id="openPdfBtn" type="button">Open PDF</button>
-    <div class="style-group" id="toneControlGroup">
-      <div class="tone-slider-wrap" id="toneSliderWrap">
-        <span>Tone</span>
-        <button class="tone-step-btn" id="toneMinusBtn" type="button" title="Tone -1">−</button>
-        <span class="tone-val-badge tone-val-left" id="toneValLeft" style="display:none;">100%</span>
-        <input type="range" id="textToneSlider" min="0" max="150" value="100" />
-        <span class="tone-val-badge tone-val-right" id="toneValRight" style="display:none;">100%</span>
-        <button class="tone-step-btn" id="tonePlusBtn" type="button" title="Tone +1">+</button>
-        <span class="tone-val-badge" id="textToneVal">100%</span>
-      </div>
-      <div class="size-stepper-wrap" id="sizeStepperWrap">
-        <span>Size</span>
-        <button class="size-step-btn" id="sizeMinusBtn" type="button" title="Size -1">−</button>
-        <input class="size-val-input" type="number" id="textSizeInput" min="6" max="160" value="16" />
-        <button class="size-step-btn" id="sizePlusBtn" type="button" title="Size +1">+</button>
-      </div>
-      <button class="btn unify-btn" id="unifyStyleBtn" type="button" title="পুরো PDF স্ক্যান করে সব পেজের লেখার কালার, ফন্ট, সাইজ ও টোন একরকম করুন (Long-press: শুধু বর্তমান পেজ)">Unify Style</button>
-    </div>
+    <button class="btn unify-btn" id="unifyStyleBtn" type="button" title="পুরো PDF স্ক্যান করে সব পেজের লেখার কালার, ফন্ট, সাইজ ও টোন একরকম করুন (Long-press: শুধু বর্তমান পেজ)">Unify Style</button>
     <button class="btn scanner-btn" id="openScannerBtn" type="button">Scanner</button>
     <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden />
 
@@ -1240,6 +1268,24 @@
     <button class="btn" id="nextPageBtn" type="button" disabled>Next</button>
     <button class="btn" id="rotatePageBtn" type="button" disabled>↻ Rotate</button>
     <button class="btn danger" id="deletePageBtn" type="button" disabled>Del Page</button>
+  </div>
+
+  <div class="sub-topbar" id="toneSizeBar">
+    <div class="tone-slider-wrap" id="toneSliderWrap">
+      <span>Tone</span>
+      <button class="tone-step-btn" id="toneMinusBtn" type="button" title="Tone -1">−</button>
+      <span class="tone-val-badge tone-val-left" id="toneValLeft" style="display:none;">100%</span>
+      <input type="range" id="textToneSlider" min="0" max="150" value="100" />
+      <span class="tone-val-badge tone-val-right" id="toneValRight" style="display:none;">100%</span>
+      <button class="tone-step-btn" id="tonePlusBtn" type="button" title="Tone +1">+</button>
+      <span class="tone-val-badge" id="textToneVal">100%</span>
+    </div>
+    <div class="size-stepper-wrap" id="sizeStepperWrap">
+      <span>Size</span>
+      <button class="size-step-btn" id="sizeMinusBtn" type="button" title="Size -1">−</button>
+      <input class="size-val-input" type="number" id="textSizeInput" min="6" max="160" value="16" />
+      <button class="size-step-btn" id="sizePlusBtn" type="button" title="Size +1">+</button>
+    </div>
   </div>
 
   <div class="viewport" id="viewport">
