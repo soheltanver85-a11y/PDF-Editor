@@ -517,29 +517,25 @@
     z-index: 14;
     pointer-events: auto;
     cursor: grab;
-    padding: 0;
-    margin: 0;
-    border: none;
-    outline: 1.5px dashed transparent;
-    border-radius: 2px;
+    padding: 2px 4px;
+    border: 1.5px dashed transparent;
+    border-radius: 4px;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
     touch-action: none;
-    white-space: pre;
-    line-height: 1;
-    min-width: 10px;
-    min-height: 10px;
-    transform-origin: left top;
-    font-kerning: normal;
-    text-rendering: geometricPrecision;
-    -webkit-font-smoothing: antialiased;
+    white-space: pre-wrap;
+    line-height: 1.18;
+    min-width: 14px;
+    min-height: 14px;
+    transform-origin: center center;
   }
   .custom-text-node:active { cursor: grabbing; }
   .custom-text-node:hover,
   .custom-text-node.selected {
-    outline-color: var(--accent);
-    background: rgba(56, 189, 248, 0.08);
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.12);
+    box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.35);
   }
 
   .align-guide-h {
@@ -1194,12 +1190,11 @@
     padding: 0;
     margin: 0;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     background: transparent;
     border: none;
-    outline: 1.5px solid rgba(56, 189, 248, 0.85);
+    outline: 1px dashed rgba(56, 189, 248, 0.55);
     border-radius: 2px;
-    box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.25);
   }
   .inline-edit-input {
     width: 100%;
@@ -1209,14 +1204,12 @@
     background: transparent;
     padding: 0;
     margin: 0;
-    line-height: 1;
     white-space: pre;
     overflow: visible;
     caret-color: currentColor;
     letter-spacing: inherit;
     font-kerning: normal;
-    text-rendering: geometricPrecision;
-    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -1917,11 +1910,12 @@ const bijoyMap = {
     if (!str || str.length < 2) return false;
     if (/[\u0980-\u09FF]/.test(str)) return false;
     if (Object.prototype.hasOwnProperty.call(bijoyPhraseFixes, str.trim())) return true;
-    // Only match actual Bijoy/SutonnyMJ high-ANSI glyphs (exclude normal ASCII punctuation like _ { } [ ] & © ®)
-    const bijoyGlyphMatches = str.match(/[‡†‰ˆŠ¨ª«„¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ›œ¡¢£¤¥¦§µ¶]/g);
-    if (bijoyGlyphMatches && bijoyGlyphMatches.length >= 1) return true;
-    // Match known unambiguous Bijoy word tokens only when surrounded by non-alpha boundaries
-    if (/(?:^|\s)(?:Avwg|evsjv|evsjv‡`k|Avgvi|†Zvgvi|_vwK|fi!|cqffi)(?:\s|$)/.test(str)) return true;
+    if (/[‡†‰ˆŠ¨ª«„&¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ›œ¡¢£¤¥¦§©®¯µ¶{}\[\]_]/.test(str)) {
+      return true;
+    }
+    if (/\b(?:Av|ev|Kv|mv|bv|cv|gv|iv|jv|kv|nv|evsjv|Avwg|_vwK|fi!|cqffi)\w*/.test(str)) {
+      return true;
+    }
     return false;
   }
 
@@ -2460,28 +2454,18 @@ const bijoyMap = {
       const sh = Math.max(1, Math.min(pageHeightPx - sy, Math.round(targetBox.h)));
       const data = ctx.getImageData(sx, sy, sw, sh).data;
       const bgSample = sampleTargetBackgroundColor(sx, sy, sw, sh);
-      const inkSamples = [];
+      let maxContrast = -1, bestR = 17, bestG = 24, bestB = 39;
       let darkPixels = 0, totalPixels = Math.max(1, sw * sh);
       for (let i = 0; i < data.length; i += 4) {
         if (data[i + 3] < 80) continue;
         const contrast = Math.hypot(data[i] - bgSample.r, data[i + 1] - bgSample.g, data[i + 2] - bgSample.b);
-        if (contrast > 38) {
-          darkPixels++;
-          inkSamples.push({ r: data[i], g: data[i + 1], b: data[i + 2], c: contrast });
-        }
+        if (contrast > 45) darkPixels++;
+        if (contrast > maxContrast) { maxContrast = contrast; bestR = data[i]; bestG = data[i + 1]; bestB = data[i + 2]; }
       }
-      if (inkSamples.length > 0) {
-        inkSamples.sort((a, b) => b.c - a.c);
-        const topSlice = inkSamples.slice(0, Math.max(1, Math.ceil(inkSamples.length * 0.35)));
-        const rs = topSlice.map(p => p.r).sort((a, b) => a - b);
-        const gs = topSlice.map(p => p.g).sort((a, b) => a - b);
-        const bs = topSlice.map(p => p.b).sort((a, b) => a - b);
-        const mid = Math.floor(topSlice.length / 2);
-        color = rgbToHex(rs[mid], gs[mid], bs[mid]);
-      }
+      if (maxContrast > 20) color = rgbToHex(bestR, bestG, bestB);
       const density = darkPixels / totalPixels;
-      if (density > 0.34) { weightMode = "bold"; toneLevel = 100; }
-      else { weightMode = useNearest ? (nearest.weightMode || "normal") : "normal"; toneLevel = 100; }
+      if (density > 0.32) { weightMode = "bold"; toneLevel = 115; }
+      else if (density < 0.08) { weightMode = "normal"; toneLevel = 92; }
     } catch (_) {}
     return { fontSize, fontFamily, weightMode, color, toneLevel };
   }
@@ -3213,69 +3197,27 @@ const bijoyMap = {
     const textContent = await page.getTextContent();
     const metaList = [];
 
-    const textStyles = textContent.styles || {};
-    const measureCanvas = document.createElement("canvas");
-    const mctx = measureCanvas.getContext("2d");
-
     textContent.items.forEach((item, idx) => {
       if (!item.str || !item.str.trim()) return;
       const tx = window.pdfjsLib.Util.transform(vp.transform, item.transform);
       const fontHeight = Math.hypot(tx[2], tx[3]) || Math.abs(tx[0]) || 12;
-      const stInfo = textStyles[item.fontName] || {};
-      const fname = (String(item.fontName || "") + " " + String(stInfo.fontFamily || "")).toLowerCase();
-      const fontFamily = (fname.includes("mono") || fname.includes("courier") || fname.includes("consolas"))
-        ? "monospace"
-        : ((fname.includes("times") || fname.includes("serif") || fname.includes("georgia") || fname.includes("garamond")) ? "serif" : "sans-serif");
-      const isBold = fname.includes("bold") || fname.includes("black") || fname.includes("heavy") || fname.includes("semibold") || fname.includes("demi") || fname.includes("700");
-      const weightMode = isBold ? "bold" : "normal";
-      const isItalic = fname.includes("italic") || fname.includes("oblique");
-      const fontStyle = isItalic ? "italic" : "normal";
-
-      // Exact top derived from PDF baseline tx[5] so HTML text aligns on the exact same baseline
-      const left = tx[4];
-      const top = tx[5] - (fontHeight * 0.88);
-      const width = Math.max(10, (item.width || 0) * baseScale);
-      const height = Math.max(10, fontHeight * 1.12);
-      const fullClean = /[\u0980-\u09FF]/.test(item.str) ? item.str : convertBijoyIfNeeded(item.str);
-      const key = `p${pageNum}_t${idx}`;
-
-      const stack = resolveMatchFontStack(fontFamily, fullClean);
-      mctx.font = `${fontStyle} ${isBold ? 700 : 400} ${fontHeight}px ${stack}`;
-      const measuredW = mctx.measureText(fullClean.trim()).width;
-      const finalW = Math.max(width, measuredW || 10);
-
-      metaList.push({ x: left, y: top, w: finalW, h: height, baselineY: tx[5], fontSize: fontHeight, fontFamily, weightMode, fontStyle });
-      const span = document.createElement("div");
-      span.className = "pdf-text-item";
-      span.style.left = left + "px";
-      span.style.top = top + "px";
-      span.style.width = finalW + "px";
-      span.style.height = height + "px";
-      span.style.fontSize = fontHeight.toFixed(2) + "px";
-      span.style.fontFamily = stack;
-      span.style.fontWeight = isBold ? "700" : "400";
-      span.style.fontStyle = fontStyle;
-      span.style.lineHeight = "1";
-      span.textContent = fullClean.trim();
-      attachPdfTextLongPress(span, {
-        kind: "pdfText",
-        key,
-        x: left,
-        y: top,
-        w: finalW,
-        h: height,
-        origX: left,
-        origY: top,
-        origW: finalW,
-        origH: height,
-        baselineY: tx[5],
-        fontSize: fontHeight,
-        fontFamily,
-        weightMode,
-        fontStyle,
-        text: fullClean.trim()
+      const left = tx[4], top = tx[5] - fontHeight, width = Math.max(12, (item.width || 0) * baseScale), height = Math.max(12, fontHeight * 1.15);
+      const fullClean = convertBijoyIfNeeded(item.str).trim();
+      const tokens = fullClean.split(/\s+/).filter(Boolean);
+      const totalLen = Math.max(1, fullClean.length);
+      let curX = left;
+      tokens.forEach((tok, tIdx) => {
+        const segW = tokens.length > 1 ? Math.max(12, width * (tok.length / totalLen)) : width;
+        const key = `p${pageNum}_t${idx}_${tIdx}`;
+        metaList.push({ x: curX, y: top, w: segW, h: height, fontSize: fontHeight, fontFamily: "sans-serif", weightMode: "normal" });
+        const span = document.createElement("div");
+        span.className = "pdf-text-item"; span.style.left = curX + "px"; span.style.top = top + "px";
+        span.style.width = segW + "px"; span.style.height = height + "px"; span.style.fontSize = fontHeight + "px";
+        span.textContent = tok;
+        attachPdfTextLongPress(span, { kind: "pdfText", key, x: curX, y: top, w: segW, h: height, fontSize: fontHeight, fontFamily: "sans-serif", text: tok });
+        textLayer.appendChild(span);
+        curX += segW + Math.max(2, fontHeight * 0.25);
       });
-      textLayer.appendChild(span);
     });
     pageTextMetaMap.set(pageNum, metaList);
     await renderOverlaysForPage(pageNum);
@@ -4692,49 +4634,23 @@ const bijoyMap = {
       Math.max(16, (cfg.h || 20) + 6)
     );
 
-    const fontSize = Number(cfg.fontSize || matched.fontSize || 14);
+    const fontSize = Math.round(cfg.fontSize || matched.fontSize || 14);
     const fontFamily = cfg.fontFamily || matched.fontFamily || "auto-match";
     const color = cfg.color || matched.color || "#111827";
     const weightMode = cfg.weightMode || matched.weightMode || "normal";
-    const fontStyle = cfg.fontStyle || matched.fontStyle || "normal";
     const toneLevel = cfg.toneLevel !== undefined ? cfg.toneLevel : (matched.toneLevel !== undefined ? matched.toneLevel : 100);
-    const rawInit = String(cfg.initialText || "").trim();
-    const isCleanNumber = /^[0-9.,:\/\-%+]+$/.test(rawInit);
-    const isPureCleanEnglish = /^[A-Za-z]+(?:['’\-][A-Za-z]+)*[.,:;!?]?$/.test(rawInit) &&
-      /[aeiouAEIOUyY]/.test(rawInit) &&
-      !/[qQ][^uU]/.test(rawInit) &&
-      rawInit.length >= 2;
-    const isLikelyGarbledOrBijoy = (cfg.kind === "pdfText") &&
-      rawInit.length > 0 &&
-      !/[\u0980-\u09FF]/.test(rawInit) &&
-      !isCleanNumber &&
-      (
-        !isPureCleanEnglish ||
-        /[\uFFFD\u0000-\u001F\u0900-\u097F]/.test(rawInit) ||
-        /[‡†‰ˆŠ¨ª«„¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ"\\{}[\]<>|~`^_]/.test(rawInit)
-      );
-    const isGarbledBanglaPdf = isLikelyGarbledOrBijoy;
-    const initialText = isGarbledBanglaPdf ? "" : (/[ঀ-৿]/.test(rawInit) ? rawInit : convertBijoyIfNeeded(rawInit));
-    const fontStack = resolveMatchFontStack(fontFamily, isGarbledBanglaPdf ? "বাংলা" : initialText);
-
-    const measureCanvas = document.createElement("canvas");
-    const mctx = measureCanvas.getContext("2d");
-    const calcTextWidth = (txt) => {
-      const wNum = weightMode === "bold" ? 700 : 400;
-      mctx.font = `${fontStyle} ${wNum} ${fontSize}px ${fontStack}`;
-      return Math.ceil(mctx.measureText(txt || " ").width);
-    };
+    const initialText = convertBijoyIfNeeded(cfg.initialText || "");
 
     const overlay = document.createElement("div");
     overlay.className = "inline-edit-overlay";
     const left = Math.max(0, cfg.x || 0);
     const top = Math.max(0, cfg.y || 0);
-    const minW = Math.max((cfg.w || 24), calcTextWidth(initialText) + 12, 24);
-    const height = Math.max(cfg.h || 14, Math.ceil(fontSize * 1.12));
+    const minW = Math.max((cfg.w || 40) + 12, Math.ceil(initialText.length * fontSize * 0.58) + 16, 60);
+    const height = Math.max(cfg.h || 18, Math.ceil(fontSize * 1.18));
 
     overlay.style.left = left + "px";
     overlay.style.top = top + "px";
-    overlay.style.width = minW + "px";
+    overlay.style.minWidth = minW + "px";
     overlay.style.height = height + "px";
     overlay.style.background = bgMatchEnabled ? bgSample.css : "#ffffff";
 
@@ -4742,12 +4658,11 @@ const bijoyMap = {
     input.type = "text";
     input.className = "inline-edit-input";
     input.value = initialText;
-    input.style.fontSize = fontSize.toFixed(2) + "px";
-    input.style.fontFamily = fontStack;
-    input.style.fontStyle = fontStyle;
+    input.style.fontSize = fontSize + "px";
+    input.style.fontFamily = resolveMatchFontStack(fontFamily, initialText);
     input.style.color = color;
-    input.style.lineHeight = "1";
-    input.style.width = "100%";
+    input.style.lineHeight = "1.15";
+    input.style.minWidth = minW + "px";
     applyWeightStyleToElement(input, weightMode, toneLevel);
 
     overlay.appendChild(input);
@@ -4761,13 +4676,12 @@ const bijoyMap = {
       fontFamily,
       color,
       weightMode,
-      fontStyle,
       toneLevel
     };
 
     const syncWidth = () => {
       if (!activeInlineSession) return;
-      const neededW = Math.max(minW, calcTextWidth(input.value) + 14);
+      const neededW = Math.max(minW, Math.ceil(input.value.length * fontSize * 0.6) + 20);
       overlay.style.width = neededW + "px";
     };
 
@@ -4789,39 +4703,6 @@ const bijoyMap = {
       const len = input.value.length;
       try { input.setSelectionRange(len, len); } catch (_) {}
     }, 20);
-
-    // If the PDF text layer had broken/mojibake Bangla encoding, read the real rendered Bangla from canvas via OCR
-    if (isGarbledBanglaPdf && window.Tesseract && pdfCanvas) {
-      input.placeholder = "বাংলা পড়া হচ্ছে...";
-      const curSession = activeInlineSession;
-      const cx = Math.max(0, Math.floor((cfg.x || 0) - 6));
-      const cy = Math.max(0, Math.floor((cfg.y || 0) - 4));
-      const cw = Math.max(24, Math.ceil((cfg.w || 80) + 12));
-      const ch = Math.max(18, Math.ceil((cfg.h || 20) + 8));
-      const crop = document.createElement("canvas");
-      crop.width = cw * 3;
-      crop.height = ch * 3;
-      const cctx = crop.getContext("2d");
-      cctx.fillStyle = "#ffffff";
-      cctx.fillRect(0, 0, crop.width, crop.height);
-      cctx.drawImage(pdfCanvas, cx, cy, cw, ch, 0, 0, crop.width, crop.height);
-      Tesseract.recognize(crop.toDataURL("image/png"), "ben+eng").then((res) => {
-        if (activeInlineSession !== curSession) return;
-        const rawOcr = (res && res.data && res.data.text ? res.data.text : "").replace(/\s+/g, " ").trim();
-        const cleaned = sanitizeBanglaOcrText(rawOcr, "");
-        if (cleaned) {
-          input.value = cleaned;
-          input.placeholder = "";
-          input.style.fontFamily = resolveMatchFontStack(fontFamily, cleaned);
-          syncWidth();
-          try { input.setSelectionRange(cleaned.length, cleaned.length); } catch (_) {}
-        } else {
-          input.placeholder = "বাংলা লিখুন...";
-        }
-      }).catch(() => {
-        if (activeInlineSession === curSession) input.placeholder = "বাংলা লিখুন...";
-      });
-    }
   }
 
   const __origOpenTextPopover = openTextPopover;
