@@ -1917,12 +1917,11 @@ const bijoyMap = {
     if (!str || str.length < 2) return false;
     if (/[\u0980-\u09FF]/.test(str)) return false;
     if (Object.prototype.hasOwnProperty.call(bijoyPhraseFixes, str.trim())) return true;
-    if (/[‡†‰ˆŠ¨ª«„&¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ›œ¡¢£¤¥¦§©®¯µ¶{}\[\]_]/.test(str)) {
-      return true;
-    }
-    if (/\b(?:Av|ev|Kv|mv|bv|cv|gv|iv|jv|kv|nv|evsjv|Avwg|_vwK|fi!|cqffi)\w*/.test(str)) {
-      return true;
-    }
+    // Only match actual Bijoy/SutonnyMJ high-ANSI glyphs (exclude normal ASCII punctuation like _ { } [ ] & © ®)
+    const bijoyGlyphMatches = str.match(/[‡†‰ˆŠ¨ª«„¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ›œ¡¢£¤¥¦§µ¶]/g);
+    if (bijoyGlyphMatches && bijoyGlyphMatches.length >= 1) return true;
+    // Match known unambiguous Bijoy word tokens only when surrounded by non-alpha boundaries
+    if (/(?:^|\s)(?:Avwg|evsjv|evsjv‡`k|Avgvi|†Zvgvi|_vwK|fi!|cqffi)(?:\s|$)/.test(str)) return true;
     return false;
   }
 
@@ -4699,8 +4698,17 @@ const bijoyMap = {
     const weightMode = cfg.weightMode || matched.weightMode || "normal";
     const fontStyle = cfg.fontStyle || matched.fontStyle || "normal";
     const toneLevel = cfg.toneLevel !== undefined ? cfg.toneLevel : (matched.toneLevel !== undefined ? matched.toneLevel : 100);
-    const initialText = convertBijoyIfNeeded(cfg.initialText || "");
-    const fontStack = resolveMatchFontStack(fontFamily, initialText);
+    const rawInit = String(cfg.initialText || "");
+    const isGarbledBanglaPdf = (cfg.kind === "pdfText") &&
+      !/[\u0980-\u09FF]/.test(rawInit) &&
+      (
+        /[\uFFFD\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(rawInit) ||
+        /[‡†‰ˆŠ¨ª«„¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ]/.test(rawInit) ||
+        /[\u0900-\u097F]/.test(rawInit) ||
+        (rawInit.trim().length >= 3 && !/^[a-zA-Z0-9\s.,:;!?'"()\-\/+$%&*@#=]+$/.test(rawInit))
+      );
+    const initialText = isGarbledBanglaPdf ? "" : (/[\u0980-\u09FF]/.test(rawInit) ? rawInit : convertBijoyIfNeeded(rawInit));
+    const fontStack = resolveMatchFontStack(fontFamily, isGarbledBanglaPdf ? "বাংলা" : initialText);
 
     const measureCanvas = document.createElement("canvas");
     const mctx = measureCanvas.getContext("2d");
@@ -4774,6 +4782,39 @@ const bijoyMap = {
       const len = input.value.length;
       try { input.setSelectionRange(len, len); } catch (_) {}
     }, 20);
+
+    // If the PDF text layer had broken/mojibake Bangla encoding, read the real rendered Bangla from canvas via OCR
+    if (isGarbledBanglaPdf && window.Tesseract && pdfCanvas) {
+      input.placeholder = "বাংলা পড়া হচ্ছে...";
+      const curSession = activeInlineSession;
+      const cx = Math.max(0, Math.floor((cfg.x || 0) - 6));
+      const cy = Math.max(0, Math.floor((cfg.y || 0) - 4));
+      const cw = Math.max(24, Math.ceil((cfg.w || 80) + 12));
+      const ch = Math.max(18, Math.ceil((cfg.h || 20) + 8));
+      const crop = document.createElement("canvas");
+      crop.width = cw * 3;
+      crop.height = ch * 3;
+      const cctx = crop.getContext("2d");
+      cctx.fillStyle = "#ffffff";
+      cctx.fillRect(0, 0, crop.width, crop.height);
+      cctx.drawImage(pdfCanvas, cx, cy, cw, ch, 0, 0, crop.width, crop.height);
+      Tesseract.recognize(crop.toDataURL("image/png"), "ben+eng").then((res) => {
+        if (activeInlineSession !== curSession) return;
+        const rawOcr = (res && res.data && res.data.text ? res.data.text : "").replace(/\s+/g, " ").trim();
+        const cleaned = sanitizeBanglaOcrText(rawOcr, "");
+        if (cleaned) {
+          input.value = cleaned;
+          input.placeholder = "";
+          input.style.fontFamily = resolveMatchFontStack(fontFamily, cleaned);
+          syncWidth();
+          try { input.setSelectionRange(cleaned.length, cleaned.length); } catch (_) {}
+        } else {
+          input.placeholder = "বাংলা লিখুন...";
+        }
+      }).catch(() => {
+        if (activeInlineSession === curSession) input.placeholder = "বাংলা লিখুন...";
+      });
+    }
   }
 
   const __origOpenTextPopover = openTextPopover;
