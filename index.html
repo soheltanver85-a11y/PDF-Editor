@@ -1242,6 +1242,7 @@
         <option value="serif">Serif (Times)</option>
         <option value="monospace">Monospace</option>
       </select>
+      <label style="cursor:pointer;text-decoration:underline;white-space:nowrap">ফন্ট আপলোড<input type="file" id="userFontInput" accept=".ttf,.otf,.woff,.woff2" hidden></label>
     </div>
 
     <div class="top-control">
@@ -1919,19 +1920,13 @@ const bijoyMap = {
     return false;
   }
 
-  function convertBijoyIfNeeded(str) {
-    if (!str) return str;
-    const trimmed = String(str).trim();
-    if (Object.prototype.hasOwnProperty.call(bijoyPhraseFixes, trimmed)) {
-      return bijoyPhraseFixes[trimmed];
-    }
-    if (looksLikeBijoy(str)) {
-      const converted = bijoyToUnicode(str);
-      if (converted && /[\u0980-\u09FF]/.test(converted)) {
-        return converted;
-      }
-    }
-    return str;
+  // Bijoy conversion now happens only in renderPage, based on the PDF's real font name.
+  function convertBijoyIfNeeded(str) { return str; }
+
+  let activeUserFont = "";
+  function addFontOption(value, label) {
+    const sel = document.getElementById("fontFamilySelect");
+    if (!Array.from(sel.options).some((o) => o.value === value)) sel.add(new Option(label, value));
   }
   window.bijoyToUnicode = bijoyToUnicode;
   window.convertBijoyIfNeeded = convertBijoyIfNeeded;
@@ -2397,6 +2392,7 @@ const bijoyMap = {
     const t = String(sampleText || "");
     const hasBangla = /[\u0980-\u09FF]/.test(t);
     const banglaStack = '"Noto Sans Bengali", "Hind Siliguri", "SolaimanLipi", "Kalpurush", sans-serif';
+    if (/^(UserFont|g_)/.test(preferredFamily || "")) return `"${preferredFamily}", ${banglaStack}`;
     if (preferredFamily === "serif") {
       return hasBangla ? '"Kalpurush", "Noto Serif Bengali", Georgia, "Times New Roman", serif' : 'Georgia, "Times New Roman", Times, serif';
     }
@@ -2618,7 +2614,23 @@ const bijoyMap = {
   }
   if (ocrPageBtn) ocrPageBtn.addEventListener("click", () => runOcrOnCurrentPage(false));
 
+  document.getElementById("userFontInput").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      if (/sutonny|MJ\./i.test(file.name)) { showToast("Bijoy (MJ) ফন্টে ইউনিকোড বাংলা লেখা যায় না। ইউনিকোড ফন্ট দিন।", 4500); return; }
+      const name = "UserFont" + Date.now();
+      const face = new FontFace(name, await file.arrayBuffer());
+      await face.load(); document.fonts.add(face);
+      addFontOption(name, file.name);
+      fontFamilySelect.value = name;
+      fontFamilySelect.dispatchEvent(new Event("change"));
+      showToast("ফন্ট যুক্ত হয়েছে: " + file.name);
+    } catch (_) { showToast("ফন্ট ফাইলটি পড়া গেল না।"); }
+    e.target.value = "";
+  });
   fontFamilySelect.addEventListener("change", () => {
+    activeUserFont = fontFamilySelect.value.startsWith("UserFont") ? fontFamilySelect.value : "";
     if (!selectedItem) return;
     pushUndoSnapshot();
     const it = getSelectedItemObject();
@@ -3202,19 +3214,27 @@ const bijoyMap = {
       const tx = window.pdfjsLib.Util.transform(vp.transform, item.transform);
       const fontHeight = Math.hypot(tx[2], tx[3]) || Math.abs(tx[0]) || 12;
       const left = tx[4], top = tx[5] - fontHeight, width = Math.max(12, (item.width || 0) * baseScale), height = Math.max(12, fontHeight * 1.15);
-      const fullClean = convertBijoyIfNeeded(item.str).trim();
+      let realName = "";
+      try { if (page.commonObjs.has(item.fontName)) realName = page.commonObjs.get(item.fontName).name || ""; } catch (_) {}
+      const shortName = realName.replace(/^[A-Z]{6}\+/, "");
+      const isBijoy = /sutonny|bijoy|MJ($|[-,_ ])/i.test(shortName) || (!shortName && /[†‡ˆ‰Š]/.test(item.str));
+      const fullClean = (isBijoy ? bijoyToUnicode(item.str) : item.str).trim();
+      // Reuse the PDF's own embedded font for plain English/number text
+      const family = (!isBijoy && /^[\x20-\x7E]+$/.test(fullClean)) ? item.fontName : "sans-serif";
+      const weight = /bold|black/i.test(shortName) ? "bold" : "normal";
+      if (family === item.fontName) addFontOption(family, "PDF: " + (shortName || family));
       const tokens = fullClean.split(/\s+/).filter(Boolean);
       const totalLen = Math.max(1, fullClean.length);
       let curX = left;
       tokens.forEach((tok, tIdx) => {
         const segW = tokens.length > 1 ? Math.max(12, width * (tok.length / totalLen)) : width;
         const key = `p${pageNum}_t${idx}_${tIdx}`;
-        metaList.push({ x: curX, y: top, w: segW, h: height, fontSize: fontHeight, fontFamily: "sans-serif", weightMode: "normal" });
+        metaList.push({ x: curX, y: top, w: segW, h: height, fontSize: fontHeight, fontFamily: family, weightMode: weight });
         const span = document.createElement("div");
         span.className = "pdf-text-item"; span.style.left = curX + "px"; span.style.top = top + "px";
         span.style.width = segW + "px"; span.style.height = height + "px"; span.style.fontSize = fontHeight + "px";
         span.textContent = tok;
-        attachPdfTextLongPress(span, { kind: "pdfText", key, x: curX, y: top, w: segW, h: height, fontSize: fontHeight, fontFamily: "sans-serif", text: tok });
+        attachPdfTextLongPress(span, { kind: "pdfText", key, x: curX, y: top, w: segW, h: height, fontSize: fontHeight, fontFamily: family, fontName: shortName, text: tok });
         textLayer.appendChild(span);
         curX += segW + Math.max(2, fontHeight * 0.25);
       });
@@ -3634,7 +3654,8 @@ const bijoyMap = {
     activeEditTarget = cfg;
     const token = ++popoverOcrToken;
     popoverTitle.textContent = cfg.kind === "newSpotText" ? "Write Text (Auto Match)" : "Edit Text (Original Style Matched)";
-    const rawTxt = sanitizeBanglaOcrText(convertBijoyIfNeeded(cfg.initialText || ""), cfg.initialText || "");
+    const rawTxt = String(cfg.initialText || "");
+    const brokenBangla = /[\uFFFD\uE000-\uF8FF]|(^|\s)[\u09BE-\u09CD]/.test(rawTxt);
     popoverTextarea.value = rawTxt;
 
     // Immediately sync UI controls to matched original style when editing existing PDF text
@@ -3648,7 +3669,7 @@ const bijoyMap = {
 
     const hasReadableText = Boolean(rawTxt && (/[\u0980-\u09FF]/.test(rawTxt) || /[a-zA-Z0-9]/.test(rawTxt)));
     const needsAutoBanglaOcr =
-      cfg.kind === "pdfText" && !hasReadableText;
+      cfg.kind === "pdfText" && (!hasReadableText || brokenBangla);
 
     if (popoverFixHint) {
       if (needsAutoBanglaOcr) {
@@ -3720,7 +3741,7 @@ const bijoyMap = {
     if (activeEditTarget.kind === "newSpotText" && val.trim()) {
       const id = "ct_" + Date.now();
       const sz = (uiFont === "auto-match") ? matchedSpot.fontSize : Math.max(6, Math.min(160, uiSize || matchedSpot.fontSize || 16));
-      const ff = (uiFont === "auto-match") ? matchedSpot.fontFamily : uiFont;
+      const ff = activeUserFont || ((uiFont === "auto-match") ? matchedSpot.fontFamily : uiFont);
       const col = (uiFont === "auto-match" && matchedSpot.color) ? matchedSpot.color : (textColorInput.value || "#111827");
       const wm = (uiFont === "auto-match") ? matchedSpot.weightMode : activeWeightMode;
       const tl = (uiFont === "auto-match") ? (matchedSpot.toneLevel !== undefined ? matchedSpot.toneLevel : 100) : (activeToneLevel || 100);
@@ -3733,6 +3754,9 @@ const bijoyMap = {
       const col = prev ? prev.color : (activeEditTarget.color || matchedSpot.color || "#111827");
       const wm = prev ? prev.weightMode : (activeEditTarget.weightMode || matchedSpot.weightMode || activeWeightMode);
       const tl = prev ? prev.toneLevel : (activeEditTarget.toneLevel !== undefined ? activeEditTarget.toneLevel : (matchedSpot.toneLevel !== undefined ? matchedSpot.toneLevel : 100));
+      if (!prev && !activeUserFont && val === (activeEditTarget.initialText || "")
+          && textColorInput.value === activeEditTarget.color
+          && (!uiSize || uiSize === Math.round(activeEditTarget.fontSize))) { closeTextPopover(); return; }
       st.textEdits[activeEditTarget.key] = {
         text: val,
         origX: prev ? prev.origX : activeEditTarget.x,
@@ -3742,7 +3766,7 @@ const bijoyMap = {
         w: activeEditTarget.w,
         h: activeEditTarget.h,
         fontSize: sz,
-        fontFamily: ff,
+        fontFamily: activeUserFont || ff,
         color: col,
         weightMode: wm,
         toneLevel: tl,
@@ -4550,9 +4574,10 @@ const bijoyMap = {
     if (!commit) return;
 
     const val = sess.input.value;
+    const cfg = sess.cfg;
+    if (cfg.kind === "pdfText" && !getPageState(currentPage).textEdits[cfg.key] && val === (cfg.initialText || "") && !activeUserFont) return;
     pushUndoSnapshot();
     const st = getPageState(currentPage);
-    const cfg = sess.cfg;
     const bgSample = sampleTargetBackgroundColor(
       (cfg.x || 0) - 1,
       (cfg.y || 0) - 1,
