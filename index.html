@@ -3236,7 +3236,7 @@ const bijoyMap = {
       const top = tx[5] - (fontHeight * 0.88);
       const width = Math.max(10, (item.width || 0) * baseScale);
       const height = Math.max(10, fontHeight * 1.12);
-      const fullClean = convertBijoyIfNeeded(item.str);
+      const fullClean = /[\u0980-\u09FF]/.test(item.str) ? item.str : convertBijoyIfNeeded(item.str);
       const key = `p${pageNum}_t${idx}`;
 
       const stack = resolveMatchFontStack(fontFamily, fullClean);
@@ -4698,16 +4698,23 @@ const bijoyMap = {
     const weightMode = cfg.weightMode || matched.weightMode || "normal";
     const fontStyle = cfg.fontStyle || matched.fontStyle || "normal";
     const toneLevel = cfg.toneLevel !== undefined ? cfg.toneLevel : (matched.toneLevel !== undefined ? matched.toneLevel : 100);
-    const rawInit = String(cfg.initialText || "");
-    const isGarbledBanglaPdf = (cfg.kind === "pdfText") &&
+    const rawInit = String(cfg.initialText || "").trim();
+    const isCleanNumber = /^[0-9.,:\/\-%+]+$/.test(rawInit);
+    const isPureCleanEnglish = /^[A-Za-z]+(?:['’\-][A-Za-z]+)*[.,:;!?]?$/.test(rawInit) &&
+      /[aeiouAEIOUyY]/.test(rawInit) &&
+      !/[qQ][^uU]/.test(rawInit) &&
+      rawInit.length >= 2;
+    const isLikelyGarbledOrBijoy = (cfg.kind === "pdfText") &&
+      rawInit.length > 0 &&
       !/[\u0980-\u09FF]/.test(rawInit) &&
+      !isCleanNumber &&
       (
-        /[\uFFFD\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(rawInit) ||
-        /[‡†‰ˆŠ¨ª«„¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ]/.test(rawInit) ||
-        /[\u0900-\u097F]/.test(rawInit) ||
-        (rawInit.trim().length >= 3 && !/^[a-zA-Z0-9\s.,:;!?'"()\-\/+$%&*@#=]+$/.test(rawInit))
+        !isPureCleanEnglish ||
+        /[\uFFFD\u0000-\u001F\u0900-\u097F]/.test(rawInit) ||
+        /[‡†‰ˆŠ¨ª«„¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ"\\{}[\]<>|~`^_]/.test(rawInit)
       );
-    const initialText = isGarbledBanglaPdf ? "" : (/[\u0980-\u09FF]/.test(rawInit) ? rawInit : convertBijoyIfNeeded(rawInit));
+    const isGarbledBanglaPdf = isLikelyGarbledOrBijoy;
+    const initialText = isGarbledBanglaPdf ? "" : (/[ঀ-৿]/.test(rawInit) ? rawInit : convertBijoyIfNeeded(rawInit));
     const fontStack = resolveMatchFontStack(fontFamily, isGarbledBanglaPdf ? "বাংলা" : initialText);
 
     const measureCanvas = document.createElement("canvas");
